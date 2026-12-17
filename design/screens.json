@@ -1,0 +1,1018 @@
+{
+ "canvas": "https://claude.ai/artifact/3KQyyYefA23ivRwcTxoyL4",
+ "designSystem": "https://claude.ai/artifact/ViELicHR877mBMRnsxYasr",
+ "screens": [
+  {
+   "id": "Gateway",
+   "title": "Gateway / Орох хэсэг сонгох / Default",
+   "canvasPage": "gateway",
+   "route": "/gateway",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Gateway-D.html",
+    "artboards/Gateway-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Home",
+   "title": "Нийтийн / Нүүр / Default",
+   "canvasPage": "public",
+   "route": "/",
+   "auth": "—",
+   "widths": [
+    1440,
+    834,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Home-D.html",
+    "artboards/Pub-Home-T.html",
+    "artboards/Pub-Home-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Home-Empty",
+   "title": "Нийтийн / Нүүр / 0 илэрц",
+   "canvasPage": "public",
+   "route": "/ (шүүлтэд илэрц 0)",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Home-Empty-D.html",
+    "artboards/Pub-Home-Empty-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Job",
+   "title": "Нийтийн / Зарын дэлгэрэнгүй / Default",
+   "canvasPage": "public",
+   "route": "/jobs/[id]-[slug]",
+   "auth": "—",
+   "widths": [
+    1440,
+    834,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Job-D.html",
+    "artboards/Pub-Job-T.html",
+    "artboards/Pub-Job-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Job-Closed",
+   "title": "Нийтийн / Зарын дэлгэрэнгүй / Хаагдсан",
+   "canvasPage": "public",
+   "route": "/jobs/[id]-[slug] (status=closed)",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Job-Closed-D.html",
+    "artboards/Pub-Job-Closed-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Job-Cookie",
+   "title": "Нийтийн / Зарын дэлгэрэнгүй / Күүки, toast",
+   "canvasPage": "public",
+   "route": "/jobs/[id]-[slug] (утас: күүки + toast)",
+   "auth": "—",
+   "widths": [
+    390
+   ],
+   "files": [
+    "artboards/Pub-Job-Cookie-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Company",
+   "title": "Нийтийн / Байгууллага / Default",
+   "canvasPage": "public",
+   "route": "/companies/[slug]",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Company-D.html",
+    "artboards/Pub-Company-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Employers",
+   "title": "Нийтийн / Ажил олгогчид / Default",
+   "canvasPage": "public",
+   "route": "/employers",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Employers-D.html",
+    "artboards/Pub-Employers-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Services",
+   "title": "Нийтийн / Үйлчилгээ / Default",
+   "canvasPage": "public",
+   "route": "/services",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Services-D.html",
+    "artboards/Pub-Services-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Special",
+   "title": "Нийтийн / Тусгай үйлчилгээ / Маягт",
+   "canvasPage": "public",
+   "route": "/special-services",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Special-D.html",
+    "artboards/Pub-Special-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Special-Sent",
+   "title": "Нийтийн / Тусгай үйлчилгээ / Илгээсэн",
+   "canvasPage": "public",
+   "route": "/special-services (илгээсэн)",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Special-Sent-D.html",
+    "artboards/Pub-Special-Sent-M.html"
+   ]
+  },
+  {
+   "id": "Pub-About",
+   "title": "Нийтийн / Бидний тухай / Default",
+   "canvasPage": "public",
+   "route": "/about",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-About-D.html",
+    "artboards/Pub-About-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Contracts",
+   "title": "Нийтийн / Гэрээ / Default",
+   "canvasPage": "public",
+   "route": "/contracts",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Contracts-D.html",
+    "artboards/Pub-Contracts-M.html"
+   ]
+  },
+  {
+   "id": "Pub-Privacy",
+   "title": "Нийтийн / Нууцлалын бодлого / Default",
+   "canvasPage": "public",
+   "route": "/privacy",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Pub-Privacy-D.html",
+    "artboards/Pub-Privacy-M.html"
+   ]
+  },
+  {
+   "id": "Seeker-Overview",
+   "title": "Ажил горилогч / Тойм / Default",
+   "canvasPage": "seeker",
+   "route": "/me",
+   "auth": "Ажил горилогч",
+   "widths": [
+    1440,
+    834,
+    390
+   ],
+   "files": [
+    "artboards/Seeker-Overview-D.html",
+    "artboards/Seeker-Overview-T.html",
+    "artboards/Seeker-Overview-M.html"
+   ]
+  },
+  {
+   "id": "Seeker-Anket",
+   "title": "Ажил горилогч / Миний анкет / Default",
+   "canvasPage": "seeker",
+   "route": "/me/anket",
+   "auth": "Ажил горилогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Seeker-Anket-D.html",
+    "artboards/Seeker-Anket-M.html"
+   ]
+  },
+  {
+   "id": "Seeker-Match",
+   "title": "Ажил горилогч / Танд тохирох зар / Default",
+   "canvasPage": "seeker",
+   "route": "/me/matches",
+   "auth": "Ажил горилогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Seeker-Match-D.html",
+    "artboards/Seeker-Match-M.html"
+   ]
+  },
+  {
+   "id": "Seeker-Offers",
+   "title": "Ажил горилогч / Ирсэн санал / Default",
+   "canvasPage": "seeker",
+   "route": "/me/offers",
+   "auth": "Ажил горилогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Seeker-Offers-D.html",
+    "artboards/Seeker-Offers-M.html"
+   ]
+  },
+  {
+   "id": "Seeker-Apps",
+   "title": "Ажил горилогч / Илгээсэн өргөдөл / Default",
+   "canvasPage": "seeker",
+   "route": "/me/applications",
+   "auth": "Ажил горилогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Seeker-Apps-D.html",
+    "artboards/Seeker-Apps-M.html"
+   ]
+  },
+  {
+   "id": "Seeker-Saved",
+   "title": "Ажил горилогч / Хадгалсан зар / Default",
+   "canvasPage": "seeker",
+   "route": "/me/saved",
+   "auth": "Ажил горилогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Seeker-Saved-D.html",
+    "artboards/Seeker-Saved-M.html"
+   ]
+  },
+  {
+   "id": "Seeker-Alerts",
+   "title": "Ажил горилогч / Зарын мэдэгдэл / Default",
+   "canvasPage": "seeker",
+   "route": "/me/alerts",
+   "auth": "Ажил горилогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Seeker-Alerts-D.html",
+    "artboards/Seeker-Alerts-M.html"
+   ]
+  },
+  {
+   "id": "Seeker-Settings",
+   "title": "Ажил горилогч / Тохиргоо / Default",
+   "canvasPage": "seeker",
+   "route": "/me/settings",
+   "auth": "Ажил горилогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Seeker-Settings-D.html",
+    "artboards/Seeker-Settings-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Home",
+   "title": "Ажил олгогч / Самбар / Default",
+   "canvasPage": "employer",
+   "route": "/employer",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    834,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Home-D.html",
+    "artboards/Emp-Home-T.html",
+    "artboards/Emp-Home-M.html"
+   ]
+  },
+  {
+   "id": "Emp-HomeUnverified",
+   "title": "Ажил олгогч / Самбар / Баталгаажаагүй",
+   "canvasPage": "employer",
+   "route": "/employer (байгууллага баталгаажаагүй)",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-HomeUnverified-D.html",
+    "artboards/Emp-HomeUnverified-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Post",
+   "title": "Ажил олгогч / Зар оруулах / Default",
+   "canvasPage": "employer",
+   "route": "/employer/post",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Post-D.html",
+    "artboards/Emp-Post-M.html"
+   ]
+  },
+  {
+   "id": "Emp-PostDone",
+   "title": "Ажил олгогч / Зар оруулах / Илгээсэн",
+   "canvasPage": "employer",
+   "route": "/employer/post (илгээсэн)",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-PostDone-D.html",
+    "artboards/Emp-PostDone-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Ads",
+   "title": "Ажил олгогч / Ажлын зарууд / Default",
+   "canvasPage": "employer",
+   "route": "/employer/jobs",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Ads-D.html",
+    "artboards/Emp-Ads-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Apps",
+   "title": "Ажил олгогч / Ирсэн өргөдөл / Default",
+   "canvasPage": "employer",
+   "route": "/employer/applications",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Apps-D.html",
+    "artboards/Emp-Apps-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Pool",
+   "title": "Ажил олгогч / Горилогчийн сан / Default",
+   "canvasPage": "employer",
+   "route": "/employer/pool",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Pool-D.html",
+    "artboards/Emp-Pool-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Stats",
+   "title": "Ажил олгогч / Статистик / Default",
+   "canvasPage": "employer",
+   "route": "/employer/stats",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Stats-D.html",
+    "artboards/Emp-Stats-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Msgs",
+   "title": "Ажил олгогч / Мэдээлэл солилцох / Default",
+   "canvasPage": "employer",
+   "route": "/employer/messages",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Msgs-D.html",
+    "artboards/Emp-Msgs-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Org",
+   "title": "Ажил олгогч / Байгууллага / Default",
+   "canvasPage": "employer",
+   "route": "/employer/org",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Org-D.html",
+    "artboards/Emp-Org-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Contract",
+   "title": "Ажил олгогч / Гэрээ, төлбөр / Default",
+   "canvasPage": "employer",
+   "route": "/employer/contract",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Contract-D.html",
+    "artboards/Emp-Contract-M.html"
+   ]
+  },
+  {
+   "id": "Emp-Extra",
+   "title": "Ажил олгогч / Нэмэлт үйлчилгээ / Default",
+   "canvasPage": "employer",
+   "route": "/employer/extra",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Emp-Extra-D.html",
+    "artboards/Emp-Extra-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Login",
+   "title": "Цонх / Нэвтрэх / Ажил горилогч",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Login-D.html",
+    "artboards/Dlg-Login-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Login-Emp",
+   "title": "Цонх / Нэвтрэх / Ажил олгогч",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Login-Emp-D.html",
+    "artboards/Dlg-Login-Emp-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Otp-Sent",
+   "title": "Цонх / Нэвтрэх / Код илгээсэн",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Otp-Sent-D.html",
+    "artboards/Dlg-Otp-Sent-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Otp-Wrong",
+   "title": "Цонх / Нэвтрэх / Код буруу",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Otp-Wrong-D.html",
+    "artboards/Dlg-Otp-Wrong-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Otp-Expired",
+   "title": "Цонх / Нэвтрэх / Кодын хугацаа дууссан",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Otp-Expired-D.html",
+    "artboards/Dlg-Otp-Expired-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Otp-Locked",
+   "title": "Цонх / Нэвтрэх / Түр хаалт",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Otp-Locked-D.html",
+    "artboards/Dlg-Otp-Locked-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Session",
+   "title": "Цонх / Нэвтрэлтийн хугацаа дууссан / Default",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Session-D.html",
+    "artboards/Dlg-Session-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Register",
+   "title": "Цонх / Бүртгүүлэх / Анкетын хэлбэр",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Register-D.html",
+    "artboards/Dlg-Register-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Quick",
+   "title": "Цонх / Товч бүртгэл / Маягт",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Quick-D.html",
+    "artboards/Dlg-Quick-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Apply",
+   "title": "Цонх / Анкет илгээх / Маягт",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Apply-D.html",
+    "artboards/Dlg-Apply-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Apply-Done",
+   "title": "Цонх / Анкет илгээх / Илгээсэн",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Apply-Done-D.html",
+    "artboards/Dlg-Apply-Done-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Cand",
+   "title": "Цонх / Горилогчийн анкет / Ажил олгогч",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Cand-D.html",
+    "artboards/Dlg-Cand-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Confirm",
+   "title": "Цонх / Баталгаажуулах / Саналаас татгалзах",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Confirm-D.html",
+    "artboards/Dlg-Confirm-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Help",
+   "title": "Цонх / Тусламж / Маягт",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Help-D.html",
+    "artboards/Dlg-Help-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Help-Sent",
+   "title": "Цонх / Тусламж / Илгээсэн",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Help-Sent-D.html",
+    "artboards/Dlg-Help-Sent-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Filters",
+   "title": "Цонх / Шүүлтүүр / Sheet",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    834,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Filters-T.html",
+    "artboards/Dlg-Filters-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Menu",
+   "title": "Цонх / Цэс / Зочин",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Menu-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Alert",
+   "title": "Цонх / Зарын мэдэгдэл авах / Default",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Alert-D.html",
+    "artboards/Dlg-Alert-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Share",
+   "title": "Цонх / Зар хуваалцах / Default",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Share-D.html",
+    "artboards/Dlg-Share-M.html"
+   ]
+  },
+  {
+   "id": "Dlg-Report",
+   "title": "Цонх / Сэжигтэй зар мэдээлэх / Default",
+   "canvasPage": "dialogs",
+   "route": "Цонх (Dialog/Sheet) — route биш",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Dlg-Report-D.html",
+    "artboards/Dlg-Report-M.html"
+   ]
+  },
+  {
+   "id": "Sys-404",
+   "title": "Систем / 404 / Хуудас олдсонгүй",
+   "canvasPage": "system",
+   "route": "not-found.tsx",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Sys-404-D.html",
+    "artboards/Sys-404-M.html"
+   ]
+  },
+  {
+   "id": "Sys-500",
+   "title": "Систем / 500 / Серверийн алдаа",
+   "canvasPage": "system",
+   "route": "error.tsx / global-error.tsx",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Sys-500-D.html",
+    "artboards/Sys-500-M.html"
+   ]
+  },
+  {
+   "id": "Sys-Offline",
+   "title": "Систем / Офлайн / Default",
+   "canvasPage": "system",
+   "route": "Офлайн баннер / хуудас",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Sys-Offline-D.html",
+    "artboards/Sys-Offline-M.html"
+   ]
+  },
+  {
+   "id": "Sys-Maintenance",
+   "title": "Систем / Засвар үйлчилгээ / Default",
+   "canvasPage": "system",
+   "route": "Засварын хуудас (тохиргоогоор)",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Sys-Maintenance-D.html",
+    "artboards/Sys-Maintenance-M.html"
+   ]
+  },
+  {
+   "id": "Sys-Auth",
+   "title": "Систем / Нэвтрэх шаардлагатай / Default",
+   "canvasPage": "system",
+   "route": "/login?next=… (хамгаалагдсан хуудас руу зочин орох)",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/Sys-Auth-D.html",
+    "artboards/Sys-Auth-M.html"
+   ]
+  },
+  {
+   "id": "State-Home-Loading",
+   "title": "Төлөв / Нүүр / Ачаалж буй",
+   "canvasPage": "system",
+   "route": "/ (loading.tsx, Skeleton)",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/State-Home-Loading-D.html",
+    "artboards/State-Home-Loading-M.html"
+   ]
+  },
+  {
+   "id": "State-Home-Error",
+   "title": "Төлөв / Нүүр / Ачаалж чадсангүй",
+   "canvasPage": "system",
+   "route": "/ (жагсаалт ачаалж чадаагүй)",
+   "auth": "—",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/State-Home-Error-D.html",
+    "artboards/State-Home-Error-M.html"
+   ]
+  },
+  {
+   "id": "State-Job-Pending",
+   "title": "Төлөв / Зарын дэлгэрэнгүй / Хянагдаж байна",
+   "canvasPage": "system",
+   "route": "/jobs/[id]-[slug] (status=pending, эзэн нь харна)",
+   "auth": "Ажил олгогч",
+   "widths": [
+    1440,
+    390
+   ],
+   "files": [
+    "artboards/State-Job-Pending-D.html",
+    "artboards/State-Job-Pending-M.html"
+   ]
+  },
+  {
+   "id": "Admin-Home",
+   "title": "Админ / Өнөөдрийн ажил / Default",
+   "canvasPage": "admin",
+   "route": "/admin",
+   "auth": "Админ",
+   "widths": [
+    1440
+   ],
+   "files": [
+    "artboards/Admin-Home-D.html"
+   ]
+  },
+  {
+   "id": "Admin-Orgs",
+   "title": "Админ / Байгууллага баталгаажуулах / Default",
+   "canvasPage": "admin",
+   "route": "/admin/orgs",
+   "auth": "Админ",
+   "widths": [
+    1440
+   ],
+   "files": [
+    "artboards/Admin-Orgs-D.html"
+   ]
+  },
+  {
+   "id": "Admin-Ads",
+   "title": "Админ / Зар хянах / Default",
+   "canvasPage": "admin",
+   "route": "/admin/jobs",
+   "auth": "Админ",
+   "widths": [
+    1440
+   ],
+   "files": [
+    "artboards/Admin-Ads-D.html"
+   ]
+  },
+  {
+   "id": "Admin-Reports",
+   "title": "Админ / Сэжигтэй зарын мэдээлэл / Default",
+   "canvasPage": "admin",
+   "route": "/admin/reports",
+   "auth": "Админ",
+   "widths": [
+    1440
+   ],
+   "files": [
+    "artboards/Admin-Reports-D.html"
+   ]
+  },
+  {
+   "id": "Admin-Msgs",
+   "title": "Админ / Мессеж / Default",
+   "canvasPage": "admin",
+   "route": "/admin/messages",
+   "auth": "Админ",
+   "widths": [
+    1440
+   ],
+   "files": [
+    "artboards/Admin-Msgs-D.html"
+   ]
+  },
+  {
+   "id": "Admin-Special",
+   "title": "Админ / Тусгай үйлчилгээ / Default",
+   "canvasPage": "admin",
+   "route": "/admin/special",
+   "auth": "Админ",
+   "widths": [
+    1440
+   ],
+   "files": [
+    "artboards/Admin-Special-D.html"
+   ]
+  }
+ ]
+}

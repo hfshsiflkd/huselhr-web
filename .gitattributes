@@ -1,0 +1,12 @@
+# Мөрийн төгсгөлийг repo-д LF болгож нэгтгэнэ.
+* text=auto eol=lf
+
+# design/ зөвхөн уншина: байт-байтаар нь хадгална (CRLF-ийг хөрвүүлэхгүй).
+design/** -text
+
+# Binary файлууд
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
