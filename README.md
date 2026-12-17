@@ -25,7 +25,9 @@ npm run dev      # http://localhost:3000
 | `npm run dev` | Хөгжүүлэлтийн сервер (Turbopack) |
 | `npm run build` | Production build |
 | `npm start` | Build-ийг ажиллуулах |
-| `npm run lint` | ESLint |
+| `npm run lint` | ESLint + stylelint |
+| `npm run typecheck` | TypeScript шалгалт |
+| `npm test` | Vitest компонент тест |
 
 ## Орчны хувьсагчид
 

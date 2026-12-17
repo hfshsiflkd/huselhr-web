@@ -1,0 +1,198 @@
+/*
+ * Дизайн системийн өргөтгөл. bundle.css-д байхгүй ч artboard эсвэл preview-д хэрэгтэй болсон хэв загвар.
+ * Дүрэм: зөвхөн токен (var(--…)), класс бүр `hr-x-` угтвартай, шалтгааныг docs/DECISIONS.md-д бичнэ.
+ */
+
+/* Талбарын удирдлагыг spinner-тэй хамт ороох (Input preview-ийн «Ачаалж буй» төлөв inline style ашигласан). */
+.hr-x-control {
+  position: relative;
+  display: block;
+}
+
+/*
+ * Цонхны тайлбар (Dialog preview-д inline style: 13px, ink-3). Зай нь `hr-dialog__body`-ийн gap (space-16)-ээр,
+ * preview-ийн нэмэлт 12px margin токенд байхгүй тул хассан.
+ */
+.hr-x-dialog-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink-3);
+}
+
+/* --- Давхарга (Menu, Popover, Sheet, ConfirmDialog) --- */
+
+/* Radix Popper давхарга: bundle.css зөвхөн .hr-tabs__more>.hr-popover-д z-index өгдөг. */
+.hr-x-layer {
+  z-index: var(--z-popover);
+}
+
+/* Мэдэгдлийн Popover: preview-ийн багана 390px, утсанд дэлгэцийн өргөн − 8px зай (Popover README). */
+.hr-x-popover {
+  z-index: var(--z-popover);
+  width: 390px;
+  max-width: calc(100vw - 2 * var(--space-8));
+}
+
+/* «Бүгдийг уншсан болгох» (preview inline 13px). .hr-link нь font:inherit тул bundle.css-ийн дараа. */
+.hr-x-popover-action {
+  font-size: 13px;
+}
+
+/* Popover ачаалж буй төлөв (preview inline: 12/16 зай, багана, 8 завсар). */
+.hr-x-popover-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+}
+
+/* Хэрэглэгчийн цэсний толгой (Menu preview inline: 12/16 зай, доор шугам). */
+.hr-x-menu-head {
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Sheet тайлбар: hr-sheet__body-д gap байхгүй (Dlg-Help artboard s-mt16). .hr-x-dialog-desc-ийн дараа. */
+.hr-x-sheet-desc {
+  margin-bottom: var(--space-16);
+}
+
+/* ConfirmDialog тайлбар (preview inline: margin 0, ink-3; Dlg-Confirm `body s-ink3 s-m0`). */
+.hr-x-confirm-desc {
+  margin: 0;
+  color: var(--ink-3);
+}
+
+/* --- Маягт (Textarea, Toggle, Radio, OtpInput, FileUpload) ---
+ * Preview-ийн inline 6px зайг (токен байхгүй) --space-8 болгосон. */
+
+/* Spinner + текст тайлбарын мөрөнд («Хадгалж байна…»). Preview hr-hint дээр inline flex. */
+.hr-x-hint-busy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* Toggle мөрийн гарчиг (preview inline font-weight:600). */
+.hr-x-toggle-label {
+  font-weight: 600;
+}
+
+/* RadioGroup-ийн алдаа сонголтын картаас доош (preview inline margin-top:6px). */
+.hr-x-radio-error {
+  margin-top: var(--space-8);
+}
+
+/* «Код дахин авах» тоолж байх үед (preview inline өнгө; .hr-link-д :disabled төлөв байхгүй). */
+.hr-x-otp-resend:disabled {
+  color: var(--ink-disabled);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+/* hr-file__title доторх «(заавал биш)»: bundle .hr-opt-ыг зөвхөн .hr-label дотор загварчилдаг. */
+.hr-x-file-opt {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Файлын нэрийн доорх progress (preview inline margin-top:6px). */
+.hr-x-file-progress {
+  margin-top: var(--space-8);
+}
+
+/* --- Домэйн карт (JobCard, CompanyCard) --- */
+
+/* JobCard: байгууллагын нэр 2 мөр хүртэл (JobCard README). */
+.hr-x-job-company {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/*
+ * JobCard: 44px хадгалах товчийг 24px гарчгийн мөртэй тэгшлэх (preview inline margin:-10px -10px 0 0 = (24−44)/2).
+ * IconButton className авдаггүй, slot-оор ирдэг тул класс биш сонгогч ашигласан.
+ */
+.hr-job__top > .hr-iconbtn {
+  margin: calc((var(--space-24) - var(--target-min)) / 2) calc((var(--space-24) - var(--target-min)) / 2) 0 0;
+}
+
+/* CompanyHead бие (preview inline flex:1; min-width:200px токенгүй тул хассан). */
+.hr-x-company-head-body {
+  flex: 1;
+}
+
+/* CompanyHead таг (preview inline gap:6px; margin-top:8px → space-8). */
+.hr-x-company-head-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+/* --- Skeleton, Pagination, LoadMore --- */
+
+/* Skeleton: preview / State-Home-Loading-ийн inline style-ийг орлоно. */
+.hr-x-skel-logo {
+  border: 0;
+}
+
+.hr-x-skel-circle {
+  border-radius: var(--radius-full);
+}
+
+.hr-x-skel-row {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.hr-x-skel-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-24);
+}
+
+@media (max-width: 767px) {
+  .hr-x-skel-stat {
+    padding: var(--space-12) var(--space-16);
+  }
+}
+
+.hr-x-skel-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+}
+
+.hr-x-skel-item__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+/* Pagination: bundle зөвхөн button.hr-pager__btn-ийг загварчилдаг. «…» нь README-ийн дүрэм, класс байхгүй. */
+.hr-x-pager-link {
+  text-decoration: none;
+}
+
+.hr-x-pager-gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-24);
+  height: var(--target-min);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* LoadMore алдаа (preview inline justify-content:center). */
+.hr-x-loadmore-error {
+  justify-content: center;
+}

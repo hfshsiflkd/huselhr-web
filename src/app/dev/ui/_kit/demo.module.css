@@ -1,0 +1,114 @@
+/* /dev/ui-ийн демо зохион байгуулалт. Зөвхөн токен. Апп-д хэрэглэхгүй. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  scroll-margin-top: var(--space-16);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.heading {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-16) var(--space-24);
+}
+
+.rowStart {
+  align-items: flex-start;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.stretch {
+  align-self: stretch;
+}
+
+/* Зөвхөн мөрөнд өргөнөө хуваана (баганад flex-basis өндөр болж хоосон зай үүсгэдэг). */
+.row > .stretch {
+  flex: 1 1 280px;
+}
+
+.stretch > * {
+  align-self: stretch;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-16) var(--space-24);
+}
+
+.gridWide {
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+}
+
+.narrow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: 100%;
+  max-width: 520px;
+}
+
+.dark {
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--brand);
+  color: var(--on-dark);
+}
+
+.canvas {
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding: var(--space-16);
+  }
+}
+
+.forceLoadMore :global(.hr-loadmore) {
+  display: flex;
+  width: 320px;
+  max-width: 100%;
+}
+
+.cardTitle {
+  padding: var(--space-16) var(--space-16) var(--space-8);
+  font-weight: 700;
+}
