@@ -1,10 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 
 /**
- * 16 (`icon-sm`) ба 20 (`icon-md`) нь үндсэн хэмжээ. 14 нь `hr-error-text` доторх дүрсэнд
- * (Input, Button preview) хэрэглэгддэг тул нэмсэн.
+ * 16 (`icon-sm`) ба 20 (`icon-md`) нь үндсэн хэмжээ. Prompt-ийн 16/18/20/24 дээр нэмсэн нь:
+ * 12 нь `hr-tag` доторх дүрс (Tag preview), 14 нь `hr-error-text`, `hr-chip__remove` доторх дүрс.
  */
-export type IconSize = 14 | 16 | 18 | 20 | 24;
+export type IconSize = 12 | 14 | 16 | 18 | 20 | 24;
 
 export interface IconProps {
   /** lucide-react-ийн дүрс, жишээ нь `Search`. Нэрээр нь импортлоно. */

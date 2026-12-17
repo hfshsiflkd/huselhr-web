@@ -29,7 +29,7 @@ export function Tag({ tone = "default", size = "md", icon, dot, children }: TagP
         dot && "hr-status",
       )}
     >
-      {icon && <Icon icon={icon} />}
+      {icon && <Icon icon={icon} size={12} />}
       {children}
     </span>
   );

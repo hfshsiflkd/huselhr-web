@@ -19,6 +19,9 @@
   Бусад нь Server Component (жишээ: Tag, Input, IconButton).
 - **Давхарга:** Radix primitives (`@radix-ui/react-dialog`, `-popover`, `-dropdown-menu`, `-tabs`, `-toast`).
   Radix-ийн элементүүд дээр `hr-` классыг тавина, өөр стиль нэмэхгүй. Compound API: `Dialog.Root`, `Dialog.Content` …
+- **Compound + Server Component:** хэсгүүдийг `"use client"` бүхий `parts.tsx`-д нэрлэсэн export болгоно. Директивгүй
+  `index.ts` тэдгээрийг импортолж `export const Dialog = { Root, … }` гэж угсарна. Client модулийн объект руу
+  (`Dialog.Root`) Server Component-оос хандвал RSC алдаа өгдөг тул энэ хуваалт хэрэгтэй (Dialog, Sheet, Menu, Popover).
 - **Текст:** анхдагч текст монголоор, design-аас үгчлэн («Хаах», «Илгээж байна…»). `[..]` орлуулагчийг хэвээр үлдээнэ.
 - **Дүрс:** `lucide-react`-аас нэрээр нь (`import { Search } from "lucide-react"`) авч `Icon`-оор зурна (`aria-hidden`).
   Зөвхөн дүрстэй товч бол `IconButton` (`label` заавал).
@@ -32,5 +35,5 @@
 | Энгийн, server, union props | `Tag`, `Badge`, `IconButton`, `Icon`, `Spinner` |
 | Client, native товч, loading | `Button` (`ButtonLink`, `ButtonDone`) |
 | Талбар (шошго, hint, алдаа, `aria-describedby`) | `Field`, `Input` |
-| Radix compound | `Dialog` |
+| Radix compound (`index.ts` + `parts.tsx`) | `Dialog`, `Sheet`, `Menu`, `Popover` |
 | /dev/ui демо | `src/app/dev/ui/_demos/ButtonDemo.tsx`, хэрэгсэл `src/app/dev/ui/_kit/Demo.tsx` |

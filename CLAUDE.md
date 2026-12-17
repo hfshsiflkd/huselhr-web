@@ -48,8 +48,11 @@ JSON mock-оор ажиллаж, дараа нь `API_LIVE_ENDPOINTS`-оор б�
 
 - `npm run dev`: хөгжүүлэлтийн сервер (http://localhost:3000)
 - `npm run build`: production build (PR бүрийн өмнө цэвэр байх ёстой)
-- `npm run lint`: ESLint
-- typecheck, e2e, a11y шалгалтыг 8-р үе шатанд нэмнэ.
+- `npm run lint`: ESLint + stylelint (hex, нэртэй өнгө хориотой)
+- `npm run typecheck`: route төрөл үүсгээд `tsc --noEmit`
+- `npm test`: Vitest + Testing Library (компонент бүрт render, role/label тест)
+- `/dev/ui`, `/dev/preview?name=<Component>`: компонентын галерей ба design preview (зөвхөн dev)
+- e2e, a11y шалгалтыг 8-р үе шатанд нэмнэ.
 
 ## Хавтасны бүтэц
 

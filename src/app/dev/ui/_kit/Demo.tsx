@@ -34,8 +34,14 @@ export function DemoRow({ children, alignStart }: { children: ReactNode; alignSt
   return <div className={cx(styles.row, alignStart && styles.rowStart)}>{children}</div>;
 }
 
-export function DemoGrid({ children }: { children: ReactNode }) {
-  return <div className={styles.grid}>{children}</div>;
+/** Картын тор. `wide`: багана бүр ≥420px (FileUpload, карт: 1440-д 2 багана). */
+export function DemoGrid({ children, wide }: { children: ReactNode; wide?: boolean }) {
+  return <div className={cx(styles.grid, wide && styles.gridWide)}>{children}</div>;
+}
+
+/** Маягтын өргөн (≤520px): тохиргооны мөр, цонхны агуулга. */
+export function DemoNarrow({ children }: { children: ReactNode }) {
+  return <div className={styles.narrow}>{children}</div>;
 }
 
 /** Нэг төлөв: дээр нь тайлбар («Энгийн», «Идэвхгүй» …). `stretch` бол мөрийн өргөнийг дүүргэнэ (талбар, карт). */
@@ -51,6 +57,16 @@ export function DemoState({ caption, children, stretch }: { caption: string; chi
 /** Хар хөх дэвсгэр (`hr-on-dark`: шар фокус). */
 export function DemoDark({ children }: { children: ReactNode }) {
   return <div className={cx("hr-on-dark", styles.dark, styles.row)}>{children}</div>;
+}
+
+/** Утасны LoadMore-ийг бүх өргөнд харуулна (preview inline display:flex; width:320px). Зөвхөн демо. */
+export function DemoForceLoadMore({ children }: { children: ReactNode }) {
+  return <div className={styles.forceLoadMore}>{children}</div>;
+}
+
+/** Картын доторх гарчиг (preview inline: padding 16/16/8, 700). Жишээ: «Онцлох ажил олгогч» хажуу багана. */
+export function DemoCardTitle({ children }: { children: ReactNode }) {
+  return <div className={styles.cardTitle}>{children}</div>;
 }
 
 /** Хуудасны дэвсгэр (`bg`) дээр харуулах (карт, жагсаалт). */

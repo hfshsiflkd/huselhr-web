@@ -12,13 +12,15 @@ export interface IconButtonProps
   pressed?: boolean;
   /** Дүрс дээрх тооны тэмдэг (`hr-badge--on-icon`, `aria-hidden`). */
   badge?: Pick<BadgeProps, "count" | "tone">;
+  /** Дүрсний хэмжээ: 20 анхдагч, 18 нь Toast-ийн хаах товч (Toast preview). */
+  iconSize?: 18 | 20;
 }
 
 /** 44×44 дүрстэй товч (`hr-iconbtn`). */
-export function IconButton({ icon, label, pressed, badge, type = "button", ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, pressed, badge, iconSize = 20, type = "button", ...rest }: IconButtonProps) {
   return (
     <button {...rest} type={type} className="hr-iconbtn" aria-label={label} aria-pressed={pressed}>
-      <Icon icon={icon} size={20} />
+      <Icon icon={icon} size={iconSize} />
       {badge && <Badge count={badge.count} tone={badge.tone} onIcon />}
     </button>
   );

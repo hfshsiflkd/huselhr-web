@@ -104,4 +104,4 @@ function Description({ children }: { children: ReactNode }) {
   return <RadixDialog.Description className="hr-x-dialog-desc">{children}</RadixDialog.Description>;
 }
 
-export const Dialog = { Root, Trigger, Content, Body, Footer, Close, Description };
+export { Root, Trigger, Content, Body, Footer, Close, Description };

@@ -1,13 +1,12 @@
-"use client";
-
 import Link from "next/link";
-import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 
 /**
+ * Hook-гүй тул Server ба Client Component хоёуланд ажиллана (дүрсийг `icon` prop-оор server-ээс дамжуулж болно).
  * Хувилбарын дүрэм: design/DECISIONS.md, design-system/components/Button/README.md.
  * `cta` зөвхөн «Анкет илгээх», «Зар оруулах» (нэг давхаргад нэгээс илүүгүй).
  * `light`, `gold` зөвхөн хар хөх дэвсгэр дээр (`hr-on-dark` эх элемент).
@@ -59,22 +58,15 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  function handleClick(event: MouseEvent<HTMLButtonElement>) {
-    if (loading) {
-      event.preventDefault();
-      return;
-    }
-    onClick?.(event);
-  }
-
   return (
     <button
       {...rest}
-      type={type}
+      // loading: идэвхтэй хэвээр (aria-busy), гэхдээ дахин илгээхгүй: onClick-гүй, submit биш.
+      type={loading ? "button" : type}
       className={buttonClass({ variant, size, block })}
       aria-busy={loading || undefined}
       aria-pressed={pressed}
-      onClick={handleClick}
+      onClick={loading ? undefined : onClick}
     >
       {loading ? (
         <>
