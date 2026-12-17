@@ -12,8 +12,11 @@
  * 0, сөрөг, хоосон дүнг байхгүйд тооцно: «0 – 0₮» хэзээ ч гарахгүй.
  */
 
-/** API: `period: "month" | "day" | "hour"` (design/API-ENDPOINTS.md). */
-export type SalaryPeriod = "month" | "day" | "hour";
+/**
+ * Гэрээ (contracts/openapi.yaml): `period: "month" | "day"`. content.md: «/ сар», өдрийн ажилд «/ өдөр».
+ * design/API-ENDPOINTS.md-д `hour` бий ч design-д харагдах хувилбар байхгүй тул оруулаагүй (D-002).
+ */
+export type SalaryPeriod = "month" | "day";
 
 /**
  * API-ийн цалингийн хэлбэр: `{ min?, max?, negotiable, period }`. Мөнгө бүхэл тоо төгрөгөөр.
@@ -28,11 +31,9 @@ export interface Salary {
 
 export const SALARY_NEGOTIABLE_TEXT = "Цалин тохиролцоно";
 
-/** «/ цаг» design-д байхгүй (artboard-д зөвхөн «/ сар», «/ өдөр»): API-ийн `hour`-д зориулж нэмсэн. */
 const PERIOD_TEXT: Record<SalaryPeriod, string> = {
   month: "/ сар",
   day: "/ өдөр",
-  hour: "/ цаг",
 };
 
 const EN_DASH = "–";
@@ -79,7 +80,7 @@ export function formatSalaryAmount(salary: Salary): string {
   return `${formatTugrik(max as number)}${TUGRIK} хүртэл`;
 }
 
-/** Хугацааны текст (`hr-salary__period`): «/ сар», «/ өдөр», «/ цаг». */
+/** Хугацааны текст (`hr-salary__period`): «/ сар», өдрийн ажилд «/ өдөр». */
 export function formatSalaryPeriod(period: SalaryPeriod): string {
   return PERIOD_TEXT[period] ?? PERIOD_TEXT.month;
 }

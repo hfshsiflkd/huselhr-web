@@ -62,9 +62,11 @@ bundle.css-д байхгүй боловч preview-ийн inline style эсвэл
 - `ConfirmDialog`: гарчиг нь биеийн дотор байгаа `ConfirmDialog/preview.html`-ийг баримталсан (`Dlg-Confirm` artboard-д толгойд).
   Фокус «Болих» дээр очно, `role="alertdialog"`.
 - `StatusBadge` санал: `declined`, `expired` → `outline` тон. Design-д тодорхойгүй тул таамаг, 6-р үе шатанд шалгана.
-- `SalaryRange`: API-ийн `hour` хугацаанд «/ цаг» нэмсэн (artboard-д зөвхөн «/ сар», «/ өдөр»).
+- `SalaryRange`: хугацаа зөвхөн «/ сар», өдрийн ажилд «/ өдөр» (content.md, SalaryRange README). `design/API-ENDPOINTS.md`-ийн
+  `hour`-ийг гэрээнд оруулаагүй (2026.12.18 засвар: өмнө нь «/ цаг» нэмсэн байсныг хассан).
 - `Toast` бүсийн нэр «Мэдэгдэл (F8)» (Radix Viewport). Design-д тодорхойгүй.
-- `CompanyLogo`: зураг ачаалагдахгүй үед эхний үсэг рүү буцах (onerror) хэсгийг хийгээгүй. Бодит лого 2-р үе шатанд API-аас ирэхэд нэмнэ.
+- `CompanyLogo`: лого байхгүй (`null`) эсвэл зураг ачаалагдахгүй (onerror) үед товчлол. Зураг хэсэг нь жижиг client компонент
+  (`LogoImage`), бусад нь Server Component хэвээр (2026.12.18).
 
 **Хэрэгслүүд**
 
