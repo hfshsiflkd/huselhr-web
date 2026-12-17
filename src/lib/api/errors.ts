@@ -124,3 +124,24 @@ export function errorResponse(status: number, code: ApiErrorCode, message?: stri
   const body: ApiErrorBody = { code, message: message ?? DEFAULT_MESSAGES[code], ...extra };
   return Response.json(body, { status });
 }
+
+interface ApiResult<D> {
+  data?: D;
+  error?: unknown;
+  response: Response;
+}
+
+/**
+ * openapi-fetch-ийн `{ data, error, response }`-ийг задлана: амжилттай бол `data`, үгүй бол ApiError шиднэ.
+ * Сүлжээний алдааг ч энд хувиргана (client.ts, server.ts, queries/ бүгд үүгээр дамжина).
+ */
+export async function unwrap<D>(request: Promise<ApiResult<D>>): Promise<D> {
+  let result: ApiResult<D>;
+  try {
+    result = await request;
+  } catch (cause) {
+    throw cause instanceof ApiError ? cause : networkError(cause);
+  }
+  if (result.error !== undefined || !result.response.ok) throw toApiError(result.response.status, result.error);
+  return result.data as D;
+}
