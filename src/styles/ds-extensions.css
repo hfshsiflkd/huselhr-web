@@ -1,0 +1,21 @@
+/*
+ * Дизайн системийн өргөтгөл. bundle.css-д байхгүй ч artboard эсвэл preview-д хэрэгтэй болсон хэв загвар.
+ * Дүрэм: зөвхөн токен (var(--…)), класс бүр `hr-x-` угтвартай, шалтгааныг docs/DECISIONS.md-д бичнэ.
+ */
+
+/* Талбарын удирдлагыг spinner-тэй хамт ороох (Input preview-ийн «Ачаалж буй» төлөв inline style ашигласан). */
+.hr-x-control {
+  position: relative;
+  display: block;
+}
+
+/*
+ * Цонхны тайлбар (Dialog preview-д inline style: 13px, ink-3). Зай нь `hr-dialog__body`-ийн gap (space-16)-ээр,
+ * preview-ийн нэмэлт 12px margin токенд байхгүй тул хассан.
+ */
+.hr-x-dialog-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink-3);
+}
