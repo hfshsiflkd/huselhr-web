@@ -1,0 +1,38 @@
+[
+  {
+    "id": "seeker-1",
+    "role": "seeker",
+    "name": "[ОВОГ НЭР]",
+    "phoneMasked": "99•• ••33",
+    "loginPhone": null,
+    "companyId": null,
+    "candidateId": "cand-1"
+  },
+  {
+    "id": "employer-1",
+    "role": "employer",
+    "name": "[ОВОГ НЭР]",
+    "phoneMasked": "99•• ••33",
+    "loginPhone": null,
+    "companyId": "company-1",
+    "candidateId": null
+  },
+  {
+    "id": "employer-7",
+    "role": "employer",
+    "name": "[ОВОГ НЭР]",
+    "phoneMasked": "99•• ••33",
+    "loginPhone": null,
+    "companyId": "company-7",
+    "candidateId": null
+  },
+  {
+    "id": "admin-1",
+    "role": "admin",
+    "name": "[ОВОГ НЭР]",
+    "phoneMasked": "99•• ••33",
+    "loginPhone": null,
+    "companyId": null,
+    "candidateId": null
+  }
+]

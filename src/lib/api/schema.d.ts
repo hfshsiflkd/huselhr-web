@@ -1061,7 +1061,7 @@ export interface components {
             /** @description «Шинэ» (backend тооцно) */
             isNew: boolean;
             status: components["schemas"]["JobStatus"];
-            closeReason?: components["schemas"]["JobCloseReason"] | null;
+            closeReason: components["schemas"]["JobCloseReason"] | null;
             /**
              * Format: date-time
              * @description Нийтэлсэн огноо (хянагдаж буй бол null)

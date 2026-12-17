@@ -21,11 +21,4 @@ export const authConfig = {
     /** Mock session-ийн хугацаа, секунд (7 хоног). */
     maxAgeSeconds: 7 * 24 * 60 * 60,
   },
-  mock: {
-    /**
-     * Зөвхөн mock: энэ дугаараар нэвтэрвэл админ session үүснэ (админ нэвтрэх цонх design-д байхгүй, D-004).
-     * Бодит дугаар биш.
-     */
-    adminPhone: "00000000",
-  },
 } as const;

@@ -1,0 +1,103 @@
+[
+  {
+    "id": "thread-1",
+    "companyId": "company-1",
+    "seekerUserId": null,
+    "subject": "«Агуулахын нярав» зарыг хэзээ нийтлэх вэ?",
+    "status": "unanswered",
+    "messages": [
+      {
+        "id": "msg-1",
+        "text": "«Агуулахын нярав» зарыг хэзээ нийтлэх вэ?",
+        "sender": "employer",
+        "authorName": "[ОВОГ НЭР]",
+        "createdAt": "2026-12-15T10:12:00+08:00"
+      },
+      {
+        "id": "msg-2",
+        "text": "Сайн байна уу. Байгууллагын баталгаажуулалт дууссан тул өнөөдөр 14:00 цагаас өмнө нийтэлнэ.",
+        "sender": "staff",
+        "authorName": "Зуучлалын ажилтан",
+        "createdAt": "2026-12-15T11:40:00+08:00"
+      },
+      {
+        "id": "msg-3",
+        "text": "Баярлалаа. Мөн горилогчийн сангийн эрхийн хугацааг тодруулах уу?",
+        "sender": "employer",
+        "authorName": "[ОВОГ НЭР]",
+        "createdAt": "2026-12-17T09:05:00+08:00"
+      }
+    ]
+  },
+  {
+    "id": "thread-2",
+    "companyId": null,
+    "seekerUserId": "seeker-1",
+    "subject": "Анкетаа хэрхэн сунгах вэ?",
+    "status": "unanswered",
+    "messages": [
+      {
+        "id": "msg-4",
+        "text": "Анкетаа хэрхэн сунгах вэ?",
+        "sender": "seeker",
+        "authorName": "[ОВОГ НЭР]",
+        "createdAt": "2026-12-17T08:40:00+08:00"
+      }
+    ]
+  },
+  {
+    "id": "thread-3",
+    "companyId": null,
+    "seekerUserId": null,
+    "subject": "Код ирэхгүй байна",
+    "status": "unanswered",
+    "messages": [
+      {
+        "id": "msg-5",
+        "text": "Код ирэхгүй байна. Дугаараа шалгасан.",
+        "sender": "seeker",
+        "authorName": "[ОВОГ НЭР]",
+        "createdAt": "2026-12-17T07:55:00+08:00"
+      }
+    ]
+  },
+  {
+    "id": "thread-4",
+    "companyId": "company-2",
+    "seekerUserId": null,
+    "subject": "Зарын хугацаа сунгах",
+    "status": "unanswered",
+    "messages": [
+      {
+        "id": "msg-6",
+        "text": "Зарын хугацааг 30 хоногоор сунгах боломжтой юу?",
+        "sender": "employer",
+        "authorName": "[ОВОГ НЭР]",
+        "createdAt": "2026-12-16T16:30:00+08:00"
+      }
+    ]
+  },
+  {
+    "id": "thread-5",
+    "companyId": "company-3",
+    "seekerUserId": null,
+    "subject": "Нэхэмжлэх",
+    "status": "answered",
+    "messages": [
+      {
+        "id": "msg-7",
+        "text": "Нэхэмжлэх хэзээнээс ирэх вэ?",
+        "sender": "employer",
+        "authorName": "[ОВОГ НЭР]",
+        "createdAt": "2026-12-14T10:00:00+08:00"
+      },
+      {
+        "id": "msg-8",
+        "text": "Нээлтийн хугацаанд нэхэмжлэх үүсэхгүй. Төлбөртэй болохоос 1 сарын өмнө мэдэгдэнэ.",
+        "sender": "staff",
+        "authorName": "Зуучлалын ажилтан",
+        "createdAt": "2026-12-14T11:15:00+08:00"
+      }
+    ]
+  }
+]

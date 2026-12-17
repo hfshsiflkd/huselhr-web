@@ -1,0 +1,41 @@
+[
+  {
+    "id": "report-1",
+    "jobId": "1006",
+    "status": "new",
+    "decision": null,
+    "replyToReporters": null,
+    "reports": [
+      {
+        "id": "report-1-1",
+        "reason": "payment_demand",
+        "details": "\"Сургалтын төлбөр 50,000₮ шилжүүлбэл ажилд авна\" гэж утсаар хэлсэн.",
+        "createdAt": "2026-12-17T09:20:00+08:00",
+        "reporterRole": "seeker"
+      },
+      {
+        "id": "report-1-2",
+        "reason": "payment_demand",
+        "details": null,
+        "createdAt": "2026-12-16T18:10:00+08:00",
+        "reporterRole": "guest"
+      }
+    ]
+  },
+  {
+    "id": "report-2",
+    "jobId": "1011",
+    "status": "new",
+    "decision": null,
+    "replyToReporters": null,
+    "reports": [
+      {
+        "id": "report-2-1",
+        "reason": "fake",
+        "details": null,
+        "createdAt": "2026-12-16T16:00:00+08:00",
+        "reporterRole": "seeker"
+      }
+    ]
+  }
+]

@@ -1,0 +1,418 @@
+[
+  {
+    "id": "cand-1",
+    "profileType": "full",
+    "desiredOccupations": [
+      "Худалдааны төлөөлөгч"
+    ],
+    "experience": {
+      "id": "1-3",
+      "label": "1–3 жил"
+    },
+    "location": {
+      "id": "bayanzurkh",
+      "label": "Баянзүрх дүүрэг"
+    },
+    "startTiming": {
+      "id": "within-1m",
+      "label": "1 сарын дотор"
+    },
+    "highlights": [
+      "Жолооны үнэмлэх B",
+      "Жижиглэн буюу дүүрэг"
+    ],
+    "matchScore": 82,
+    "name": "[ОВОГ НЭР]",
+    "phone": "[УТАС]",
+    "lastPosition": "Худалдааны төлөөлөгч",
+    "salesChannels": [
+      {
+        "id": "retail",
+        "label": "Жижиглэн буюу дүүрэг"
+      }
+    ],
+    "products": [
+      {
+        "id": "food",
+        "label": "Хүнс, ундаа"
+      }
+    ],
+    "salaryExpectation": {
+      "id": "2.5-3m",
+      "label": "2,500,000 – 3,000,000₮"
+    },
+    "education": {
+      "level": {
+        "id": "higher",
+        "label": "Дээд"
+      },
+      "major": "Маркетинг"
+    },
+    "driverLicense": {
+      "id": "b",
+      "label": "B ангилал"
+    },
+    "cv": {
+      "id": "cv-cand-1",
+      "fileName": "[ФАЙЛЫН НЭР].pdf",
+      "format": "pdf",
+      "sizeBytes": 253952,
+      "uploadedAt": "2026-12-10T14:30:00+08:00",
+      "url": null
+    },
+    "professionIds": [
+      "sales-rep"
+    ],
+    "poolVisible": true
+  },
+  {
+    "id": "cand-2",
+    "profileType": "full",
+    "desiredOccupations": [
+      "Худалдааны төлөөлөгч",
+      "Супервайзер"
+    ],
+    "experience": {
+      "id": "3-5",
+      "label": "3–5 жил"
+    },
+    "location": {
+      "id": "khan-uul",
+      "label": "Хан-Уул дүүрэг"
+    },
+    "startTiming": {
+      "id": "urgent",
+      "label": "Яаралтай"
+    },
+    "highlights": [
+      "Яаралтай орно",
+      "Удирдах туршлага"
+    ],
+    "matchScore": 91,
+    "name": "[ОВОГ НЭР]",
+    "phone": "[УТАС]",
+    "lastPosition": "Борлуулалтын супервайзер",
+    "salesChannels": [
+      {
+        "id": "retail",
+        "label": "Жижиглэн буюу дүүрэг"
+      },
+      {
+        "id": "chain",
+        "label": "Сүлжээ дэлгүүр"
+      }
+    ],
+    "products": [
+      {
+        "id": "food",
+        "label": "Хүнс, ундаа"
+      },
+      {
+        "id": "confectionery",
+        "label": "Чихэр, амттан"
+      }
+    ],
+    "salaryExpectation": {
+      "id": "negotiable",
+      "label": "Тохиролцоно"
+    },
+    "education": {
+      "level": {
+        "id": "higher",
+        "label": "Дээд"
+      },
+      "major": "Менежмент"
+    },
+    "driverLicense": {
+      "id": "b",
+      "label": "B ангилал"
+    },
+    "cv": {
+      "id": "cv-cand-2",
+      "fileName": "[ФАЙЛЫН НЭР].pdf",
+      "format": "pdf",
+      "sizeBytes": 253952,
+      "uploadedAt": "2026-12-10T14:30:00+08:00",
+      "url": null
+    },
+    "professionIds": [
+      "sales-rep",
+      "supervisor"
+    ],
+    "poolVisible": true
+  },
+  {
+    "id": "cand-3",
+    "profileType": "full",
+    "desiredOccupations": [
+      "Борлуулалтын ажилтан"
+    ],
+    "experience": {
+      "id": "lt1",
+      "label": "1 жил хүртэл"
+    },
+    "location": {
+      "id": "bayangol",
+      "label": "Баянгол дүүрэг"
+    },
+    "startTiming": {
+      "id": "within-14d",
+      "label": "14 хоногийн дотор"
+    },
+    "highlights": [
+      "Сүлжээ дэлгүүр"
+    ],
+    "matchScore": 64,
+    "name": "[ОВОГ НЭР]",
+    "phone": "[УТАС]",
+    "lastPosition": "Кассчин",
+    "salesChannels": [
+      {
+        "id": "chain",
+        "label": "Сүлжээ дэлгүүр"
+      }
+    ],
+    "products": [
+      {
+        "id": "cleaning",
+        "label": "Цэвэрлэгээний бараа"
+      }
+    ],
+    "salaryExpectation": {
+      "id": "1.5-2m",
+      "label": "1,500,000 – 2,000,000₮"
+    },
+    "education": {
+      "level": {
+        "id": "vocational",
+        "label": "Мэргэжлийн"
+      },
+      "major": null
+    },
+    "driverLicense": {
+      "id": "none",
+      "label": "Байхгүй"
+    },
+    "cv": null,
+    "professionIds": [
+      "sales-staff"
+    ],
+    "poolVisible": true
+  },
+  {
+    "id": "cand-4",
+    "profileType": "quick",
+    "desiredOccupations": [
+      "Түгээлтийн ажилтан"
+    ],
+    "experience": {
+      "id": "1-3",
+      "label": "1–3 жил"
+    },
+    "location": {
+      "id": "songinokhairkhan",
+      "label": "Сонгинохайрхан дүүрэг"
+    },
+    "startTiming": {
+      "id": "urgent",
+      "label": "Яаралтай"
+    },
+    "highlights": [
+      "Жолооны үнэмлэх B",
+      "Яаралтай орно"
+    ],
+    "matchScore": null,
+    "name": "[ОВОГ НЭР]",
+    "phone": "[УТАС]",
+    "lastPosition": null,
+    "salesChannels": [],
+    "products": [],
+    "salaryExpectation": null,
+    "education": {
+      "level": null,
+      "major": null
+    },
+    "driverLicense": {
+      "id": "bc",
+      "label": "B, C ангилал"
+    },
+    "cv": null,
+    "professionIds": [
+      "distribution-staff"
+    ],
+    "poolVisible": true
+  },
+  {
+    "id": "cand-5",
+    "profileType": "full",
+    "desiredOccupations": [
+      "Мерчиндайзер"
+    ],
+    "experience": {
+      "id": "1-3",
+      "label": "1–3 жил"
+    },
+    "location": {
+      "id": "bayanzurkh",
+      "label": "Баянзүрх дүүрэг"
+    },
+    "startTiming": {
+      "id": "within-1m",
+      "label": "1 сарын дотор"
+    },
+    "highlights": [
+      "Хүнс, ундаа",
+      "Туршлагатай"
+    ],
+    "matchScore": 77,
+    "name": "[ОВОГ НЭР]",
+    "phone": "[УТАС]",
+    "lastPosition": "Мерчиндайзер",
+    "salesChannels": [
+      {
+        "id": "chain",
+        "label": "Сүлжээ дэлгүүр"
+      }
+    ],
+    "products": [
+      {
+        "id": "food",
+        "label": "Хүнс, ундаа"
+      },
+      {
+        "id": "beverages",
+        "label": "Ус, ундаа, жүүс"
+      }
+    ],
+    "salaryExpectation": {
+      "id": "2-2.5m",
+      "label": "2,000,000 – 2,500,000₮"
+    },
+    "education": {
+      "level": {
+        "id": "secondary",
+        "label": "Бүрэн дунд"
+      },
+      "major": null
+    },
+    "driverLicense": {
+      "id": "none",
+      "label": "Байхгүй"
+    },
+    "cv": {
+      "id": "cv-cand-5",
+      "fileName": "[ФАЙЛЫН НЭР].pdf",
+      "format": "pdf",
+      "sizeBytes": 253952,
+      "uploadedAt": "2026-12-10T14:30:00+08:00",
+      "url": null
+    },
+    "professionIds": [
+      "merchandiser"
+    ],
+    "poolVisible": true
+  },
+  {
+    "id": "cand-6",
+    "profileType": "quick",
+    "desiredOccupations": [
+      "Худалдааны төлөөлөгч"
+    ],
+    "experience": {
+      "id": "gt5",
+      "label": "5-аас дээш жил"
+    },
+    "location": {
+      "id": "sukhbaatar",
+      "label": "Сүхбаатар дүүрэг"
+    },
+    "startTiming": {
+      "id": "within-14d",
+      "label": "14 хоногийн дотор"
+    },
+    "highlights": [
+      "Цэвэрлэгээний бараа",
+      "Туршлагатай"
+    ],
+    "matchScore": null,
+    "name": "[ОВОГ НЭР]",
+    "phone": "[УТАС]",
+    "lastPosition": null,
+    "salesChannels": [],
+    "products": [],
+    "salaryExpectation": null,
+    "education": {
+      "level": null,
+      "major": null
+    },
+    "driverLicense": {
+      "id": "b",
+      "label": "B ангилал"
+    },
+    "cv": null,
+    "professionIds": [
+      "sales-rep"
+    ],
+    "poolVisible": true
+  },
+  {
+    "id": "cand-7",
+    "profileType": "full",
+    "desiredOccupations": [
+      "Худалдааны төлөөлөгч",
+      "Борлуулалтын ажилтан"
+    ],
+    "experience": {
+      "id": "lt1",
+      "label": "1 жил хүртэл"
+    },
+    "location": {
+      "id": "nalaikh",
+      "label": "Налайх дүүрэг"
+    },
+    "startTiming": {
+      "id": "urgent",
+      "label": "Яаралтай"
+    },
+    "highlights": [
+      "Яаралтай орно"
+    ],
+    "matchScore": 58,
+    "name": "[ОВОГ НЭР]",
+    "phone": "[УТАС]",
+    "lastPosition": null,
+    "salesChannels": [
+      {
+        "id": "retail",
+        "label": "Жижиглэн буюу дүүрэг"
+      }
+    ],
+    "products": [
+      {
+        "id": "beverages",
+        "label": "Ус, ундаа, жүүс"
+      }
+    ],
+    "salaryExpectation": {
+      "id": "1.5-2m",
+      "label": "1,500,000 – 2,000,000₮"
+    },
+    "education": {
+      "level": {
+        "id": "secondary",
+        "label": "Бүрэн дунд"
+      },
+      "major": null
+    },
+    "driverLicense": {
+      "id": "any",
+      "label": "Хамаагүй"
+    },
+    "cv": null,
+    "professionIds": [
+      "sales-rep",
+      "sales-staff"
+    ],
+    "poolVisible": true
+  }
+]

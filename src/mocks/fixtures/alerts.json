@@ -1,0 +1,41 @@
+[
+  {
+    "id": "alert-1",
+    "userId": "seeker-1",
+    "label": "Худалдааны төлөөлөгч · Баянзүрх дүүрэг",
+    "criteria": {
+      "profession": [
+        "sales-rep"
+      ],
+      "location": [
+        "bayanzurkh"
+      ]
+    },
+    "frequency": "daily",
+    "channels": [
+      "sms"
+    ],
+    "enabled": true,
+    "lastMatchCount": 2,
+    "createdAt": "2026-12-10T15:10:00+08:00"
+  },
+  {
+    "id": "alert-2",
+    "userId": "seeker-1",
+    "label": "Өндөр цалинтай · Туршлага шаардахгүй",
+    "criteria": {
+      "quick": [
+        "high-pay",
+        "no-experience"
+      ]
+    },
+    "frequency": "weekly",
+    "channels": [
+      "sms",
+      "email"
+    ],
+    "enabled": true,
+    "lastMatchCount": 0,
+    "createdAt": "2026-12-12T20:00:00+08:00"
+  }
+]
