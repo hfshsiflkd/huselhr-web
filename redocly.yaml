@@ -1,3 +1,5 @@
+# Redocly CLI-ийн usage telemetry-г унтраана.
+telemetry: off
 # Redocly CLI (npm run api:lint). Дүрэм: recommended + доорх тохиргоо.
 apis:
   main:

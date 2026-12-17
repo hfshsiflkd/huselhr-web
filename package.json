@@ -14,7 +14,7 @@
     "api:lint": "redocly lint --format=stylish",
     "api:types": "node scripts/api-types.mjs",
     "api:check": "node scripts/api-types.mjs --check",
-    "api:prism": "prism mock contracts/openapi.yaml --port 4010 --dynamic=false"
+    "api:prism": "npm exec --yes --ignore-scripts --package=@stoplight/prism-cli@5.16.0 -- prism mock contracts/openapi.yaml --port 4010 --dynamic=false"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.5",

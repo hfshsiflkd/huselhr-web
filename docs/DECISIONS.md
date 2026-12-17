@@ -94,3 +94,25 @@ bundle.css-д байхгүй боловч preview-ийн inline style эсвэл
   Уншаагүйн тоо `badges` prop-оор (href → тоо) ирнэ.
 - `/dev/error`: Sys-500-ийг харах санаатай алдаатай зам, зөвхөн dev (production-д 404).
 - Footer-ийн `[ИМЭЙЛ]`, `[УТАС]`, `[FACEBOOK ХАЯГ]`, `[ҮҮСГЭСЭН ОН]`, Sys-500-ийн `[УТАС]` орлуулагч хэвээр.
+
+## D-004 · API гэрээ, mock, client давхарга (2026.12.18)
+
+Үе шат 2, салбар `feat/p2-api-layer`. Дэлгэрэнгүй: `contracts/README.md` (таамагласан талбар, нээлттэй асуулт, mock нэвтрэлт).
+
+- Гэрээ: `contracts/openapi.yaml` (OpenAPI 3.1, 60 үйлдэл = `design/API-ENDPOINTS.md`-ийн 59 + `GET /employer/jobs/{id}`).
+  Төрөл openapi-typescript-ийн Node API-аар (`scripts/api-types.mjs`): CLI нь `redocly.yaml`-тай зөрчилддөг.
+- Бүлэг = OpenAPI `tag` (15). `API_LIVE_ENDPOINTS`-д байгаа бүлэг `API_BASE_URL` руу, бусад нь mock. Server Component
+  mock-ийг HTTP-гүй шууд дуудна (build үед ажиллана), хөтөч `/api/v1` BFF-ээр.
+- `publicServerApi` cookie уншдаггүй (кэшлэх боломжтой хуудас), `serverApi` зөвхөн `session` үйлдэлд cookie дамжуулна.
+- Production + mock бүлэг → `next.config.ts` ачаалахад build зогсоно. Production-д `loadMockHandler` нь тогтмол
+  нөхцөлөөр шийдэгдэж mock модуль bundle-д орохгүй (production build-ийн гаралтаас шалгасан).
+- Production биш орчинд бүх хуудсанд `X-Robots-Tag: noindex, nofollow`, `robots.txt`-д `Disallow: /`.
+- Mock нэвтрэлтийн тусгай дугаарууд `src/mocks/handlers/auth.ts`-д (`MOCK_LOGIN`). `src/config/auth.ts`-д зөвхөн OTP,
+  session-ий тохиргоо үлдсэн (backend-тэй хуваалцах утга).
+- `StatusBadge` зарын төлөвийн түлхүүрийг гэрээнд тааруулсан: `published` → `open`. «Хугацаа дууссан» нь
+  `closed` + `closeReason: expired` тул `jobDisplayStatus()`.
+- «Хугацаа дууссан» зарыг тусдаа төлөв болгоогүй, ноорог (draft) төлөв нэмээгүй (artboard-д байхгүй).
+- Prism (`npm run api:prism`) devDependency болгоогүй: `@stoplight/prism-cli@5.16.0` нь 9 audit (7 high)
+  (faker, lodash, postman-collection) ба telemetry postinstall (`@scarf/scarf`) авчирдаг. `npm exec --ignore-scripts`-ээр
+  хувилбарыг тогтоож ажиллуулна. Redocly CLI-ийн telemetry-г `redocly.yaml` ба CI-д унтраасан.
+- ESLint `no-unused-vars`: `_` угтвартай ба `...rest`-ийн хажуугийн хувьсагчийг зөвшөөрнө (mock дотоод талбар хасах).

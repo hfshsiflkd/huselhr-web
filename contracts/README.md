@@ -1,0 +1,84 @@
+# API гэрээ (v0)
+
+`openapi.yaml`: OpenAPI 3.1, 60 үйлдэл. Үүнээс 59 нь `design/API-ENDPOINTS.md`-ээс, 1 нь нэмэлт (`GET /employer/jobs/{id}`,
+зар засах маягтыг бөглөхөд хэрэгтэй). Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрчлөгдөж болно.
+
+| Тушаал | Юу хийдэг |
+| --- | --- |
+| `npm run api:lint` | Redocly lint (`redocly.yaml`, telemetry унтраалттай) |
+| `npm run api:types` | `src/lib/api/schema.d.ts`-ийг дахин үүсгэнэ (openapi-typescript) |
+| `npm run api:check` | `schema.d.ts` гэрээтэй таарч байгаа эсэх (CI-д ажиллана) |
+| `npm run api:prism` | Prism mock сервер, порт 4010 (суулгалгүй, `npm exec`-ээр, хувилбар 5.16.0 тогтмол) |
+
+Гэрээ өөрчлөгдвөл: `openapi.yaml` засна → `npm run api:types` → `npx vitest run src/mocks src/lib/api` (mock хариу бүр
+гэрээний schema-тай таарч байгааг шалгана).
+
+## Frontend хэрхэн холбогддог
+
+- Бүлэг (`src/lib/api/groups.ts`) = OpenAPI `tag`. 15 бүлэг: `taxonomies, jobs, companies, auth, profile, applications,
+  saved, alerts, offers, employer, employerJobs, employerApplications, candidates, misc, admin`.
+- `API_LIVE_ENDPOINTS=jobs,taxonomies` + `API_BASE_URL=…` → эдгээр бүлэг жинхэнэ backend руу, бусад нь mock хэвээр.
+  Компонент өөрчлөхгүй. `*` = бүгд live.
+- Хөтөч → `/api/v1/*` (BFF, `src/app/api/v1/[...path]/route.ts`) → live бол `API_BASE_URL` руу дамжуулна (method, query,
+  body, Cookie; Set-Cookie буцаана, `Domain`-ийг хасна; hop-by-hop толгой хасна; 10 сек timeout → 504).
+- Server Component → `serverApi` / `publicServerApi` (`src/lib/api/server.ts`): live бол дээрхтэй ижил proxy, mock бол
+  handler-ийг шууд дуудна (HTTP-гүй, build үед ажиллана). `public` үйлдэлд cookie дамжуулахгүй.
+- Хариу бүрт `x-hr-source: live | mock`. `/dev/api` хуудас бүлэг бүрийн эх үүсвэрийг харуулна (зөвхөн dev).
+- `NEXT_PUBLIC_ENV=production` үед mock бүлэг үлдвэл `next.config.ts` ачаалахад build зогсоно. Production bundle-д
+  mock код орохгүй (`src/lib/api/mock-loader.ts`).
+
+## Mock (зөвхөн development, staging, preview)
+
+- Өгөгдөл: `src/mocks/fixtures/*.json`. Хүн, байгууллагын мэдээлэл бүгд `[..]` орлуулагч. Огноо «өнөөдөр» рүү
+  шилжинэ (fixture-ийн суурь өдөр 2026-12-17).
+- Бичих үйлдэл санах ойд хадгалагдана, сервер дахин эхлэхэд анхны байдалдаа орно.
+- Dev горимд: 150–400 мс саатал, `?mockError=1` → 500, `?mockEmpty=1` → хоосон жагсаалт.
+
+**Mock нэвтрэлт** (OTP код сервер консолд `[mock] Нэг удаагийн код (...)` гэж хэвлэгдэнэ):
+
+| Оролт | Үр дүн |
+| --- | --- |
+| Утас `00000000` | Админ |
+| Утас `11111111` | Шинэ горилогч (анкетгүй, `isNewUser: true`) |
+| Бусад 8 оронтой утас | Демо горилогч (`seeker-1`, бүрэн анкет) |
+| Регистр `0000000` | 404 «бүртгэлгүй байгууллага» |
+| Регистр `1111111` | Баталгаажаагүй (хүлээгдэж буй) байгууллага |
+| Бусад 7 оронтой регистр | Демо байгууллага (`company-1`, баталгаажсан) |
+
+OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин хаалт, 60 сек дахин илгээх). Амжилттай бол
+`hr_session` cookie (HttpOnly, SameSite=Lax, 7 хоног).
+
+## Artboard-аас таамагласан талбарууд (backend-тэй тохирох)
+
+`design/API-ENDPOINTS.md`-д байхгүй, artboard дээр харагдсанаас гаргасан:
+
+1. **Зар (`Job`)**: `urgent`, `isNew`, `tags` (жишээ «Туршлага шаардахгүй»), `workDays`, `workMode`, `viewer.saved`,
+   `viewer.applied`, `closeReason` (`hired | expired | manual | admin`).
+2. **Зарын жагсаалт**: `facets` (тоо нь тухайн хэмжээсийн өөрийн шүүлтгүйгээр), `stats.openJobs`, `stats.companies`,
+   `tab` (`all | new | daily | internship`), `includeNegotiable` (анхдагч `true`), `quick[]` (түргэн шүүлтүүрийн id).
+3. **Ажил олгогчийн зар (`EmployerJob`)**: `orderCode` («ЗХ-…»), `viewCount`, `applicationCount`, `rejectReason`.
+4. **«Хугацаа дууссан»** тусдаа төлөв биш: `status: closed` + `closeReason: expired`.
+5. **Ноорог (draft)** төлөв artboard-д байхгүй тул оруулаагүй. Шинэ, засагдсан зар `pending` болно.
+6. **Цалингийн `period`** нь `month | day` (D-002). Өдрийн ажил (`schedule=daily`) үед `day`. Шүүхэд өдрийн цалинг
+   ×22-оор сард шилжүүлж харьцуулсан (mock-ийн таамаг).
+7. **Анкет (`Profile`)**: `completeness` + `completenessItems` (жин), `activeUntil`, `salaryExpectation` (шатлал,
+   taxonomy `salaryExpectations`), `fullName` нэг талбар (овог, нэр тусдаа биш).
+8. **Түргэн бүртгэл**: artboard-д «8 асуулт» гэсэн бичигтэй боловч маягтанд 7 талбар харагдана. 7-оор хийсэн.
+9. **Тохирох горилогч (`matchScore`)**, `CandidateCard.highlights`, `contactVisible` (өргөдөл гаргасан эсвэл санал
+   хүлээн авсан үед л холбоо барих мэдээлэл харагдана).
+10. **Админы дараалал**: `AdminQueueItem.dueAt`, `overdue` (SLA). Mock-ийн SLA: байгууллага 24 ц, зар 4 ц, гомдол 24 ц,
+    мессеж 4 ц, тусгай хүсэлт `validUntil` хүртэл (таамаг). `AdminJob.flags` (жишээ `age_limit`), `resubmittable`.
+11. **Гомдол (`JobReportInput`)**: нэвтрээгүй хүн ч илгээж болно (нэргүй, `security: [{}, cookieAuth]`)
+    гэж үзсэн.
+12. **Лого**: artboard-д «1MB» ба «2MB» гэсэн хоёр өөр бичиг байна. Хэмжээг backend шийднэ.
+13. **Нийтийн жагсаалт**: artboard «18 зар» гэж харуулдаг. Mock-д 18 зарын 13 нь нээлттэй (бусад нь pending, paused,
+    closed, rejected), тиймээс нийт 13.
+
+## Нээлттэй асуулт (artboard-д байгаа ч endpoint байхгүй)
+
+- Горилогчийн «Тохирох зар» жагсаалт (`/me/matches`?): одоогоор `MeCounts.matches` тоо л бий.
+- CV файл байршуулах (`CvFile` schema бий, upload endpoint байхгүй).
+- Мэдэгдэл (alert)-ийг түр зогсоох/асаах (`Alert.enabled` бий, PATCH байхгүй).
+- Админ мессежид хариулах, `GET /employer/applications/{id}` (нэг өргөдлийн дэлгэрэнгүй).
+- `design/API-ENDPOINTS.md`-д цалингийн `period`-д `hour` хэвээр байна (D-002-оор хассан). Тэр файлыг бид засахгүй
+  (design/ зөвхөн унших), backend-д мэдэгдэнэ.

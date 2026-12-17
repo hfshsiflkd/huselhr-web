@@ -52,7 +52,9 @@ JSON mock-оор ажиллаж, дараа нь `API_LIVE_ENDPOINTS`-оор б�
 - `npm run typecheck`: route төрөл үүсгээд `tsc --noEmit`
 - `npm test`: Vitest + Testing Library (компонент бүрт render, role/label тест)
 - `/dev/ui`, `/dev/preview?name=<Component>`: компонентын галерей ба design preview (зөвхөн dev)
-- CI (`.github/workflows/ci.yml`): PR бүрт lint → typecheck → test → build. e2e, a11y-г 8-р үе шатанд нэмнэ.
+- `npm run api:lint`, `npm run api:types`, `npm run api:check`: API гэрээ (`contracts/README.md`)
+- `/dev/api`: API бүлэг бүр live эсвэл mock эсэхийг харуулна (зөвхөн dev)
+- CI (`.github/workflows/ci.yml`): PR бүрт api:lint → api:check → lint → typecheck → test → build. e2e, a11y-г 8-р үе шатанд нэмнэ.
 
 ## Хавтасны бүтэц
 
