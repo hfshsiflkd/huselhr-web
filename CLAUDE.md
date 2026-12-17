@@ -52,7 +52,7 @@ JSON mock-оор ажиллаж, дараа нь `API_LIVE_ENDPOINTS`-оор б�
 - `npm run typecheck`: route төрөл үүсгээд `tsc --noEmit`
 - `npm test`: Vitest + Testing Library (компонент бүрт render, role/label тест)
 - `/dev/ui`, `/dev/preview?name=<Component>`: компонентын галерей ба design preview (зөвхөн dev)
-- e2e, a11y шалгалтыг 8-р үе шатанд нэмнэ.
+- CI (`.github/workflows/ci.yml`): PR бүрт lint → typecheck → test → build. e2e, a11y-г 8-р үе шатанд нэмнэ.
 
 ## Хавтасны бүтэц
 
