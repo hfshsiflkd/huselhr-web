@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ХҮСЭЛ HR: frontend
 
-## Getting Started
+Монголын Борлуулагчдын Холбоо НҮТББ-ын дэргэдэх ХҮСЭЛ HR хөдөлмөр зуучлалын (борлуулалт, түгээлтийн салбар)
+ажлын зарын сайтын frontend. Next.js 16.5 (App Router, Turbopack) ба React 19 дээр бүтсэн.
 
-First, run the development server:
+Backend-ийг тусдаа хөгжүүлж байгаа. Frontend өгөгдлийг эхлээд JSON mock-оос авч, backend-ийн бүлэг бүр
+бэлэн болох тусам `API_LIVE_ENDPOINTS` орчны хувьсагчаар жинхэнэ API руу шилжинэ.
+
+> Одоогийн байдал: суурь, дүрэм, төлөвлөгөө бэлэн. Хуудсуудыг [docs/PLAN.md](docs/PLAN.md)-ийн үе шатын дагуу хийнэ.
+
+## Шаардлага
+
+- Node.js **≥ 20.9** (хөгжүүлэлтэд 26.x ашиглаж байгаа), npm 11
+- Git, GitHub CLI (`gh`): PR-аар ажиллахад
+
+## Ажиллуулах
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Команд | Юу хийх |
+| --- | --- |
+| `npm run dev` | Хөгжүүлэлтийн сервер (Turbopack) |
+| `npm run build` | Production build |
+| `npm start` | Build-ийг ажиллуулах |
+| `npm run lint` | ESLint |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Орчны хувьсагчид
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`.env.local` файлд бичнэ (git-д орохгүй). Код эдгээрийг 2-р үе шатнаас эхэлж уншина.
+Тайлбарын эх сурвалж: [design/API-ENDPOINTS.md](design/API-ENDPOINTS.md).
 
-## Learn More
+| Хувьсагч | Жишээ | Тайлбар |
+| --- | --- | --- |
+| `NEXT_PUBLIC_ENV` | `development`, `preview`, `staging`, `production` | Орчин |
+| `API_BASE_URL` | `https://api.[ДОМЭЙН]/v1` | Backend хаяг (зөвхөн сервер тал) |
+| `API_LIVE_ENDPOINTS` | `jobs,taxonomies` | Backend-ээс авах бүлгүүд. Хоосон бол бүгд mock |
+| `NEXT_PUBLIC_SITE_URL` | `https://[ДОМЭЙН]` | Canonical, sitemap, хуваалцах холбоос |
 
-To learn more about Next.js, take a look at the following resources:
+Production build mock бүлэгтэй үлдвэл алдаа өгч зогсоно. Backend холбогдох хүртэл сайтыг зөвхөн staging-д
+(нууц үгтэй, noindex) байрлуулна.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Бүтэц
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/app/(public)      нийтийн хуудсууд
+src/app/(seeker)      /me/*: ажил горилогч
+src/app/(employer)    /employer/*: ажил олгогч
+src/app/(admin)       /admin/*: зуучлалын ажилтан (зөвхөн desktop)
+src/app/api/v1        BFF Route Handlers: mock эсвэл жинхэнэ API руу дамжуулна
+src/components/ui     дизайн системийн (`hr-` класс) React компонентууд
+src/components/layout толгой, footer, доод цэс, самбарын цэс
+src/lib/api           төрөлжсөн API функцууд (компонентууд өгөгдлийг зөвхөн эндээс авна)
+src/mocks             mock fixture
+src/config            тохиргоо ба тугууд (site.ts, auth.ts …)
+contracts/            openapi.yaml: frontend ба backend-ийн гэрээ
+docs/                 төлөвлөгөө, шийдвэр, тайлан
+tests/e2e/            e2e тест
+design/               дизайны хүлээлгэн өгсөн багц (зөвхөн уншина)
+```
 
-## Deploy on Vercel
+## Баримт бичиг
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Файл | Агуулга |
+| --- | --- |
+| [docs/PLAN.md](docs/PLAN.md) | 9 үе шат, 68 дэлгэц бүрийн хуваарь |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Design-ийн дараа батлагдсан шийдвэрүүд |
+| [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md) | Хөгжүүлэлтийн дүрэм (AI агентад ч мөн) |
+| [design/README.md](design/README.md) | Дизайны багцын тайлбар, эх сурвалжийн эрэмбэ |
+| [design/SCREENS.md](design/SCREENS.md) | Дэлгэц ↔ URL ↔ artboard |
+| [design/DECISIONS.md](design/DECISIONS.md) | Дизайны батлагдсан шийдвэрүүд, нээлттэй асуултууд |
+| [design/design-system/README.md](design/design-system/README.md) | Токен, компонент, агуулга, хүртээмжийн дүрэм |
+| [design/API-ENDPOINTS.md](design/API-ENDPOINTS.md) | API гэрээний ноорог, холболтын загвар |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Ажлын урсгал
+
+- `main`-д шууд commit хийхгүй: `feat/<үе>-<нэр>` салбар → Pull Request → нэгтгэх.
+- Дэлгэц бүрийг 390 / 834 / 1440 өргөнд artboard-тай харьцуулна. WCAG 2.2 AA мөрдөнө.
+- UI текст монгол кириллээр, artboard-тай үгчлэн ижил. `[..]` орлуулагчийг бодит утгаар солихгүй.
+- Хувийн мэдээллийг localStorage болон URL-д хадгалахгүй.

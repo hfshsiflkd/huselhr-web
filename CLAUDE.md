@@ -8,10 +8,11 @@ JSON mock-оор ажиллаж, дараа нь `API_LIVE_ENDPOINTS`-оор б�
 
 ## Эх сурвалж (зөрвөл дээд нь давуу)
 
-1. `design/DECISIONS.md`
-2. `design/design-system/README.md`, `components/*/README.md`, `content.md`, `accessibility.md`
-3. `design/artboards/*.html`: байрлал, үгчилсэн текст, төлөв
-4. `design/prototype-layout.css`: зөвхөн жишиг
+1. `docs/DECISIONS.md`: design-ийн дараа батлагдсан шийдвэрүүд (жишээ нь D-001: утасны «Цэс» доод цэсэнд)
+2. `design/DECISIONS.md`
+3. `design/design-system/README.md`, `components/*/README.md`, `content.md`, `accessibility.md`
+4. `design/artboards/*.html`: байрлал, үгчилсэн текст, төлөв
+5. `design/prototype-layout.css`: зөвхөн жишиг
 
 - Route ↔ artboard: `design/SCREENS.md`, `design/screens.json`. API: `design/API-ENDPOINTS.md` → `contracts/openapi.yaml`.
 - `design-system/README.md`-ийн «tokens.json → Tailwind» мөрийг үл тооно. Tailwind хэрэглэхгүй.
@@ -103,7 +104,7 @@ design/               ЗӨВХӨН УНШИНА
 
 ## Skill-үүд (`.claude/skills`)
 
-- `next-dev-loop`: ажиллаж буй `next dev` дээр өөрчлөлтийг `/_next/mcp` ба agent-browser-ээр шалгана.
-  Agent-browser ≥0.31.1 шаарддаг, одоо 0.27.3 суусан (шийдвэр хүлээгдэж байна).
+- `next-dev-loop`: ажиллаж буй `next dev` дээр өөрчлөлтийг `/_next/mcp` ба agent-browser-ээр шалгана
+  (agent-browser ≥0.31.1 шаарддаг, global-аар 0.45.1 суусан).
 - `vercel-react-best-practices`, `vercel-composition-patterns`: React/Next код бичих, хянах үед.
 - `web-design-guidelines`: UI-г хүртээмж, UX-ийн дүрмээр хянах үед.
