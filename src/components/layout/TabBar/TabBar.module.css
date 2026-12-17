@@ -1,0 +1,58 @@
+/*
+ * Утасны доод цэс (prototype-layout.css `.s-tabbar`, ≤767px). Токеноор дахин бичсэн.
+ * D-001: 5 дахь «Цэс» товч нь холбоостой ижил харагдана.
+ */
+
+.bar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bar {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-tabbar);
+    display: flex;
+    height: var(--tabbar-h);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-3);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+  border-radius: var(--radius-md);
+}
+
+.item[aria-current="page"],
+.item[aria-expanded="true"] {
+  color: var(--brand);
+}
+
+.item :global(.hr-badge) {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+}

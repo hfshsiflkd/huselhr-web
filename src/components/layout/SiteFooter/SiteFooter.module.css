@@ -1,0 +1,136 @@
+/*
+ * Хөл (artboard: Sys-404-*, Pub-Home-*). prototype-layout.css-ийн `.s-ftr`-ийг токеноор дахин бичсэн.
+ * Хуваагч шугам: artboard-ын rgba(255,255,255,.12)-ийг --on-dark токеноос color-mix-ээр гаргасан.
+ */
+
+.ftr {
+  --ftr-line: color-mix(in srgb, var(--on-dark) 12%, transparent);
+  margin-top: var(--space-32);
+  background: var(--navy-deep);
+  color: var(--on-dark-muted);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--space-32);
+  box-sizing: border-box;
+}
+
+.ftr a {
+  color: var(--on-dark-muted);
+  text-decoration: none;
+}
+
+.ftr a:hover {
+  color: var(--on-dark);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-32) 0 var(--space-24);
+  border-bottom: 1px solid var(--ftr-line);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.ftr .logo,
+.ftr .logo:hover {
+  color: var(--on-dark);
+}
+
+.logoImg {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+}
+
+.hr {
+  color: var(--cta);
+}
+
+.motto {
+  color: var(--on-dark);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-24);
+  padding: var(--space-24) 0;
+}
+
+.colTitle {
+  margin: 0 0 var(--space-12);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-dark);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.col a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.bot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-16) 0 var(--space-24);
+  border-top: 1px solid var(--ftr-line);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@media (max-width: 1099px) {
+  .wrap {
+    padding: 0 var(--space-24);
+  }
+
+  .cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .ftr {
+    margin-top: var(--space-24);
+  }
+
+  .wrap {
+    padding: 0 var(--space-16);
+  }
+
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* prototype .s-logo img утсанд 32px (толгой ба хөл хоёуланд). */
+  .logoImg {
+    width: 32px;
+    height: 32px;
+  }
+}
