@@ -1,0 +1,38 @@
+/*
+ * Sys-404, Sys-500: `.s-wrap.s-page` (inline: flex, төвд, дээш доош 64px) → `section.hr-card` (max 560).
+ * 64px токенгүй тул `--space-32`-ийн хоёр дахин. Хажуугийн зай `.s-wrap`-тай ижил: 32 / 24 / 16.
+ */
+
+.page {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: calc(var(--space-32) * 2) var(--space-32);
+  box-sizing: border-box;
+}
+
+.card {
+  width: 100%;
+  max-width: 560px;
+}
+
+/* `caption s-muted`, inline: text-align center, margin 0 0 24px. */
+.code {
+  margin: 0 0 var(--space-24);
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 1099px) {
+  .page {
+    padding-inline: var(--space-24);
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding-inline: var(--space-16);
+  }
+}

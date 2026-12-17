@@ -1,0 +1,114 @@
+/*
+ * Толгой (artboard: Pub-Home-*, Sys-404-*). prototype-layout.css-ийн `.s-hdr`-ийг токеноор дахин бичсэн.
+ * Цэгүүд: ≥1100 бүтэн цэс; 768–1099 цэс нуугдаж «Цэс» товч; ≤767 өндөр 56, лого 32, уриа ба «Зар оруулах» нуугдана.
+ */
+
+.hdr {
+  height: var(--header-h);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  width: 100%;
+  max-width: var(--content-max);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-32);
+  box-sizing: border-box;
+}
+
+.logo {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.logo:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.logoImg {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+}
+
+.wm {
+  display: flex;
+  flex-direction: column;
+}
+
+.wm :global(.wordmark) {
+  color: var(--brand);
+}
+
+.wm :global(.wordmark) span {
+  color: var(--cta);
+}
+
+.tag {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.act {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-left: auto;
+}
+
+/* Товчны бүтцийг өөрчлөхгүйгээр харагдах эсэхийг удирдах ороогч. */
+.hideSm,
+.menuBtn {
+  display: contents;
+}
+
+@media (min-width: 1100px) {
+  .menuBtn {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .wrap {
+    padding: 0 var(--space-24);
+  }
+}
+
+@media (max-width: 767px) {
+  .hdr {
+    height: var(--header-h-phone);
+  }
+
+  .wrap {
+    gap: var(--space-8);
+    padding: 0 var(--space-16);
+  }
+
+  .logoImg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .tag,
+  .hideSm {
+    display: none;
+  }
+
+  /* D-001: утсанд цэсийг доод цэсний «Цэс» нээнэ. */
+  .menuBtnTabBar {
+    display: none;
+  }
+}

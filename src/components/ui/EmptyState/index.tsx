@@ -9,8 +9,8 @@ export interface EmptyStateProps {
   title: ReactNode;
   /** Дараа нь юу хийхийг хэлнэ (1 өгүүлбэр). */
   text?: ReactNode;
-  /** Гарчгийн түвшин (preview: h3). Хуудасны бүтцэд тааруулна. */
-  headingLevel?: 2 | 3 | 4;
+  /** Гарчгийн түвшин (preview: h3). Хуудасны бүтцэд тааруулна: хуудас бүхэлдээ (404) бол 1. */
+  headingLevel?: 1 | 2 | 3 | 4;
   /** Хамгийн ихдээ 2 үйлдэл (`Button`, `ButtonLink`): `hr-empty__actions`. */
   children?: ReactNode;
 }
