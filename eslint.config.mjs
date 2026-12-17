@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // openapi-typescript-ээр үүсгэсэн (npm run api:types).
+    "src/lib/api/schema.d.ts",
   ]),
 ]);
 
