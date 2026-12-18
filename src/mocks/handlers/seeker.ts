@@ -1,5 +1,6 @@
 /** Горилогчийн endpoint: profile, applications, saved, alerts, notifications, offers. */
 import type { Alert, CompletenessItem, CvFile, MatchingJobPage, Profile, ProfileStatus, SeekerApplicationPage } from "@/lib/api/schema";
+import { consumeCode, issueCode, sessionCookie } from "./auth";
 import { formatMegabytes, uploadLimits } from "@/config/uploads";
 import { nextId, toUbIso, type MockApplication, type MockCandidate, type MockDb, type MockProfile, type MockUser } from "../db";
 import { conflict, fail, forbidden, json, noContent, notFound, pageParams, paginate, assertNoFieldErrors, queryEnum, requireUser, type MockContext } from "../http";
@@ -84,11 +85,25 @@ async function saveProfile(ctx: MockContext): Promise<Response> {
   const { db, now } = ctx;
   const tx = db.taxonomies;
   const current = profileOf(db, user);
-  const form = new FormCheck(asObject(await ctx.body()));
+  const input = asObject(await ctx.body());
+  const patch = ctx.request.method === "PATCH";
+  if(patch && !current) throw notFound("Анкет үүсгээгүй байна.");
+  if(patch && !Object.keys(input).length) throw fail(400,"VALIDATION_FAILED","Хадгалах талбараа сонгоно уу.");
+  const previous = patch ? current : undefined;
+  const form = new FormCheck(previous ? {
+    kind:previous.kind, fullName:previous.fullName,phone:previous.phone,
+    locationId:previous.location.id,desiredJobId:previous.desiredJob.id,experienceId:previous.experience.id,
+    driverLicenseId:previous.driverLicense.id,scheduleId:previous.schedule.id,
+    salesChannelIds:previous.salesChannels.map(item=>item.id),birthYear:previous.birthYear,gender:previous.gender,
+    email:previous.email,registerNumber:previous.registerNumber,educationLevelId:previous.educationLevel?.id,
+    major:previous.major,lastPosition:previous.lastPosition,salaryExpectationId:previous.salaryExpectation?.id,
+    startTimingId:previous.startTiming?.id,productIds:previous.products.map(item=>item.id),about:previous.about,
+    hideFromCurrentEmployer:previous.hideFromCurrentEmployer,cvFileId:previous.cv?.id,...input
+  }: input);
   const kind = form.oneOf("kind", ["quick", "full"] as const, "Анкетын төрлөө сонгоно уу.");
   const full = kind === "full";
   const fullName = form.text("fullName", { required: "Овог нэрээ бичнэ үү.", max: 100 });
-  const phone = form.phone("phone");
+  const phone = previous && !("phone" in input) ? previous.phone : form.phone("phone");
   const location = form.tax("locationId", tx.locations, "Байршлаа сонгоно уу.");
   const desiredJob = form.tax("desiredJobId", tx.professions, "Хүссэн ажлаа сонгоно уу.");
   const experience = form.tax("experienceId", tx.experience, "Туршлагаа сонгоно уу.");
@@ -98,8 +113,8 @@ async function saveProfile(ctx: MockContext): Promise<Response> {
   const year = new Date(now).getUTCFullYear();
   const birthYear = form.int("birthYear", { required: full ? "Төрсөн оноо оруулна уу." : undefined, min: year - 80, max: year - 16, message: "Төрсөн оноо зөв оруулна уу." });
   const gender = form.oneOf("gender", ["male", "female"] as const, full ? "Хүйсээ сонгоно уу." : false);
-  const email = form.email("email", false);
-  const registerNumber = form.pattern("registerNumber", /^[А-ЯЁӨҮ]{2}[0-9]{8}$/, MSG.personRegister, false);
+  const email = previous && !("email" in input) ? previous.email : form.email("email", false);
+  const registerNumber = previous && !("registerNumber" in input) ? previous.registerNumber : form.pattern("registerNumber", /^[А-ЯЁӨҮ]{2}[0-9]{8}$/, MSG.personRegister, false);
   const educationLevel = form.tax("educationLevelId", tx.educationLevels, full ? "Боловсролоо сонгоно уу." : false);
   const major = form.text("major", { max: 100 });
   const lastPosition = form.text("lastPosition", { max: 100 });
@@ -252,7 +267,7 @@ export const seekerRoutes: MockRoutes = {
     const cv = await readCvUpload(ctx);
     ctx.db.cvFiles.push(cv);
     const profile = profileOf(ctx.db, user);
-    if (profile) profile.cv = cv;
+    if (profile) {profile.cv = cv;Object.assign(profile,completeness(profile));}
     return json(cv, 201);
   },
 
@@ -260,6 +275,7 @@ export const seekerRoutes: MockRoutes = {
     const profile = profileOf(ctx.db, seeker(ctx));
     if (!profile?.cv) throw notFound("CV файл байхгүй байна.");
     profile.cv = null;
+    Object.assign(profile,completeness(profile));
     return noContent();
   },
 
@@ -305,12 +321,31 @@ export const seekerRoutes: MockRoutes = {
 
   "PUT /me/profile": saveProfile,
 
-  "DELETE /me/profile": (ctx) => {
-    const user = seeker(ctx);
-    const { db } = ctx;
-    db.profiles = db.profiles.filter((profile) => profile.userId !== user.id);
-    if (user.candidateId) db.candidates = db.candidates.filter((candidate) => candidate.id !== user.candidateId);
-    return noContent();
+  "PATCH /me/profile": saveProfile,
+
+  "POST /me/profile/deletion-code": (ctx)=>{
+    const user=seeker(ctx);
+    return issueCode(ctx,"delete:"+user.id,user.phoneMasked);
+  },
+
+  "DELETE /me/profile": async ctx=>{
+    const user=seeker(ctx);
+    const {db}=ctx;
+    const {code}=asObject(await ctx.body());
+    consumeCode(ctx,"delete:"+user.id,code);
+    const cvId=profileOf(db,user)?.cv?.id;
+    if(cvId)db.cvFiles=db.cvFiles.filter(file=>file.id!==cvId);
+    db.profiles=db.profiles.filter(p=>p.userId!==user.id);
+    db.candidates=db.candidates.filter(c=>c.id!==user.candidateId);
+    db.applications=db.applications.filter(a=>a.candidateId!==user.candidateId);
+    db.offers=db.offers.filter(o=>o.candidateId!==user.candidateId);
+    db.savedJobs=db.savedJobs.filter(j=>j.userId!==user.id);
+    db.follows=db.follows.filter(f=>f.userId!==user.id);
+    db.alerts=db.alerts.filter(a=>a.userId!==user.id);
+    db.notifications=db.notifications.filter(n=>n.userId!==user.id);
+    db.users=db.users.filter(u=>u.id!==user.id);
+    for(const [key,session] of db.sessions)if(session.userId===user.id)db.sessions.delete(key);
+    return noContent({"Set-Cookie":sessionCookie(ctx,"",0)});
   },
 
   "PATCH /me/profile/status": async (ctx) => {

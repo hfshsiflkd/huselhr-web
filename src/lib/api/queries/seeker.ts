@@ -18,9 +18,17 @@ export function useSaveProfile() {
   return useMutation({ mutationFn: (body: BodyOf<"/me/profile", "put">) => unwrap(api.PUT("/me/profile", { body })), onSuccess: invalidate });
 }
 
+export function useUpdateProfile(){
+ const client=useQueryClient();
+ return useMutation({mutationFn:(body:BodyOf<"/me/profile","patch">)=>unwrap(api.PATCH("/me/profile",{body})),
+  onSuccess:(data)=>{client.setQueryData(qk.me.profile(),data);void client.invalidateQueries({queryKey:qk.me.session()});void client.invalidateQueries({queryKey:["me","matches"]});}});
+}
+
+export function useDeletionCode(){
+ return useMutation({mutationFn:()=>unwrap(api.POST("/me/profile/deletion-code"))});
+}
 export function useDeleteProfile() {
-  const invalidate = useInvalidateMe();
-  return useMutation({ mutationFn: () => unwrap(api.DELETE("/me/profile")), onSuccess: invalidate });
+ return useMutation({gcTime:0,mutationFn:(code:string)=>unwrap(api.DELETE("/me/profile",{body:{code}}))});
 }
 
 export function useUpdateProfileStatus() {

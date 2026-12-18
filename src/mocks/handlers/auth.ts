@@ -71,7 +71,7 @@ function readTarget(body: Record<string, unknown>, withCode: boolean): { audienc
   return { audience: audience!, key: `${audience}:${value}`, value: value!, code };
 }
 
-function sessionCookie(ctx: MockContext, token: string, maxAge: number): string {
+export function sessionCookie(ctx: MockContext, token: string, maxAge: number): string {
   const secure = ctx.url.protocol === "https:" ? "; Secure" : "";
   return `${authConfig.session.cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
@@ -88,7 +88,7 @@ function userForLogin(db: MockDb, audience: Audience, value: string): { user: Mo
   const known = db.users.find((user) => user.loginPhone === value);
   if (known) return { user: known, isNewUser: false };
   if (value === MOCK_LOGIN.adminPhone) return { user: db.users.find((user) => user.id === ADMIN_ID)!, isNewUser: false };
-  if (value === MOCK_LOGIN.newSeekerPhone) {
+  if (value === MOCK_LOGIN.newSeekerPhone || !db.users.some(user=>user.id===DEMO_SEEKER_ID)) {
     const user: MockUser = { id: nextId(db, "seeker"), role: "seeker", name: null, phoneMasked: maskPhone(value), loginPhone: value, companyId: null, candidateId: null };
     db.users.push(user);
     return { user, isNewUser: true };
@@ -96,17 +96,8 @@ function userForLogin(db: MockDb, audience: Audience, value: string): { user: Mo
   return { user: db.users.find((user) => user.id === DEMO_SEEKER_ID)!, isNewUser: false };
 }
 
-export const authRoutes: MockRoutes = {
-  "POST /auth/otp/request": async (ctx) => {
-    const { db, now } = ctx;
-    const target = readTarget(asObject(await ctx.body()), false);
-    let maskedPhone = maskPhone(target.value);
-    if (target.audience === "employer") {
-      const company = resolveOrg(db, target.value);
-      if (!company) throw fail(404, "NOT_FOUND", "Энэ регистрийн дугаартай байгууллага бүртгэлгүй байна.");
-      maskedPhone = maskPhone(company.phone);
-    }
-    const previous = db.otp.get(target.key);
+export function issueCode({db,now}:MockContext,key:string,maskedPhone:string){
+    const previous = db.otp.get(key);
     if (previous?.lockedUntil && previous.lockedUntil > now) throw lockedError(previous, now);
     if (previous && previous.resendAt > now) {
       const resendIn = secondsLeft(previous.resendAt, now);
@@ -115,22 +106,18 @@ export const authRoutes: MockRoutes = {
     const { codeLength, ttlSeconds, resendSeconds, maxAttempts } = authConfig.otp;
     const code = Array.from({ length: codeLength }, () => Math.floor(Math.random() * 10)).join("");
     const entry: MockOtp = { code, expiresAt: now + ttlSeconds * 1000, resendAt: now + resendSeconds * 1000, attemptsLeft: maxAttempts, lockedUntil: null, maskedPhone };
-    db.otp.set(target.key, entry);
+    db.otp.set(key, entry);
     if (process.env.NODE_ENV !== "production") console.info(`[mock] Нэг удаагийн код: ${code}`);
     const challenge: OtpChallenge = { maskedPhone, codeLength, expiresIn: ttlSeconds, resendIn: resendSeconds, attemptsLeft: maxAttempts, lockedUntil: null };
     return json(challenge);
-  },
 
-  "POST /auth/otp/verify": async (ctx) => {
-    const { db, now } = ctx;
-    const target = readTarget(asObject(await ctx.body()), true);
-    if (target.audience === "employer" && !resolveOrg(db, target.value)) {
-      throw fail(404, "NOT_FOUND", "Энэ регистрийн дугаартай байгууллага бүртгэлгүй байна.");
-    }
-    const entry = db.otp.get(target.key);
+}
+
+export function consumeCode({db,now}:MockContext,key:string,code:unknown){
+    const entry = db.otp.get(key);
     if (entry?.lockedUntil && entry.lockedUntil > now) throw lockedError(entry, now);
     if (!entry || entry.expiresAt <= now) throw fail(410, "OTP_EXPIRED", "Кодын хугацаа дууссан. Шинэ код авна уу.", { expiresIn: 0 });
-    if (entry.code !== target.code) {
+    if (entry.code !== code) {
       entry.attemptsLeft -= 1;
       if (entry.attemptsLeft <= 0) {
         entry.lockedUntil = now + authConfig.otp.lockSeconds * 1000;
@@ -143,7 +130,30 @@ export const authRoutes: MockRoutes = {
         fields: { code: `Код буруу байна. ${entry.attemptsLeft} оролдлого үлдлээ.` },
       });
     }
-    db.otp.delete(target.key);
+    db.otp.delete(key);
+
+}
+
+export const authRoutes: MockRoutes = {
+  "POST /auth/otp/request": async (ctx) => {
+    const { db } = ctx;
+    const target = readTarget(asObject(await ctx.body()), false);
+    let maskedPhone = maskPhone(target.value);
+    if (target.audience === "employer") {
+      const company = resolveOrg(db, target.value);
+      if (!company) throw fail(404, "NOT_FOUND", "Энэ регистрийн дугаартай байгууллага бүртгэлгүй байна.");
+      maskedPhone = maskPhone(company.phone);
+    }
+    return issueCode(ctx,target.key,maskedPhone);
+  },
+
+  "POST /auth/otp/verify": async (ctx) => {
+    const { db, now } = ctx;
+    const target = readTarget(asObject(await ctx.body()), true);
+    if (target.audience === "employer" && !resolveOrg(db, target.value)) {
+      throw fail(404, "NOT_FOUND", "Энэ регистрийн дугаартай байгууллага бүртгэлгүй байна.");
+    }
+    consumeCode(ctx,target.key,target.code);
     const { user, isNewUser } = userForLogin(db, target.audience, target.value);
     const token = crypto.randomUUID();
     db.sessions.set(token, { userId: user.id, expiresAt: now + authConfig.session.maxAgeSeconds * 1000 });
