@@ -197,8 +197,8 @@ export const publicRoutes: MockRoutes = {
   "GET /companies/featured": ({ db, empty }) =>
     json({
       items: (empty ? [] : db.companies)
-        .filter((company) => company.supporterSince !== null && company.verificationStatus === "verified")
-        .sort((a, b) => (a.supporterSince ?? 0) - (b.supporterSince ?? 0))
+        .filter((company) => company.featuredRank !== null && company.verificationStatus === "verified")
+        .sort((a, b) => (a.featuredRank ?? 0) - (b.featuredRank ?? 0))
         .map((company) => toCompanySummary(db, company)),
     }),
 

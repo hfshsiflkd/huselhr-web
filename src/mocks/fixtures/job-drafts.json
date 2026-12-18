@@ -1,0 +1,17 @@
+[
+  {
+    "id": "1024",
+    "companyId": "company-8",
+    "title": "Худалдааны төлөөлөгч",
+    "form": {
+      "title": "Худалдааны төлөөлөгч",
+      "professionId": "sales-rep",
+      "locationId": "khan-uul",
+      "headcount": 2,
+      "urgent": false,
+      "requiresCar": false
+    },
+    "createdAt": "2026-12-16T16:40:00+08:00",
+    "updatedAt": "2026-12-16T16:52:00+08:00"
+  }
+]

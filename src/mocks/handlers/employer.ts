@@ -1,6 +1,6 @@
 /** Ажил олгогчийн endpoint: бүртгэл, байгууллага, зар, өргөдөл, горилогчийн сан, статистик, мессеж. */
-import type { EmployerApplicationPage, EmployerJobPage, EmployerStats, JobStatus, Salary } from "@/lib/api/schema";
-import { nextId, toUbIso, type MockCompany, type MockDb, type MockJob, type MockOffer, type MockThread, type MockUser } from "../db";
+import type { EmployerApplicationPage, EmployerJob, EmployerJobPage, EmployerJobStatus, EmployerStats, Salary } from "@/lib/api/schema";
+import { nextId, nextJobId, toUbIso, type MockCompany, type MockDb, type MockJob, type MockJobDraft, type MockOffer, type MockThread, type MockUser } from "../db";
 import { assertNoFieldErrors, conflict, forbidden, json, notFound, pageParams, paginate, queryEnum, requireUser, type MockContext } from "../http";
 import { asObject, FormCheck, MSG } from "../validate";
 import {
@@ -9,8 +9,10 @@ import {
   toCandidateCard,
   toCandidateDetail,
   toEmployerApplication,
+  toEmployerDraftRow,
   toEmployerJob,
   toEmployerJobDetail,
+  toEmployerJobDraft,
   toEmployerOrg,
   toOffer,
 } from "../views";
@@ -22,7 +24,7 @@ const JOB_ACTIVE_DAYS = 30;
 const STATS_DAYS = 14;
 const HIGH_PAY_MONTHLY = 3_000_000;
 const EXPERIENCE_ORDER = ["none", "lt1", "1-3", "3-5", "gt5"];
-const JOB_STATUSES = ["open", "closed", "paused", "pending", "rejected"] as const;
+const JOB_STATUSES = ["open", "closed", "paused", "pending", "rejected", "draft"] as const;
 const APPLICATION_STATUSES = ["new", "seen", "interview", "selected", "rejected", "withdrawn"] as const;
 
 const iso = (ms: number) => toUbIso(ms);
@@ -38,6 +40,12 @@ function ownJob(ctx: MockContext, company: MockCompany): MockJob {
   if (!job) throw notFound("Зар олдсонгүй.");
   if (job.companyId !== company.id) throw forbidden("Энэ зар танай байгууллагынх биш.");
   return job;
+}
+
+function ownDraft(ctx: MockContext, company: MockCompany): MockJobDraft | undefined {
+  const draft = ctx.db.jobDrafts.find((entry) => entry.id === ctx.params.id);
+  if (draft && draft.companyId !== company.id) throw forbidden("Энэ зар танай байгууллагынх биш.");
+  return draft;
 }
 
 function requirePool(company: MockCompany): void {
@@ -123,6 +131,60 @@ function readJobInput(db: MockDb, body: unknown): JobFields {
     allowances,
     benefits,
   };
+}
+
+/** «Ноорог хадгалах»: зөвхөн нэр заавал, бөглөсөн талбарыг JobInput-ийн дүрмээр шалгана. */
+function readDraftInput(db: MockDb, body: Record<string, unknown>): { title: string; form: Record<string, unknown> } {
+  const tx = db.taxonomies;
+  const form = new FormCheck(body);
+  const title = form.text("title", { required: "Албан тушаалын нэрээ бичнэ үү.", max: 120 });
+  form.tax("professionId", tx.professions, false);
+  form.tax("levelId", tx.levels, false);
+  if (form.has("headcount")) form.int("headcount", { min: 1, max: 999, message: "1–999 хооронд тоо оруулна уу." });
+  form.tax("locationId", tx.locations, false);
+  form.tax("startTimingId", tx.startTimings, false);
+  const schedule = form.tax("scheduleId", tx.schedules, false);
+  if (body.salary !== undefined && body.salary !== null) readSalary(form, schedule?.id ?? null);
+  form.tax("workDaysId", tx.workDays, false);
+  form.tax("workModeId", tx.workModes, false);
+  form.tax("salesChannelId", tx.salesChannels, false);
+  form.stringList("duties", { maxItems: 20, maxLength: 300 });
+  form.stringList("requirements", { maxItems: 20, maxLength: 300 });
+  form.tax("experienceId", tx.experience, false);
+  form.taxList("productIds", tx.productCategories);
+  form.text("serviceArea", { max: 200 });
+  form.text("workHours", { max: 100 });
+  form.text("bonus", { max: 200 });
+  form.taxList("allowanceIds", tx.allowances);
+  form.taxList("benefitIds", tx.benefits);
+  form.done();
+  const { draft: _draft, ...rest } = body;
+  return { title: title!, form: rest };
+}
+
+function createPendingJob(ctx: MockContext, company: MockCompany, fields: JobFields, id: string, createdAt: string): MockJob {
+  const { db, now } = ctx;
+  const slug = `zar-${id}`;
+  const job: MockJob = {
+    id,
+    slug,
+    companyId: company.id,
+    ...fields,
+    ...derived(fields, slug),
+    isNew: false,
+    status: "pending",
+    closeReason: null,
+    postedAt: null,
+    expiresAt: null,
+    orderCode: "ЗХ-[КОД]",
+    viewCount: 0,
+    rejectReason: null,
+    resubmittable: null,
+    createdAt,
+  };
+  db.jobs.push(job);
+  notify(db, db.users.filter((u) => u.role === "admin").map((u) => u.id), "job_published", "Шинэ зар хянуулахаар ирлээ.", "/admin/ads", now);
+  return job;
 }
 
 function derived(fields: JobFields, slug: string): Pick<MockJob, "tags" | "quick"> {
@@ -219,6 +281,7 @@ export const employerRoutes: MockRoutes = {
       website: null,
       avgResponseDays: null,
       supporterSince: null,
+      featuredRank: null,
       verificationStatus: "pending",
       contactName: contactName!,
       contactPosition: contactPosition!,
@@ -265,13 +328,24 @@ export const employerRoutes: MockRoutes = {
     const status = queryEnum(ctx.query, "status", JOB_STATUSES, fields);
     const paging = pageParams(ctx.query, fields);
     assertNoFieldErrors(fields);
-    const all = ctx.empty ? [] : ctx.db.jobs.filter((job) => job.companyId === company.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const count = (s: JobStatus) => all.filter((job) => job.status === s).length;
-    const page = paginate(status ? all.filter((job) => job.status === status) : all, paging);
+    const rows: EmployerJob[] = ctx.empty
+      ? []
+      : [
+          ...ctx.db.jobs.filter((job) => job.companyId === company.id).map((job) => toEmployerJob(ctx.db, job)),
+          ...ctx.db.jobDrafts.filter((draft) => draft.companyId === company.id).map((draft) => toEmployerDraftRow(ctx.db, draft)),
+        ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const count = (s: EmployerJobStatus) => rows.filter((row) => row.status === s).length;
     const body: EmployerJobPage = {
-      ...page,
-      items: page.items.map((job) => toEmployerJob(ctx.db, job)),
-      counts: { all: all.length, open: count("open"), pending: count("pending"), paused: count("paused"), closed: count("closed"), rejected: count("rejected") },
+      ...paginate(status ? rows.filter((row) => row.status === status) : rows, paging),
+      counts: {
+        all: rows.length,
+        draft: count("draft"),
+        open: count("open"),
+        pending: count("pending"),
+        paused: count("paused"),
+        closed: count("closed"),
+        rejected: count("rejected"),
+      },
     };
     return json(body);
   },
@@ -279,37 +353,41 @@ export const employerRoutes: MockRoutes = {
   "POST /employer/jobs": async (ctx) => {
     const { company } = employer(ctx);
     const { db, now } = ctx;
-    const fields = readJobInput(db, await ctx.body());
-    const id = String(1000 + db.jobs.length + db.seq);
-    const slug = `zar-${id}`;
-    const job: MockJob = {
-      id,
-      slug,
-      companyId: company.id,
-      ...fields,
-      ...derived(fields, slug),
-      isNew: false,
-      status: "pending",
-      closeReason: null,
-      postedAt: null,
-      expiresAt: null,
-      orderCode: "ЗХ-[КОД]",
-      viewCount: 0,
-      rejectReason: null,
-      resubmittable: null,
-      createdAt: iso(now),
-    };
-    db.seq += 1;
-    db.jobs.push(job);
-    notify(db, db.users.filter((u) => u.role === "admin").map((u) => u.id), "job_published", "Шинэ зар хянуулахаар ирлээ.", "/admin/ads", now);
+    const body = asObject(await ctx.body());
+    const id = nextJobId(db);
+    if (body.draft === true) {
+      const { title, form } = readDraftInput(db, body);
+      const draft: MockJobDraft = { id, companyId: company.id, title, form, createdAt: iso(now), updatedAt: iso(now) };
+      db.jobDrafts.push(draft);
+      return json(toEmployerJobDraft(draft), 201);
+    }
+    const job = createPendingJob(ctx, company, readJobInput(db, body), id, iso(now));
     return json(toEmployerJobDetail(db, job), 201);
   },
 
-  "GET /employer/jobs/{id}": (ctx) => json(toEmployerJobDetail(ctx.db, ownJob(ctx, employer(ctx).company))),
+  "GET /employer/jobs/{id}": (ctx) => {
+    const { company } = employer(ctx);
+    const draft = ownDraft(ctx, company);
+    return json(draft ? toEmployerJobDraft(draft) : toEmployerJobDetail(ctx.db, ownJob(ctx, company)));
+  },
 
   "PUT /employer/jobs/{id}": async (ctx) => {
-    const job = ownJob(ctx, employer(ctx).company);
-    const fields = readJobInput(ctx.db, await ctx.body());
+    const { company } = employer(ctx);
+    const { db, now } = ctx;
+    const body = asObject(await ctx.body());
+    const draft = ownDraft(ctx, company);
+    if (draft) {
+      if (body.draft === true) {
+        Object.assign(draft, readDraftInput(db, body), { updatedAt: iso(now) });
+        return json(toEmployerJobDraft(draft));
+      }
+      const job = createPendingJob(ctx, company, readJobInput(db, body), draft.id, draft.createdAt);
+      db.jobDrafts.splice(db.jobDrafts.indexOf(draft), 1);
+      return json(toEmployerJobDetail(db, job));
+    }
+    const job = ownJob(ctx, company);
+    if (body.draft === true) throw conflict("Илгээсэн зарыг ноорог болгох боломжгүй.");
+    const fields = readJobInput(db, body);
     if (job.status === "closed") throw conflict("Хаагдсан зарыг засах боломжгүй.");
     if (job.status === "rejected" && job.resubmittable === false) throw conflict("Энэ зарыг дахин илгээх боломжгүй.");
     Object.assign(job, fields, derived(fields, job.slug));
@@ -321,7 +399,9 @@ export const employerRoutes: MockRoutes = {
   },
 
   "PATCH /employer/jobs/{id}/status": async (ctx) => {
-    const job = ownJob(ctx, employer(ctx).company);
+    const { company } = employer(ctx);
+    if (ownDraft(ctx, company)) throw conflict("Ноорог зарыг эхлээд илгээнэ үү.");
+    const job = ownJob(ctx, company);
     const { now } = ctx;
     const form = new FormCheck(asObject(await ctx.body()));
     const action = form.oneOf("action", ["pause", "resume", "close", "extend"] as const);

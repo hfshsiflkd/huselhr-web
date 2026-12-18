@@ -1,9 +1,10 @@
 /** Горилогчийн endpoint: profile, applications, saved, alerts, notifications, offers. */
-import type { Alert, CompletenessItem, Profile, ProfileStatus, SeekerApplicationPage } from "@/lib/api/schema";
+import type { Alert, CompletenessItem, CvFile, MatchingJobPage, Profile, ProfileStatus, SeekerApplicationPage } from "@/lib/api/schema";
+import { formatMegabytes, uploadLimits } from "@/config/uploads";
 import { nextId, toUbIso, type MockApplication, type MockCandidate, type MockDb, type MockProfile, type MockUser } from "../db";
 import { conflict, fail, forbidden, json, noContent, notFound, pageParams, paginate, assertNoFieldErrors, queryEnum, requireUser, type MockContext } from "../http";
 import { asObject, FormCheck, MSG } from "../validate";
-import { companyById, isJobPublic, jobById, toCompanySummary, toJob, toOffer, toProfile, toSeekerApplication } from "../views";
+import { companyById, isJobPublic, jobById, matchingJobs, toCompanySummary, toJob, toOffer, toProfile, toSeekerApplication } from "../views";
 import { filterJobs } from "./public";
 import type { MockRoutes } from "./types";
 
@@ -209,7 +210,59 @@ function criteriaFromBody(db: MockDb, form: FormCheck): Alert["criteria"] | null
   return criteria;
 }
 
+/** multipart `file` → CvFile (формат, хэмжээг src/config/uploads.ts-ээр шалгана). */
+async function readCvUpload(ctx: MockContext): Promise<CvFile> {
+  const limit = uploadLimits.cv;
+  let file: FormDataEntryValue | null = null;
+  try {
+    file = (await ctx.request.formData()).get("file");
+  } catch {
+    file = null;
+  }
+  if (!file || typeof file === "string") throw fail(400, "VALIDATION_FAILED", "Мэдээллээ шалгана уу.", { fields: { file: "Файлаа сонгоно уу." } });
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const format = (limit.formats as readonly string[]).includes(extension) ? (extension as CvFile["format"]) : null;
+  const fields: Record<string, string> = {};
+  if (!format) fields.file = `Зөвхөн ${limit.formats.map((f) => f.toUpperCase()).join(", ")} файл байршуулна.`;
+  else if (file.size > limit.maxBytes) fields.file = `Файлын хэмжээ ${formatMegabytes(limit.maxBytes)}-аас ихгүй байна (${formatMegabytes(file.size)}).`;
+  assertNoFieldErrors(fields);
+  return { id: nextId(ctx.db, "cv"), fileName: file.name.slice(0, 200), format: format!, sizeBytes: file.size, uploadedAt: iso(ctx.now), url: null };
+}
+
 export const seekerRoutes: MockRoutes = {
+  "GET /me/matches": (ctx) => {
+    const user = seeker(ctx);
+    const fields: Record<string, string> = {};
+    const paging = pageParams(ctx.query, fields);
+    assertNoFieldErrors(fields);
+    const profile = profileOf(ctx.db, user);
+    if (!profile) throw notFound("Анкет үүсгээгүй байна.");
+    const jobs = ctx.empty ? [] : matchingJobs(ctx.db, profile);
+    const page = paginate(jobs, paging);
+    const body: MatchingJobPage = {
+      ...page,
+      items: page.items.map((job) => toJob(ctx.db, job, user)),
+      basis: { profession: profile.desiredJob, location: profile.location },
+    };
+    return json(body);
+  },
+
+  "POST /me/profile/cv": async (ctx) => {
+    const user = seeker(ctx);
+    const cv = await readCvUpload(ctx);
+    ctx.db.cvFiles.push(cv);
+    const profile = profileOf(ctx.db, user);
+    if (profile) profile.cv = cv;
+    return json(cv, 201);
+  },
+
+  "DELETE /me/profile/cv": (ctx) => {
+    const profile = profileOf(ctx.db, seeker(ctx));
+    if (!profile?.cv) throw notFound("CV файл байхгүй байна.");
+    profile.cv = null;
+    return noContent();
+  },
+
   "POST /jobs/{id}/applications": async (ctx) => {
     const user = seeker(ctx);
     const { db, now } = ctx;
@@ -397,6 +450,28 @@ export const seekerRoutes: MockRoutes = {
     db.alerts.push(alert);
     const { userId: _userId, ...body } = alert;
     return json(body, 201);
+  },
+
+  "PATCH /me/alerts/{id}": async (ctx) => {
+    const user = seeker(ctx);
+    const alert = ctx.db.alerts.find((a) => a.id === ctx.params.id && a.userId === user.id);
+    if (!alert) throw notFound("Мэдэгдэл олдсонгүй.");
+    const form = new FormCheck(asObject(await ctx.body()));
+    if (!form.has("enabled") && !form.has("frequency") && !form.has("channels")) form.error("enabled", "Өөрчлөх утгаа сонгоно уу.");
+    if (form.has("enabled") && typeof form.body.enabled !== "boolean") form.error("enabled", MSG.choose);
+    const frequency = form.oneOf("frequency", ["instant", "daily", "weekly"] as const, false);
+    let channels: ("sms" | "email")[] | null = null;
+    if (form.has("channels")) {
+      const raw = form.body.channels;
+      channels = Array.isArray(raw) ? raw.filter((c): c is "sms" | "email" => c === "sms" || c === "email") : [];
+      if (channels.length === 0 || channels.length !== (raw as unknown[]).length) form.error("channels", "Мэдэгдэл авах сувгаа сонгоно уу.");
+    }
+    form.done();
+    if (typeof form.body.enabled === "boolean") alert.enabled = form.body.enabled;
+    if (frequency) alert.frequency = frequency;
+    if (channels) alert.channels = [...new Set(channels)];
+    const { userId: _userId, ...body } = alert;
+    return json(body);
   },
 
   "DELETE /me/alerts/{id}": (ctx) => {

@@ -29,11 +29,11 @@ export const APPLICATION_STATUSES: Readonly<Record<ApplicationStatus, Applicatio
 };
 
 /**
- * Зарын харагдах төлөв (ажил олгогч, админ). Түлхүүр нь contracts/openapi.yaml-ийн `JobStatus`
- * (open, pending, paused, closed, rejected). «Хугацаа дууссан» нь гэрээнд `closed` + `closeReason: expired`
- * тул `jobDisplayStatus()`-оор гаргана.
+ * Зарын харагдах төлөв (ажил олгогч, админ). Түлхүүр нь contracts/openapi.yaml-ийн `EmployerJobStatus`
+ * (draft, open, pending, paused, closed, rejected). «Хугацаа дууссан» нь гэрээнд `closed` + `closeReason: expired`
+ * тул `jobDisplayStatus()`-оор гаргана. «Ноорог»-ийн өнгө design-д байхгүй: «Түр зогссон» шиг `default`.
  */
-export type JobStatus = "open" | "pending" | "paused" | "closed" | "rejected" | "expired";
+export type JobStatus = "draft" | "open" | "pending" | "paused" | "closed" | "rejected" | "expired";
 
 export interface StatusEntry {
   tone: TagTone;
@@ -41,6 +41,7 @@ export interface StatusEntry {
 }
 
 export const JOB_STATUSES: Readonly<Record<JobStatus, StatusEntry>> = {
+  draft: { tone: "default", label: "Ноорог" },
   open: { tone: "ok", label: "Нийтлэгдсэн" },
   pending: { tone: "warn", label: "Хянагдаж байна" },
   paused: { tone: "default", label: "Түр зогссон" },

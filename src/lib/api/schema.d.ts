@@ -278,6 +278,50 @@ export interface paths {
         patch: operations["updateProfileStatus"];
         trace?: never;
     };
+    "/me/profile/cv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * CV файл байршуулах (Seeker-Anket). Өмнөхийг солино.
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        post: operations["uploadCv"];
+        /**
+         * CV файл устгах
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        delete: operations["deleteCv"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Танд тохирох зар (Seeker-Match, анкетаас тооцно)
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        get: operations["listMatchingJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/applications": {
         parameters: {
             query?: never;
@@ -422,7 +466,11 @@ export interface paths {
         delete: operations["deleteAlert"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Зарын мэдэгдлийг асаах, унтраах (Seeker-Alerts), давтамж, суваг солих
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        patch: operations["updateAlert"];
         trace?: never;
     };
     "/me/notifications": {
@@ -556,10 +604,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Ажлын зарууд (таб бүрийн тоотой) */
+        /** Ажлын зарууд (таб бүрийн тоотой, ноорог орно) */
         get: operations["listEmployerJobs"];
         put?: never;
-        /** Зар оруулах (захиалга, төлөв `pending`) */
+        /** Зар оруулах (захиалга, төлөв `pending`) эсвэл ноорог хадгалах (`draft: true`, төлөв `draft`) */
         post: operations["createEmployerJob"];
         delete?: never;
         options?: never;
@@ -578,7 +626,10 @@ export interface paths {
         };
         /** Өөрийн зар (засах, хуулбарлах маягтад). API-ENDPOINTS.md-д нэмэх санал. */
         get: operations["getEmployerJob"];
-        /** Зар засах (дахин хянагдана, төлөв `pending`) */
+        /**
+         * Зар засах (дахин хянагдана, төлөв `pending`). Ноорог зарыг `draft: true`-ээр хадгалвал ноорог хэвээр.
+         * @description Нийтлэгдсэн, хянагдаж буй зарыг ноорог болгохгүй (409). Хаагдсан зарыг засахгүй (409).
+         */
         put: operations["updateEmployerJob"];
         post?: never;
         delete?: never;
@@ -864,6 +915,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/messages/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Мессежид хариулах (Admin-Messages). Харилцаа «хариулсан» болно.
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        post: operations["replyAdminMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/special-requests/{id}": {
         parameters: {
             query?: never;
@@ -969,6 +1042,13 @@ export interface components {
             /** @description Татах холбоос (BFF-ээр) */
             url: string | null;
         };
+        CvUploadInput: {
+            /**
+             * Format: binary
+             * @description PDF, DOC, DOCX · 5MB хүртэл (src/config/uploads.ts)
+             */
+            file: string;
+        };
         Consent: {
             /**
              * @example АГХЗГ-1.0
@@ -1010,9 +1090,15 @@ export interface components {
         /**
          * @description open «Нийтлэгдсэн», pending «Хянагдаж байна», paused «Түр зогссон», closed «Хаагдсан», rejected «Буцаагдсан».
          *     «Хугацаа дууссан» нь `closed` + `closeReason: expired` (frontend харуулахдаа ялгана).
+         *     Ноорог (`draft`) нь зөвхөн ажил олгогчийн талд: `EmployerJobStatus`.
          * @enum {string}
          */
         JobStatus: "open" | "closed" | "paused" | "pending" | "rejected";
+        /**
+         * @description `JobStatus` + draft «Ноорог» (Emp-Post «Ноорог хадгалах»). Ноорог нийтийн жагсаалт, админы дараалалд орохгүй.
+         * @enum {string}
+         */
+        EmployerJobStatus: "open" | "closed" | "paused" | "pending" | "rejected" | "draft";
         /**
          * @description hired «ажилтнаа авсан», expired «хугацаа дууссан», manual «ажил олгогч хаасан», admin «зуучлалын ажилтан хаасан»
          * @enum {string}
@@ -1096,6 +1182,14 @@ export interface components {
             stats: {
                 openJobs: number;
                 companies: number;
+            };
+        };
+        MatchingJobPage: components["schemas"]["PageMeta"] & {
+            items: components["schemas"]["Job"][];
+            /** @description «Худалдааны төлөөлөгч · Баянзүрх дүүрэг · 6 зар тохирлоо» */
+            basis: {
+                profession: components["schemas"]["TaxonomyItem"] | null;
+                location: components["schemas"]["TaxonomyItem"] | null;
             };
         };
         /** @description Шүүлтүүрийн сонголт бүрийн тоо (`hr-count`), табын тоо */
@@ -1422,6 +1516,11 @@ export interface components {
             frequency: components["schemas"]["AlertFrequency"];
             channels: components["schemas"]["AlertChannel"][];
         };
+        AlertUpdateInput: {
+            enabled?: boolean;
+            frequency?: components["schemas"]["AlertFrequency"];
+            channels?: components["schemas"]["AlertChannel"][];
+        };
         AlertPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["Alert"][];
         };
@@ -1568,8 +1667,9 @@ export interface components {
             /** @example ЗХ-[КОД] */
             orderCode: string;
             title: string;
-            location: components["schemas"]["TaxonomyItem"];
-            status: components["schemas"]["JobStatus"];
+            /** @description Ноорогт null байж болно */
+            location: components["schemas"]["TaxonomyItem"] | null;
+            status: components["schemas"]["EmployerJobStatus"];
             closeReason: components["schemas"]["JobCloseReason"] | null;
             /** @description «Шалтгаан: насны хязгаар» */
             rejectReason: string | null;
@@ -1586,6 +1686,7 @@ export interface components {
             items: components["schemas"]["EmployerJob"][];
             counts: {
                 all: number;
+                draft: number;
                 open: number;
                 pending: number;
                 paused: number;
@@ -1627,6 +1728,57 @@ export interface components {
             benefitIds?: string[];
             /** @description АОХЗГ-1.0 нөхцөл (true байх ёстой) */
             termsAccepted: boolean;
+            /**
+             * @description Захиалга илгээх: false. Ноорог хадгалах: JobDraftInput (true).
+             * @enum {boolean}
+             */
+            draft: false;
+        };
+        /**
+         * @description Emp-Post «Ноорог хадгалах». Зөвхөн `title` заавал, бусад талбар бөглөсөн бол `JobInput`-ийн дүрмээр шалгагдана.
+         *     Төлөв `draft` болж, нийтлэгдэхгүй, хянуулахгүй. Ноорог зарыг `draft`-гүй `PUT` илгээвэл `pending` болно.
+         */
+        JobDraftInput: {
+            /** @enum {boolean} */
+            draft: true;
+            title: string;
+            professionId?: string | null;
+            levelId?: string | null;
+            headcount?: number | null;
+            locationId?: string | null;
+            startTimingId?: string | null;
+            urgent?: boolean;
+            requiresCar?: boolean;
+            salary?: components["schemas"]["Salary"] | null;
+            scheduleId?: string | null;
+            workDaysId?: string | null;
+            workModeId?: string | null;
+            salesChannelId?: string | null;
+            duties?: string[];
+            requirements?: string[];
+            experienceId?: string | null;
+            productIds?: string[];
+            serviceArea?: string | null;
+            workHours?: string | null;
+            bonus?: string | null;
+            allowanceIds?: string[];
+            benefitIds?: string[];
+            termsAccepted?: boolean;
+        };
+        /** @description Хадгалсан ноорог. `form` нь маягтын утга (JobDraftInput-тэй ижил, `draft`-гүй). */
+        EmployerJobDraft: {
+            id: string;
+            /** @enum {string} */
+            status: "draft";
+            title: string;
+            /** @description Маягтын бөглөсөн талбарууд (ангиллын id-тай). */
+            form: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         JobStatusInput: {
             /**
@@ -2117,10 +2269,12 @@ export type SalaryPeriod = components['schemas']['SalaryPeriod'];
 export type Interview = components['schemas']['Interview'];
 export type InterviewFormat = components['schemas']['InterviewFormat'];
 export type CvFile = components['schemas']['CvFile'];
+export type CvUploadInput = components['schemas']['CvUploadInput'];
 export type Consent = components['schemas']['Consent'];
 export type Taxonomies = components['schemas']['Taxonomies'];
 export type TaxonomyList = components['schemas']['TaxonomyList'];
 export type JobStatus = components['schemas']['JobStatus'];
+export type EmployerJobStatus = components['schemas']['EmployerJobStatus'];
 export type JobCloseReason = components['schemas']['JobCloseReason'];
 export type JobListTab = components['schemas']['JobListTab'];
 export type CompanySummary = components['schemas']['CompanySummary'];
@@ -2128,6 +2282,7 @@ export type JobViewer = components['schemas']['JobViewer'];
 export type Job = components['schemas']['Job'];
 export type JobDetail = components['schemas']['JobDetail'];
 export type JobListPage = components['schemas']['JobListPage'];
+export type MatchingJobPage = components['schemas']['MatchingJobPage'];
 export type JobFacets = components['schemas']['JobFacets'];
 export type JobReportInput = components['schemas']['JobReportInput'];
 export type CompanyDetail = components['schemas']['CompanyDetail'];
@@ -2166,6 +2321,7 @@ export type AlertFrequency = components['schemas']['AlertFrequency'];
 export type AlertChannel = components['schemas']['AlertChannel'];
 export type Alert = components['schemas']['Alert'];
 export type AlertInput = components['schemas']['AlertInput'];
+export type AlertUpdateInput = components['schemas']['AlertUpdateInput'];
 export type AlertPage = components['schemas']['AlertPage'];
 export type NotificationType = components['schemas']['NotificationType'];
 export type Notification = components['schemas']['Notification'];
@@ -2187,6 +2343,8 @@ export type EmployerJob = components['schemas']['EmployerJob'];
 export type EmployerJobPage = components['schemas']['EmployerJobPage'];
 export type EmployerJobDetail = components['schemas']['EmployerJobDetail'];
 export type JobInput = components['schemas']['JobInput'];
+export type JobDraftInput = components['schemas']['JobDraftInput'];
+export type EmployerJobDraft = components['schemas']['EmployerJobDraft'];
 export type JobStatusInput = components['schemas']['JobStatusInput'];
 export type CandidateCard = components['schemas']['CandidateCard'];
 export type CandidateDetail = components['schemas']['CandidateDetail'];
@@ -2652,6 +2810,82 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    uploadCv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CvUploadInput"];
+            };
+        };
+        responses: {
+            /** @description Байршууллаа */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CvFile"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Устгалаа */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listMatchingJobs: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Тохирох зарын хуудас */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingJobPage"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listMyApplications: {
         parameters: {
             query?: {
@@ -2907,6 +3141,35 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    updateAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description Хадгаллаа */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alert"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listNotifications: {
         parameters: {
             query?: {
@@ -3122,7 +3385,7 @@ export interface operations {
     listEmployerJobs: {
         parameters: {
             query?: {
-                status?: components["schemas"]["JobStatus"];
+                status?: components["schemas"]["EmployerJobStatus"];
                 page?: components["parameters"]["Page"];
                 pageSize?: components["parameters"]["PageSize"];
             };
@@ -3155,17 +3418,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["JobInput"];
+                "application/json": components["schemas"]["JobInput"] | components["schemas"]["JobDraftInput"];
             };
         };
         responses: {
-            /** @description Захиалгыг хүлээн авлаа */
+            /** @description Захиалгыг хүлээн авлаа (эсвэл ноорог хадгаллаа) */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployerJobDetail"];
+                    "application/json": components["schemas"]["EmployerJobDetail"] | components["schemas"]["EmployerJobDraft"];
                 };
             };
             400: components["responses"]["ValidationFailed"];
@@ -3184,13 +3447,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Зар */
+            /** @description Зар эсвэл ноорог */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployerJobDetail"];
+                    "application/json": components["schemas"]["EmployerJobDetail"] | components["schemas"]["EmployerJobDraft"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -3209,7 +3472,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["JobInput"];
+                "application/json": components["schemas"]["JobInput"] | components["schemas"]["JobDraftInput"];
             };
         };
         responses: {
@@ -3219,7 +3482,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployerJobDetail"];
+                    "application/json": components["schemas"]["EmployerJobDetail"] | components["schemas"]["EmployerJobDraft"];
                 };
             };
             400: components["responses"]["ValidationFailed"];
@@ -3758,6 +4021,36 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    replyAdminMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageInput"];
+            };
+        };
+        responses: {
+            /** @description Илгээлээ */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getAdminSpecialRequest: {

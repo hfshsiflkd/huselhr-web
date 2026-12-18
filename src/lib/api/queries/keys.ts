@@ -21,6 +21,7 @@ export const qk = {
     all: ["me"] as const,
     session: () => ["me", "session"] as const,
     profile: () => ["me", "profile"] as const,
+    matches: (query: QueryOf<"/me/matches"> = {}) => ["me", "matches", query] as const,
     applications: (query: QueryOf<"/me/applications"> = {}) => ["me", "applications", query] as const,
     saved: (query: QueryOf<"/me/saved"> = {}) => ["me", "saved", query] as const,
     follows: (query: QueryOf<"/me/follows"> = {}) => ["me", "follows", query] as const,

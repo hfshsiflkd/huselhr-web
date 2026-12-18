@@ -23,6 +23,7 @@ import applicationsJson from "./fixtures/applications.json";
 import candidatesJson from "./fixtures/candidates.json";
 import companiesJson from "./fixtures/companies.json";
 import employerStatsJson from "./fixtures/employer-stats.json";
+import jobDraftsJson from "./fixtures/job-drafts.json";
 import jobsJson from "./fixtures/jobs.json";
 import messagesJson from "./fixtures/messages.json";
 import notificationsJson from "./fixtures/notifications.json";
@@ -54,6 +55,8 @@ export interface MockCompany {
   website: string | null;
   avgResponseDays: { min: number; max: number } | null;
   supporterSince: number | null;
+  /** Mock: Нүүрний «Онцлох ажил олгогч»-ийн дараалал (backend шийднэ). */
+  featuredRank: number | null;
   verificationStatus: "pending" | "verified" | "rejected";
   contactName: string;
   contactPosition: string;
@@ -88,7 +91,18 @@ export interface MockUser {
   candidateId: string | null;
 }
 
-export type MockProfile = Profile & { userId: string };
+/** `matchJobIds`: mock-д backend-ийн тооцсон «Танд тохирох зар» (байхгүй бол мэргэжил, байршлаар). */
+export type MockProfile = Profile & { userId: string; matchJobIds?: string[] };
+
+/** Ажил олгогчийн ноорог зар (Emp-Post «Ноорог хадгалах»). Нийтийн жагсаалт, админы дараалалд орохгүй. */
+export interface MockJobDraft {
+  id: string;
+  companyId: string;
+  title: string;
+  form: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export type MockCandidate = Omit<CandidateDetail, "contactVisible" | "offer"> & {
   professionIds: string[];
@@ -159,6 +173,7 @@ export interface MockDb {
   taxonomies: Taxonomies;
   companies: MockCompany[];
   jobs: MockJob[];
+  jobDrafts: MockJobDraft[];
   users: MockUser[];
   profiles: MockProfile[];
   candidates: MockCandidate[];
@@ -226,6 +241,7 @@ export function createMockDb(now: number = Date.now()): MockDb {
     taxonomies: structuredClone(taxonomiesJson) as Taxonomies,
     companies: load(companiesJson, shiftDays),
     jobs: load(jobsJson, shiftDays),
+    jobDrafts: load(jobDraftsJson, shiftDays),
     users: load(usersJson, shiftDays),
     profiles: load(profilesJson, shiftDays),
     candidates: load(candidatesJson, shiftDays),
@@ -259,6 +275,12 @@ export function getDb(): MockDb {
 export function resetMockDb(now?: number): MockDb {
   globalStore.__hrMockDb = createMockDb(now);
   return globalStore.__hrMockDb;
+}
+
+/** Шинэ зарын id (зар ба ноорог нэг дугаарлалттай). */
+export function nextJobId(db: MockDb): string {
+  const max = Math.max(1000, ...db.jobs.map((job) => Number(job.id)), ...db.jobDrafts.map((draft) => Number(draft.id)));
+  return String(max + 1);
 }
 
 /** Шинэ id (`prefix-<n>`). */
