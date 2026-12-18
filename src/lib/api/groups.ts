@@ -62,6 +62,9 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   op("PUT", "/me/profile", "profile"),
   op("PATCH", "/me/profile/status", "profile"),
   op("DELETE", "/me/profile", "profile"),
+  op("POST", "/me/profile/cv", "profile"),
+  op("DELETE", "/me/profile/cv", "profile"),
+  op("GET", "/me/matches", "profile"),
 
   op("POST", "/jobs/{id}/applications", "applications"),
   op("GET", "/me/applications", "applications"),
@@ -76,6 +79,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
 
   op("GET", "/me/alerts", "alerts"),
   op("POST", "/me/alerts", "alerts"),
+  op("PATCH", "/me/alerts/{id}", "alerts"),
   op("DELETE", "/me/alerts/{id}", "alerts"),
   op("GET", "/me/notifications", "alerts"),
   op("POST", "/me/notifications/read", "alerts"),
@@ -115,6 +119,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   op("GET", "/admin/reports/{id}", "admin"),
   op("PATCH", "/admin/reports/{id}", "admin"),
   op("GET", "/admin/messages", "admin"),
+  op("POST", "/admin/messages/{id}/replies", "admin"),
   op("GET", "/admin/special-requests/{id}", "admin"),
   op("PATCH", "/admin/special-requests/{id}", "admin"),
 ];

@@ -432,7 +432,7 @@
     "id": "1005",
     "slug": "borluulaltyn-supervaizer",
     "title": "Борлуулалтын супервайзер",
-    "companyId": "company-2",
+    "companyId": "company-5",
     "salary": {
       "min": null,
       "max": null,
@@ -533,7 +533,7 @@
     "id": "1006",
     "slug": "promouter-amraltyn-udruudad",
     "title": "Промоутер /амралтын өдрүүдэд/",
-    "companyId": "company-3",
+    "companyId": "company-4",
     "salary": {
       "min": null,
       "max": 80000,
@@ -631,7 +631,7 @@
     "id": "1007",
     "slug": "borluulaltyn-ajiltan",
     "title": "Борлуулалтын ажилтан",
-    "companyId": "company-4",
+    "companyId": "company-2",
     "salary": {
       "min": 1600000,
       "max": 2000000,
@@ -737,7 +737,7 @@
     "id": "1008",
     "slug": "tugeeltiin-tuslah",
     "title": "Түгээлтийн туслах",
-    "companyId": "company-5",
+    "companyId": "company-6",
     "salary": {
       "min": 1500000,
       "max": null,
@@ -839,7 +839,7 @@
     "id": "1009",
     "slug": "borluulaltyn-menejer",
     "title": "Борлуулалтын менежер",
-    "companyId": "company-2",
+    "companyId": "company-7",
     "salary": {
       "min": null,
       "max": 3000000,
@@ -880,8 +880,8 @@
     "isNew": false,
     "status": "open",
     "closeReason": null,
-    "postedAt": "2026-12-11T09:00:00+08:00",
-    "expiresAt": "2027-01-10T23:59:00+08:00",
+    "postedAt": "2026-12-07T09:00:00+08:00",
+    "expiresAt": "2027-01-06T23:59:00+08:00",
     "headcount": 2,
     "experience": {
       "id": "3-5",
@@ -938,7 +938,7 @@
     "viewCount": 0,
     "rejectReason": null,
     "resubmittable": null,
-    "createdAt": "2026-12-11T08:14:00+08:00"
+    "createdAt": "2026-12-07T08:14:00+08:00"
   },
   {
     "id": "1010",
@@ -1133,8 +1133,8 @@
   },
   {
     "id": "1012",
-    "slug": "kasschin",
-    "title": "Кассчин",
+    "slug": "delguuriin-tuslah",
+    "title": "Дэлгүүрийн туслах ажилтан",
     "companyId": "company-3",
     "salary": {
       "min": 1200000,
@@ -1147,16 +1147,16 @@
       "label": "Баянгол дүүрэг"
     },
     "profession": {
-      "id": "cashier",
-      "label": "Кассчин"
+      "id": "assistant",
+      "label": "Туслах ажилтан"
     },
     "level": {
       "id": "executor",
       "label": "Гүйцэтгэх ажилтан"
     },
     "schedule": {
-      "id": "part-time",
-      "label": "Бүтэн бус цагийн"
+      "id": "full-time",
+      "label": "Бүтэн цагийн"
     },
     "workDays": {
       "id": "d5",
@@ -1168,7 +1168,7 @@
     },
     "tags": [
       {
-        "id": "kasschin-tag-1",
+        "id": "delguuriin-tuslah-tag-1",
         "label": "Туршлага шаардахгүй"
       }
     ],
@@ -1176,8 +1176,8 @@
     "isNew": false,
     "status": "open",
     "closeReason": null,
-    "postedAt": "2026-12-10T09:00:00+08:00",
-    "expiresAt": "2027-01-09T23:59:00+08:00",
+    "postedAt": "2026-12-06T09:00:00+08:00",
+    "expiresAt": "2027-01-05T23:59:00+08:00",
     "headcount": 2,
     "experience": {
       "id": "none",
@@ -1233,7 +1233,7 @@
     "viewCount": 0,
     "rejectReason": null,
     "resubmittable": null,
-    "createdAt": "2026-12-10T08:14:00+08:00"
+    "createdAt": "2026-12-06T08:14:00+08:00"
   },
   {
     "id": "1013",
@@ -1569,8 +1569,8 @@
     "isNew": true,
     "status": "open",
     "closeReason": null,
-    "postedAt": "2026-12-16T09:00:00+08:00",
-    "expiresAt": "2027-01-15T23:59:00+08:00",
+    "postedAt": "2026-12-04T09:00:00+08:00",
+    "expiresAt": "2027-01-03T23:59:00+08:00",
     "headcount": 2,
     "experience": {
       "id": "none",
@@ -1624,7 +1624,7 @@
     "viewCount": 0,
     "rejectReason": null,
     "resubmittable": null,
-    "createdAt": "2026-12-16T08:14:00+08:00"
+    "createdAt": "2026-12-04T08:14:00+08:00"
   },
   {
     "id": "1017",
@@ -1724,7 +1724,7 @@
     "id": "1018",
     "slug": "supervaizer-nalaikh",
     "title": "Борлуулалтын супервайзер /Налайх/",
-    "companyId": "company-5",
+    "companyId": "company-7",
     "salary": {
       "min": null,
       "max": null,
@@ -1765,8 +1765,8 @@
     "isNew": false,
     "status": "open",
     "closeReason": null,
-    "postedAt": "2026-12-09T09:00:00+08:00",
-    "expiresAt": "2027-01-08T23:59:00+08:00",
+    "postedAt": "2026-12-03T09:00:00+08:00",
+    "expiresAt": "2027-01-02T23:59:00+08:00",
     "headcount": 2,
     "experience": {
       "id": "gt5",
@@ -1819,6 +1819,521 @@
     "viewCount": 0,
     "rejectReason": null,
     "resubmittable": null,
-    "createdAt": "2026-12-09T08:14:00+08:00"
+    "createdAt": "2026-12-03T08:14:00+08:00"
+  },
+  {
+    "id": "1019",
+    "slug": "hudaldaany-tuluulugch-buunii",
+    "title": "Худалдааны төлөөлөгч /бөөний/",
+    "companyId": "company-3",
+    "salary": {
+      "min": 2000000,
+      "max": 2600000,
+      "negotiable": false,
+      "period": "month"
+    },
+    "location": {
+      "id": "bayanzurkh",
+      "label": "Баянзүрх дүүрэг"
+    },
+    "profession": {
+      "id": "sales-rep",
+      "label": "Худалдааны төлөөлөгч"
+    },
+    "level": {
+      "id": "executor",
+      "label": "Гүйцэтгэх ажилтан"
+    },
+    "schedule": {
+      "id": "full-time",
+      "label": "Бүтэн цагийн"
+    },
+    "workDays": {
+      "id": "d5",
+      "label": "5 өдөр"
+    },
+    "workMode": {
+      "id": "field",
+      "label": "Гадуур"
+    },
+    "tags": [
+      {
+        "id": "hudaldaany-tuluulugch-buunii-tag-1",
+        "label": "Бөөний худалдаа"
+      }
+    ],
+    "urgent": false,
+    "isNew": true,
+    "status": "open",
+    "closeReason": null,
+    "postedAt": "2026-12-07T09:00:00+08:00",
+    "expiresAt": "2027-01-06T23:59:00+08:00",
+    "headcount": 2,
+    "experience": {
+      "id": "1-3",
+      "label": "1–3 жил"
+    },
+    "startTiming": {
+      "id": "within-14d",
+      "label": "14 хоногийн дотор"
+    },
+    "salesChannel": {
+      "id": "wholesale",
+      "label": "Бөөний худалдаа"
+    },
+    "products": [
+      {
+        "id": "food",
+        "label": "Хүнс, ундаа"
+      }
+    ],
+    "serviceArea": null,
+    "workHours": "Даваа–Баасан · 09:00–18:00",
+    "bonus": null,
+    "duties": [
+      "Маршрутын дагуу харилцагчдаар үйлчлэх",
+      "Гар утасны апп-аар захиалга авах",
+      "Шинэ харилцагч бүртгэх",
+      "Борлуулалтын тайлан гаргах"
+    ],
+    "requirements": [
+      "Харилцааны соёлтой",
+      "Ажилдаа хариуцлагатай"
+    ],
+    "allowances": [],
+    "benefits": [
+      {
+        "id": "uniform",
+        "label": "Дүрэмт хувцас"
+      },
+      {
+        "id": "training",
+        "label": "Сургалт"
+      },
+      {
+        "id": "social-insurance",
+        "label": "Нийгмийн даатгал"
+      }
+    ],
+    "requiresCar": false,
+    "quick": [
+      "no-car"
+    ],
+    "orderCode": "ЗХ-[КОД]",
+    "viewCount": 0,
+    "rejectReason": null,
+    "resubmittable": null,
+    "createdAt": "2026-12-07T08:14:00+08:00"
+  },
+  {
+    "id": "1020",
+    "slug": "hudaldaany-tuluulugch-khuns",
+    "title": "Худалдааны төлөөлөгч /хүнс/",
+    "companyId": "company-7",
+    "salary": {
+      "min": 2300000,
+      "max": 3200000,
+      "negotiable": false,
+      "period": "month"
+    },
+    "location": {
+      "id": "khan-uul",
+      "label": "Хан-Уул дүүрэг"
+    },
+    "profession": {
+      "id": "sales-rep",
+      "label": "Худалдааны төлөөлөгч"
+    },
+    "level": {
+      "id": "executor",
+      "label": "Гүйцэтгэх ажилтан"
+    },
+    "schedule": {
+      "id": "full-time",
+      "label": "Бүтэн цагийн"
+    },
+    "workDays": {
+      "id": "d5",
+      "label": "5 өдөр"
+    },
+    "workMode": {
+      "id": "field",
+      "label": "Гадуур"
+    },
+    "tags": [
+      {
+        "id": "hudaldaany-tuluulugch-khuns-tag-1",
+        "label": "Жижиглэн буюу дүүрэг"
+      }
+    ],
+    "urgent": false,
+    "isNew": false,
+    "status": "open",
+    "closeReason": null,
+    "postedAt": "2026-12-02T09:00:00+08:00",
+    "expiresAt": "2027-01-01T23:59:00+08:00",
+    "headcount": 2,
+    "experience": {
+      "id": "lt1",
+      "label": "1 жил хүртэл"
+    },
+    "startTiming": {
+      "id": "within-14d",
+      "label": "14 хоногийн дотор"
+    },
+    "salesChannel": {
+      "id": "retail",
+      "label": "Жижиглэн буюу дүүрэг"
+    },
+    "products": [
+      {
+        "id": "food",
+        "label": "Хүнс, ундаа"
+      }
+    ],
+    "serviceArea": null,
+    "workHours": "Даваа–Баасан · 09:00–18:00",
+    "bonus": null,
+    "duties": [
+      "Маршрутын дагуу харилцагчдаар үйлчлэх",
+      "Гар утасны апп-аар захиалга авах",
+      "Шинэ харилцагч бүртгэх",
+      "Борлуулалтын тайлан гаргах"
+    ],
+    "requirements": [
+      "Харилцааны соёлтой",
+      "Ажилдаа хариуцлагатай"
+    ],
+    "allowances": [],
+    "benefits": [
+      {
+        "id": "uniform",
+        "label": "Дүрэмт хувцас"
+      },
+      {
+        "id": "training",
+        "label": "Сургалт"
+      },
+      {
+        "id": "social-insurance",
+        "label": "Нийгмийн даатгал"
+      }
+    ],
+    "requiresCar": false,
+    "quick": [
+      "high-pay",
+      "no-car"
+    ],
+    "orderCode": "ЗХ-[КОД]",
+    "viewCount": 0,
+    "rejectReason": null,
+    "resubmittable": null,
+    "createdAt": "2026-12-02T08:14:00+08:00"
+  },
+  {
+    "id": "1021",
+    "slug": "hudaldaany-tuluulugch-ger-khoroolol",
+    "title": "Худалдааны төлөөлөгч /гэр хороолол/",
+    "companyId": "company-7",
+    "salary": {
+      "min": 1900000,
+      "max": 2400000,
+      "negotiable": false,
+      "period": "month"
+    },
+    "location": {
+      "id": "songinokhairkhan",
+      "label": "Сонгинохайрхан дүүрэг"
+    },
+    "profession": {
+      "id": "sales-rep",
+      "label": "Худалдааны төлөөлөгч"
+    },
+    "level": {
+      "id": "executor",
+      "label": "Гүйцэтгэх ажилтан"
+    },
+    "schedule": {
+      "id": "full-time",
+      "label": "Бүтэн цагийн"
+    },
+    "workDays": {
+      "id": "d6",
+      "label": "6 өдөр"
+    },
+    "workMode": {
+      "id": "field",
+      "label": "Гадуур"
+    },
+    "tags": [
+      {
+        "id": "hudaldaany-tuluulugch-ger-khoroolol-tag-1",
+        "label": "Туршлага шаардахгүй"
+      }
+    ],
+    "urgent": false,
+    "isNew": false,
+    "status": "open",
+    "closeReason": null,
+    "postedAt": "2026-12-01T09:00:00+08:00",
+    "expiresAt": "2026-12-31T23:59:00+08:00",
+    "headcount": 2,
+    "experience": {
+      "id": "none",
+      "label": "Туршлага шаардахгүй"
+    },
+    "startTiming": {
+      "id": "within-14d",
+      "label": "14 хоногийн дотор"
+    },
+    "salesChannel": {
+      "id": "retail",
+      "label": "Жижиглэн буюу дүүрэг"
+    },
+    "products": [
+      {
+        "id": "beverages",
+        "label": "Ус, ундаа, жүүс"
+      }
+    ],
+    "serviceArea": null,
+    "workHours": "Даваа–Баасан · 09:00–18:00",
+    "bonus": null,
+    "duties": [
+      "Маршрутын дагуу харилцагчдаар үйлчлэх",
+      "Гар утасны апп-аар захиалга авах",
+      "Шинэ харилцагч бүртгэх",
+      "Борлуулалтын тайлан гаргах"
+    ],
+    "requirements": [
+      "Харилцааны соёлтой",
+      "Ажилдаа хариуцлагатай"
+    ],
+    "allowances": [],
+    "benefits": [
+      {
+        "id": "uniform",
+        "label": "Дүрэмт хувцас"
+      },
+      {
+        "id": "training",
+        "label": "Сургалт"
+      },
+      {
+        "id": "social-insurance",
+        "label": "Нийгмийн даатгал"
+      }
+    ],
+    "requiresCar": false,
+    "quick": [
+      "no-experience",
+      "no-car",
+      "age-45-plus"
+    ],
+    "orderCode": "ЗХ-[КОД]",
+    "viewCount": 0,
+    "rejectReason": null,
+    "resubmittable": null,
+    "createdAt": "2026-12-01T08:14:00+08:00"
+  },
+  {
+    "id": "1022",
+    "slug": "tugeeltiin-ajiltan-shunii",
+    "title": "Түгээлтийн ажилтан /шөнийн ээлж/",
+    "companyId": "company-4",
+    "salary": {
+      "min": 2100000,
+      "max": 2500000,
+      "negotiable": false,
+      "period": "month"
+    },
+    "location": {
+      "id": "bayanzurkh",
+      "label": "Баянзүрх дүүрэг"
+    },
+    "profession": {
+      "id": "distribution-staff",
+      "label": "Түгээлтийн ажилтан"
+    },
+    "level": {
+      "id": "executor",
+      "label": "Гүйцэтгэх ажилтан"
+    },
+    "schedule": {
+      "id": "full-time",
+      "label": "Бүтэн цагийн"
+    },
+    "workDays": {
+      "id": "shift",
+      "label": "Ээлжийн хуваариар"
+    },
+    "workMode": {
+      "id": "field",
+      "label": "Гадуур"
+    },
+    "tags": [
+      {
+        "id": "tugeeltiin-ajiltan-shunii-tag-1",
+        "label": "Жолооны үнэмлэх B"
+      }
+    ],
+    "urgent": false,
+    "isNew": false,
+    "status": "open",
+    "closeReason": null,
+    "postedAt": "2026-11-29T09:00:00+08:00",
+    "expiresAt": "2026-12-29T23:59:00+08:00",
+    "headcount": 2,
+    "experience": {
+      "id": "1-3",
+      "label": "1–3 жил"
+    },
+    "startTiming": {
+      "id": "within-14d",
+      "label": "14 хоногийн дотор"
+    },
+    "salesChannel": null,
+    "products": [
+      {
+        "id": "beverages",
+        "label": "Ус, ундаа, жүүс"
+      }
+    ],
+    "serviceArea": null,
+    "workHours": "Ээлжийн хуваариар · 22:00–06:00",
+    "bonus": null,
+    "duties": [
+      "Маршрутын дагуу харилцагчдаар үйлчлэх",
+      "Гар утасны апп-аар захиалга авах",
+      "Шинэ харилцагч бүртгэх",
+      "Борлуулалтын тайлан гаргах"
+    ],
+    "requirements": [
+      "Харилцааны соёлтой",
+      "Ажилдаа хариуцлагатай"
+    ],
+    "allowances": [],
+    "benefits": [
+      {
+        "id": "uniform",
+        "label": "Дүрэмт хувцас"
+      },
+      {
+        "id": "training",
+        "label": "Сургалт"
+      },
+      {
+        "id": "social-insurance",
+        "label": "Нийгмийн даатгал"
+      }
+    ],
+    "requiresCar": false,
+    "quick": [],
+    "orderCode": "ЗХ-[КОД]",
+    "viewCount": 0,
+    "rejectReason": null,
+    "resubmittable": null,
+    "createdAt": "2026-11-29T08:14:00+08:00"
+  },
+  {
+    "id": "1023",
+    "slug": "aguulahyn-tuslah",
+    "title": "Агуулахын туслах ажилтан",
+    "companyId": "company-3",
+    "salary": {
+      "min": 1400000,
+      "max": null,
+      "negotiable": false,
+      "period": "month"
+    },
+    "location": {
+      "id": "chingeltei",
+      "label": "Чингэлтэй дүүрэг"
+    },
+    "profession": {
+      "id": "assistant",
+      "label": "Туслах ажилтан"
+    },
+    "level": {
+      "id": "assistant",
+      "label": "Туслах ажилтан"
+    },
+    "schedule": {
+      "id": "full-time",
+      "label": "Бүтэн цагийн"
+    },
+    "workDays": {
+      "id": "d5",
+      "label": "5 өдөр"
+    },
+    "workMode": {
+      "id": "store",
+      "label": "Дэлгүүрт"
+    },
+    "tags": [
+      {
+        "id": "aguulahyn-tuslah-tag-1",
+        "label": "Туршлага шаардахгүй"
+      }
+    ],
+    "urgent": false,
+    "isNew": false,
+    "status": "open",
+    "closeReason": null,
+    "postedAt": "2026-11-27T09:00:00+08:00",
+    "expiresAt": "2026-12-27T23:59:00+08:00",
+    "headcount": 2,
+    "experience": {
+      "id": "none",
+      "label": "Туршлага шаардахгүй"
+    },
+    "startTiming": {
+      "id": "within-14d",
+      "label": "14 хоногийн дотор"
+    },
+    "salesChannel": null,
+    "products": [
+      {
+        "id": "beverages",
+        "label": "Ус, ундаа, жүүс"
+      }
+    ],
+    "serviceArea": null,
+    "workHours": "Даваа–Баасан · 09:00–18:00",
+    "bonus": null,
+    "duties": [
+      "Бараа ачих, буулгах",
+      "Агуулахын цэвэрлэгээ, эмх цэгц"
+    ],
+    "requirements": [
+      "Харилцааны соёлтой",
+      "Ажилдаа хариуцлагатай"
+    ],
+    "allowances": [],
+    "benefits": [
+      {
+        "id": "uniform",
+        "label": "Дүрэмт хувцас"
+      },
+      {
+        "id": "training",
+        "label": "Сургалт"
+      },
+      {
+        "id": "social-insurance",
+        "label": "Нийгмийн даатгал"
+      }
+    ],
+    "requiresCar": false,
+    "quick": [
+      "no-experience",
+      "no-car",
+      "disability-friendly"
+    ],
+    "orderCode": "ЗХ-[КОД]",
+    "viewCount": 0,
+    "rejectReason": null,
+    "resubmittable": null,
+    "createdAt": "2026-11-27T08:14:00+08:00"
   }
 ]

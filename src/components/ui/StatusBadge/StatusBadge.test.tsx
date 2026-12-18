@@ -23,6 +23,7 @@ const applicationTable: Array<[ApplicationStatus, string, string, string | null]
 ];
 
 const jobTable: Array<[JobStatus, string, string | null]> = [
+  ["draft", "Ноорог", null],
   ["open", "Нийтлэгдсэн", "hr-tag--ok"],
   ["pending", "Хянагдаж байна", "hr-tag--warn"],
   ["paused", "Түр зогссон", null],

@@ -62,6 +62,7 @@ export interface CallResult<T = Json> {
 export const covered = new Map<string, Set<number>>();
 
 export interface CallOptions {
+  /** JSON бие, эсвэл multipart (`FormData`). */
   body?: unknown;
   cookie?: string;
   /** Гэрээгээр шалгахгүй (500, 405 гэх мэт тусгай тохиолдол). */
@@ -72,9 +73,11 @@ export interface CallOptions {
 export async function call<T = Json>(method: HttpMethod, pathAndQuery: string, options: CallOptions = {}): Promise<CallResult<T>> {
   const url = new URL(`http://localhost:3000/api/v1${pathAndQuery}`);
   const headers = new Headers();
-  if (options.body !== undefined) headers.set("content-type", "application/json");
+  const multipart = options.body instanceof FormData;
+  if (options.body !== undefined && !multipart) headers.set("content-type", "application/json");
   if (options.cookie) headers.set("cookie", options.cookie);
-  const request = new Request(url, { method, headers, body: options.body === undefined ? undefined : JSON.stringify(options.body) });
+  const body = options.body === undefined ? undefined : multipart ? (options.body as FormData) : JSON.stringify(options.body);
+  const request = new Request(url, { method, headers, body });
   const apiPath = url.pathname.replace(/^\/api\/v1/, "");
   const response = await handleMock(request, apiPath, { dev: true, delay: false });
   const text = await response.text();

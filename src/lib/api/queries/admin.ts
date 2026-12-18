@@ -44,6 +44,15 @@ export function useAdminMessages(query: QueryOf<"/admin/messages"> = {}) {
   return useQuery({ queryKey: qk.admin.messages(query), queryFn: () => unwrap(api.GET("/admin/messages", { params: { query } })) });
 }
 
+/** Мессежид хариулах (x-status: proposed). */
+export function useReplyAdminMessage(threadId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: BodyOf<"/admin/messages/{id}/replies", "post">) => unwrap(api.POST("/admin/messages/{id}/replies", { params: { path: { id: threadId } }, body })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: qk.admin.all }),
+  });
+}
+
 export function useAdminSpecialRequest(id: string) {
   return useQuery({ queryKey: qk.admin.specialRequest(id), queryFn: () => unwrap(api.GET("/admin/special-requests/{id}", { params: { path: { id } } })) });
 }

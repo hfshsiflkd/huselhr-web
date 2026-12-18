@@ -5,7 +5,7 @@ import { publicRoutes } from "./public";
 import { seekerRoutes } from "./seeker";
 import type { MockRoutes } from "./types";
 
-/** Гэрээний 60 үйлдэл бүрт нэг handler (src/lib/api/groups.ts-тэй тест тулгана). */
+/** Гэрээний 65 үйлдэл бүрт нэг handler (src/lib/api/groups.ts-тэй тест тулгана). */
 export const mockRoutes: MockRoutes = {
   ...publicRoutes,
   ...authRoutes,

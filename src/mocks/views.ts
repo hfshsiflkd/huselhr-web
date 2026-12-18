@@ -12,6 +12,7 @@ import type {
   EmployerApplication,
   EmployerJob,
   EmployerJobDetail,
+  EmployerJobDraft,
   EmployerOrg,
   Job,
   JobDetail,
@@ -21,7 +22,7 @@ import type {
   Profile,
   SeekerApplication,
 } from "@/lib/api/schema";
-import type { MockApplication, MockCandidate, MockCompany, MockDb, MockJob, MockOffer, MockProfile, MockUser } from "./db";
+import type { MockApplication, MockCandidate, MockCompany, MockDb, MockJob, MockJobDraft, MockOffer, MockProfile, MockUser } from "./db";
 
 export function isJobPublic(job: MockJob): boolean {
   return job.status === "open" || job.status === "closed";
@@ -302,9 +303,37 @@ export function toProfile(profile: MockProfile): Profile {
 }
 
 /** «Танд тохирох зар»: хүссэн ажил эсвэл байршил таарсан нээлттэй зар. */
+/** «Танд тохирох зар». Mock: fixture-ийн `matchJobIds` (backend-ийн тооцоо), эс бөгөөс мэргэжил эсвэл байршлаар. */
 export function matchingJobs(db: MockDb, profile: MockProfile | undefined): MockJob[] {
   if (!profile) return [];
-  return openJobs(db).filter((job) => job.profession.id === profile.desiredJob.id || job.location.id === profile.location.id);
+  const open = openJobs(db);
+  if (profile.matchJobIds) {
+    return profile.matchJobIds.map((id) => open.find((job) => job.id === id)).filter((job): job is MockJob => Boolean(job));
+  }
+  return open.filter((job) => job.profession.id === profile.desiredJob.id || job.location.id === profile.location.id);
+}
+
+/** Ноорог → «Ажлын зарууд» хүснэгтийн мөр. */
+export function toEmployerDraftRow(db: MockDb, draft: MockJobDraft): EmployerJob {
+  const locationId = typeof draft.form.locationId === "string" ? draft.form.locationId : null;
+  return {
+    id: draft.id,
+    orderCode: "ЗХ-[КОД]",
+    title: draft.title,
+    location: db.taxonomies.locations.find((item) => item.id === locationId) ?? null,
+    status: "draft",
+    closeReason: null,
+    rejectReason: null,
+    viewCount: 0,
+    applicationCount: 0,
+    publishedAt: null,
+    expiresAt: null,
+    createdAt: draft.createdAt,
+  };
+}
+
+export function toEmployerJobDraft(draft: MockJobDraft): EmployerJobDraft {
+  return { id: draft.id, status: "draft", title: draft.title, form: draft.form, createdAt: draft.createdAt, updatedAt: draft.updatedAt };
 }
 
 export function toMe(db: MockDb, user: MockUser): Me {

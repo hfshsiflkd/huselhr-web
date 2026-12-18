@@ -311,6 +311,21 @@ export const adminRoutes: MockRoutes = {
     return json({ ...paginate(list, paging), counts: { unanswered: unanswered.length, all: threads.length } });
   },
 
+  "POST /admin/messages/{id}/replies": async (ctx) => {
+    const user = admin(ctx);
+    const thread = ctx.db.threads.find((t) => t.id === ctx.params.id);
+    if (!thread) throw notFound("Харилцаа олдсонгүй.");
+    const form = new FormCheck(asObject(await ctx.body()));
+    const text = form.text("text", { required: "Хариултаа бичнэ үү.", max: 2000 });
+    form.done();
+    const message = { id: nextId(ctx.db, "msg"), text: text!, sender: "staff" as const, authorName: user.name, createdAt: iso(ctx.now) };
+    thread.messages.push(message);
+    thread.status = "answered";
+    const recipients = thread.companyId ? employerUserIds(ctx.db, thread.companyId) : thread.seekerUserId ? [thread.seekerUserId] : [];
+    notify(ctx.db, recipients, "message_received", "Зуучлалын ажилтан таны мессежид хариулав.", thread.companyId ? "/employer/messages" : null, ctx.now);
+    return json(message, 201);
+  },
+
   "GET /admin/special-requests/{id}": (ctx) => {
     admin(ctx);
     return json(findSpecialRequest(ctx));

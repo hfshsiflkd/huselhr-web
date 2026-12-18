@@ -25,7 +25,7 @@ export const MOCK_LOGIN = {
 const DEMO_SEEKER_ID = "seeker-1";
 const ADMIN_ID = "admin-1";
 const DEMO_ORG_ID = "company-1";
-const PENDING_ORG_ID = "company-7";
+const PENDING_ORG_ID = "company-8";
 const FIXTURE_MASK = "99•• ••33";
 
 type Audience = "seeker" | "employer";

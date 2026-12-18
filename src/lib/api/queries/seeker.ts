@@ -28,6 +28,35 @@ export function useUpdateProfileStatus() {
   return useMutation({ mutationFn: (body: BodyOf<"/me/profile/status", "patch">) => unwrap(api.PATCH("/me/profile/status", { body })), onSuccess: invalidate });
 }
 
+/** «Танд тохирох зар» (x-status: proposed). */
+export function useMatchingJobs(query: QueryOf<"/me/matches"> = {}) {
+  return useQuery({ queryKey: qk.me.matches(query), queryFn: () => unwrap(api.GET("/me/matches", { params: { query } })) });
+}
+
+/** CV байршуулах (multipart, x-status: proposed). Хэмжээ, форматыг `uploadLimits.cv`-ээр урьдчилан шалгана. */
+export function useUploadCv() {
+  const invalidate = useInvalidateMe();
+  return useMutation({
+    mutationFn: (file: File) =>
+      unwrap(
+        api.POST("/me/profile/cv", {
+          body: { file: file as unknown as string },
+          bodySerializer: (body) => {
+            const form = new FormData();
+            form.append("file", body.file as unknown as Blob);
+            return form;
+          },
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteCv() {
+  const invalidate = useInvalidateMe();
+  return useMutation({ mutationFn: () => unwrap(api.DELETE("/me/profile/cv")), onSuccess: invalidate });
+}
+
 export function useMyApplications(query: QueryOf<"/me/applications"> = {}) {
   return useQuery({ queryKey: qk.me.applications(query), queryFn: () => unwrap(api.GET("/me/applications", { params: { query } })) });
 }
@@ -79,6 +108,15 @@ export function useAlerts(query: QueryOf<"/me/alerts"> = {}) {
 export function useCreateAlert() {
   const invalidate = useInvalidateMe();
   return useMutation({ mutationFn: (body: BodyOf<"/me/alerts", "post">) => unwrap(api.POST("/me/alerts", { body })), onSuccess: invalidate });
+}
+
+/** Асаах, унтраах, давтамж, суваг (x-status: proposed). */
+export function useUpdateAlert() {
+  const invalidate = useInvalidateMe();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string } & BodyOf<"/me/alerts/{id}", "patch">) => unwrap(api.PATCH("/me/alerts/{id}", { params: { path: { id } }, body })),
+    onSuccess: invalidate,
+  });
 }
 
 export function useDeleteAlert() {

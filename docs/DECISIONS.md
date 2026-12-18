@@ -111,8 +111,36 @@ bundle.css-д байхгүй боловч preview-ийн inline style эсвэл
   session-ий тохиргоо үлдсэн (backend-тэй хуваалцах утга).
 - `StatusBadge` зарын төлөвийн түлхүүрийг гэрээнд тааруулсан: `published` → `open`. «Хугацаа дууссан» нь
   `closed` + `closeReason: expired` тул `jobDisplayStatus()`.
-- «Хугацаа дууссан» зарыг тусдаа төлөв болгоогүй, ноорог (draft) төлөв нэмээгүй (artboard-д байхгүй).
+- «Хугацаа дууссан» зарыг тусдаа төлөв болгоогүй, ноорог (draft) төлөв нэмээгүй (artboard-д байхгүй). → Ноорог D-005-д нэмэгдсэн.
 - Prism (`npm run api:prism`) devDependency болгоогүй: `@stoplight/prism-cli@5.16.0` нь 9 audit (7 high)
   (faker, lodash, postman-collection) ба telemetry postinstall (`@scarf/scarf`) авчирдаг. `npm exec --ignore-scripts`-ээр
   хувилбарыг тогтоож ажиллуулна. Redocly CLI-ийн telemetry-г `redocly.yaml` ба CI-д унтраасан.
 - ESLint `no-unused-vars`: `_` угтвартай ба `...rest`-ийн хажуугийн хувьсагчийг зөвшөөрнө (mock дотоод талбар хасах).
+
+## D-005 · Гэрээний дутуу, fixture-ийн тоо (2026.12.18)
+
+Салбар `feat/p2-contract-gaps`, Промпт 3-ын өмнөх засвар. Дэлгэрэнгүй: `contracts/README.md`.
+
+- **Ноорог**: Emp-Post-ийн «Ноорог хадгалах»-д `draft` төлөв нэмсэн. Нийтийн `JobStatus`-д биш, ажил олгогчийн
+  `EmployerJobStatus`-д (нийтийн `Job`-д nullable талбар нэмэхгүйн тулд). Ноорог нь `EmployerJobDraft` (`form` нь бөглөсөн
+  талбарууд), хүснэгтийн мөрөнд `location: null` байж болно. Зар ба ноорог нэг дугаарлалттай. `StatusBadge`-д «Ноорог»
+  (`default` өнгө, design-д тусгай өнгө байхгүй).
+- **Санал болгосон 5 endpoint** (`x-status: proposed`): тохирох зар, CV байршуулах/хасах, мэдэгдэл асаах/унтраах,
+  админ хариулт. Нийт 65 үйлдэл.
+- **Fixture-ийн тоо artboard-аар**: нийтийн нээлттэй 18 (Нүүр «1–8 / 18 зар», «Цааш үзэх (10)»), горилогчийн тохирох зар 6
+  (Seeker-Match: эхний 4 нь 1001–1004). Хүлээгдэж буй байгууллага `company-7` → `company-8` (регистр `1111111`),
+  `company-7` баталгаажсан. Үүсгэгч `scripts/gen-fixtures.mjs` repo-д орсон.
+- **Artboard хоорондын зөрүү** (fixture нэг утгыг сонгосон):
+  - Emp-Ads/Emp-Stats нь 1001, 1003, 1004-ийг нэг байгууллагад (`company-1`, үзэлт 412/305/567) өгдөг. Тиймээс Pub-Home-ийн
+    картад job3, job4-ийн «нээлттэй зар» тоо artboard-аас (4, 2) өөр, 3 гарна.
+  - job2, job7 (`company-2`, 2026), job6 (`company-4`, 2023) картад «Дэмжигч» шошго гарна (Featured жагсаалт эдгээрийг
+    дэмжигч гэж харуулдаг, картад шошгогүй).
+  - Pub-Home-ийн цагийн хуваарийн facet нийлбэр 17 (бүтэн цаг 14), fixture-д 18 (15).
+  - Эхний хуудасны дараалал «шинэ нь эхэндээ» эрэмбээр, artboard-ын картын дараалал өөр огноотой.
+  - Emp-Ads-ийн татгалзсан/хаагдсан зар (жишээ «Борлуулалтын менежер», «Промоутер» 890 үзэлт) fixture-ээс өөр. 6-р үе шатанд.
+- **«7 асуулт»**: товч бүртгэлийн маягт 7 талбартай. Dlg-Register-ийн «8 асуулт»-ыг апп-д «7 асуулт» болгосон
+  (`src/config/registration.ts`, тест нь гэрээний `ProfileInput`-тэй тулгана).
+- **Лого 2MB**: дизайн системийн CompanyLogo README-ийн 2MB нь Emp-Org artboard-ын 1MB-аас давуу. `src/config/uploads.ts`
+  (лого 2MB, CV 5MB).
+- **Өдрийн цалин ×22**: шийдээгүй, `contracts/README.md`-ийн «Backend-ээс асуух»-д.
+

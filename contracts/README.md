@@ -1,7 +1,12 @@
 # API гэрээ (v0)
 
-`openapi.yaml`: OpenAPI 3.1, 60 үйлдэл. Үүнээс 59 нь `design/API-ENDPOINTS.md`-ээс, 1 нь нэмэлт (`GET /employer/jobs/{id}`,
-зар засах маягтыг бөглөхөд хэрэгтэй). Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрчлөгдөж болно.
+`openapi.yaml`: OpenAPI 3.1, 65 үйлдэл:
+
+- 59 нь `design/API-ENDPOINTS.md`-ээс;
+- 1 нь нэмэлт: `GET /employer/jobs/{id}` (зар засах маягтыг бөглөхөд хэрэгтэй);
+- 5 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
+
+Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрчлөгдөж болно.
 
 | Тушаал | Юу хийдэг |
 | --- | --- |
@@ -29,8 +34,11 @@
 
 ## Mock (зөвхөн development, staging, preview)
 
-- Өгөгдөл: `src/mocks/fixtures/*.json`. Хүн, байгууллагын мэдээлэл бүгд `[..]` орлуулагч. Огноо «өнөөдөр» рүү
-  шилжинэ (fixture-ийн суурь өдөр 2026-12-17).
+- Өгөгдөл: `src/mocks/fixtures/*.json`, `node scripts/gen-fixtures.mjs src/mocks/fixtures`-ээр үүсгэнэ (JSON-ийг гараар
+  засахгүй). Хүн, байгууллагын мэдээлэл бүгд `[..]` орлуулагч. Огноо «өнөөдөр» рүү шилжинэ (fixture-ийн суурь өдөр
+  2026-12-17).
+- Тоо artboard-тай таарна: 23 зар, нийтийн нээлттэй 18 (Нүүр «1–8 / 18 зар», утсанд «Цааш үзэх (10)»), 7 байгууллагад;
+  8 дахь байгууллага (`company-8`) хүлээгдэж буй, нэг ноорогтой. Горилогчийн «Танд тохирох зар» 6.
 - Бичих үйлдэл санах ойд хадгалагдана, сервер дахин эхлэхэд анхны байдалдаа орно.
 - Dev горимд: 150–400 мс саатал, `?mockError=1` → 500, `?mockEmpty=1` → хоосон жагсаалт.
 
@@ -42,7 +50,7 @@
 | Утас `11111111` | Шинэ горилогч (анкетгүй, `isNewUser: true`) |
 | Бусад 8 оронтой утас | Демо горилогч (`seeker-1`, бүрэн анкет) |
 | Регистр `0000000` | 404 «бүртгэлгүй байгууллага» |
-| Регистр `1111111` | Баталгаажаагүй (хүлээгдэж буй) байгууллага |
+| Регистр `1111111` | Баталгаажаагүй (хүлээгдэж буй) байгууллага (`company-8`, ноорог зартай) |
 | Бусад 7 оронтой регистр | Демо байгууллага (`company-1`, баталгаажсан) |
 
 OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин хаалт, 60 сек дахин илгээх). Амжилттай бол
@@ -58,27 +66,46 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
    `tab` (`all | new | daily | internship`), `includeNegotiable` (анхдагч `true`), `quick[]` (түргэн шүүлтүүрийн id).
 3. **Ажил олгогчийн зар (`EmployerJob`)**: `orderCode` («ЗХ-…»), `viewCount`, `applicationCount`, `rejectReason`.
 4. **«Хугацаа дууссан»** тусдаа төлөв биш: `status: closed` + `closeReason: expired`.
-5. **Ноорог (draft)** төлөв artboard-д байхгүй тул оруулаагүй. Шинэ, засагдсан зар `pending` болно.
-6. **Цалингийн `period`** нь `month | day` (D-002). Өдрийн ажил (`schedule=daily`) үед `day`. Шүүхэд өдрийн цалинг
-   ×22-оор сард шилжүүлж харьцуулсан (mock-ийн таамаг).
+5. **Ноорог (`draft`)**: Emp-Post-ийн «Ноорог хадгалах». Зөвхөн ажил олгогчийн талд (`EmployerJobStatus`,
+   `EmployerJobDraft`). `POST/PUT /employer/jobs`-д `draft: true` + `title` л заавал, бусад талбар бөглөсөн бол шалгана.
+   `draft: false`-аар бүрэн илгээвэл ижил id-тай `pending` зар болно. Нийтийн `/jobs`, админы дараалалд орохгүй.
+   Илгээсэн зарыг ноорог болгохгүй (409). Нийтийн `JobStatus`-д draft байхгүй.
+6. **Цалингийн `period`** нь `month | day` (D-002). Өдрийн ажил (`schedule=daily`) үед `day`. Шүүх, эрэмбэлэхэд
+   өдрийн цалинг хэрхэн харьцуулах нь доорх backend асуултад.
 7. **Анкет (`Profile`)**: `completeness` + `completenessItems` (жин), `activeUntil`, `salaryExpectation` (шатлал,
    taxonomy `salaryExpectations`), `fullName` нэг талбар (овог, нэр тусдаа биш).
-8. **Түргэн бүртгэл**: artboard-д «8 асуулт» гэсэн бичигтэй боловч маягтанд 7 талбар харагдана. 7-оор хийсэн.
+8. **Товч бүртгэл**: маягт 7 талбартай (`ProfileInput`-ийн `kind`-аас бусад заавал талбар). Dlg-Register-ийн «8 асуулт»-ыг
+   апп-д «7 асуулт» гэж бичнэ (`src/config/registration.ts`, D-005).
 9. **Тохирох горилогч (`matchScore`)**, `CandidateCard.highlights`, `contactVisible` (өргөдөл гаргасан эсвэл санал
    хүлээн авсан үед л холбоо барих мэдээлэл харагдана).
 10. **Админы дараалал**: `AdminQueueItem.dueAt`, `overdue` (SLA). Mock-ийн SLA: байгууллага 24 ц, зар 4 ц, гомдол 24 ц,
     мессеж 4 ц, тусгай хүсэлт `validUntil` хүртэл (таамаг). `AdminJob.flags` (жишээ `age_limit`), `resubmittable`.
 11. **Гомдол (`JobReportInput`)**: нэвтрээгүй хүн ч илгээж болно (нэргүй, `security: [{}, cookieAuth]`)
     гэж үзсэн.
-12. **Лого**: artboard-д «1MB» ба «2MB» гэсэн хоёр өөр бичиг байна. Хэмжээг backend шийднэ.
-13. **Нийтийн жагсаалт**: artboard «18 зар» гэж харуулдаг. Mock-д 18 зарын 13 нь нээлттэй (бусад нь pending, paused,
-    closed, rejected), тиймээс нийт 13.
+12. **Лого**: 2MB, PNG/JPG/SVG (дизайн системийн CompanyLogo README; Emp-Org artboard-ын «1MB»-ээс давуу).
+    CV: 5MB, PDF/DOC/DOCX. Утга `src/config/uploads.ts`-д.
+13. **Онцлох ажил олгогч**: дараалал mock-д `featuredRank` (Pub-Home-ийн дараалал). Backend хэрхэн сонгохыг шийднэ.
 
-## Нээлттэй асуулт (artboard-д байгаа ч endpoint байхгүй)
+## Санал болгосон endpoint (`x-status: proposed`)
 
-- Горилогчийн «Тохирох зар» жагсаалт (`/me/matches`?): одоогоор `MeCounts.matches` тоо л бий.
-- CV файл байршуулах (`CvFile` schema бий, upload endpoint байхгүй).
-- Мэдэгдэл (alert)-ийг түр зогсоох/асаах (`Alert.enabled` бий, PATCH байхгүй).
-- Админ мессежид хариулах, `GET /employer/applications/{id}` (нэг өргөдлийн дэлгэрэнгүй).
+`design/API-ENDPOINTS.md`-д байхгүй, artboard-д хэрэгтэй. Mock ба гэрээний тест бий, backend батлах хүртэл нэр,
+хэлбэр өөрчлөгдөж болно.
+
+| Үйлдэл | Artboard | Тайлбар |
+| --- | --- | --- |
+| `GET /me/matches` | Seeker-Match | «Танд тохирох зар», хуудаслалттай. `basis` = анкетын мэргэжил, байршил |
+| `POST /me/profile/cv` | Seeker-Profile, Dlg-Apply | `multipart/form-data`, `file`. PDF, DOC, DOCX · 5MB |
+| `DELETE /me/profile/cv` | Seeker-Profile | CV-г анкетаас хасна |
+| `PATCH /me/alerts/{id}` | Seeker-Alerts | Асаах/унтраах (`enabled`), давтамж, суваг |
+| `POST /admin/messages/{id}/replies` | Adm-Messages | Хариулт → харилцаа `answered`, нөгөө талд мэдэгдэл |
+
+## Backend-ээс асуух
+
+- Дээрх 5 санал болгосон endpoint-ыг батлах эсвэл өөр хэлбэр санал болгох.
+- **Өдрийн цалин**: `salaryMin/salaryMax` шүүлт, `sort=salary` эрэмбэд өдрийн цалинг (`period: day`) сард хэрхэн
+  шилжүүлэх вэ? Mock одоогоор ×22 (сард 22 ажлын өдөр) гэж таамагласан. Artboard-д энэ дүрэм бичигдээгүй.
+- Ноорог зарыг тусад нь (`EmployerJobDraft`) хадгалах уу, нэг хүснэгтэд `status: draft`-аар уу (гэрээнд ялгаа гарахгүй).
+- `GET /employer/applications/{id}` (нэг өргөдлийн дэлгэрэнгүй) хэрэгтэй эсэх.
+- Байгууллагын лого байршуулах endpoint (Emp-Org): `EmployerOrg.logoUrl` бий, upload endpoint байхгүй.
 - `design/API-ENDPOINTS.md`-д цалингийн `period`-д `hour` хэвээр байна (D-002-оор хассан). Тэр файлыг бид засахгүй
   (design/ зөвхөн унших), backend-д мэдэгдэнэ.
