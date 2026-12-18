@@ -268,3 +268,20 @@
     padding: var(--space-12) var(--space-16);
   }
 }
+
+.fields {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+.details summary {
+  cursor: pointer;
+  display: list-item;
+  min-height: var(--control-md);
+  height: auto;
+  line-height: var(--control-md);
+}
+.details[open] summary {
+  margin-bottom: var(--space-8);
+}

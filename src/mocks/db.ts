@@ -187,7 +187,7 @@ export interface MockDb {
   reports: MockReportCase[];
   specialRequests: AdminSpecialRequest[];
   employerStats: MockEmployerStats[];
-  cvFiles: CvFile[];
+  cvFiles: {userId:string; file:CvFile}[];
   feedback: { id: string; topicId: string; phone: string; message: string; createdAt: string }[];
   otp: Map<string, MockOtp>;
   sessions: Map<string, { userId: string; expiresAt: number }>;

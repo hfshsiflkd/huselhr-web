@@ -124,7 +124,7 @@ async function saveProfile(ctx: MockContext): Promise<Response> {
   const about = form.text("about", { max: 500 });
   const consentAccepted = form.bool("consentAccepted", current ? {} : { mustBeTrue: MSG.consent });
   const cvFileId = form.text("cvFileId");
-  const cv = cvFileId ? (current?.cv?.id === cvFileId ? current.cv : db.cvFiles.find((file) => file.id === cvFileId) ?? null) : null;
+  const cv = cvFileId ? (current?.cv?.id === cvFileId ? current.cv : db.cvFiles.find(row => row.userId===user.id&&row.file.id===cvFileId)?.file ?? null) : null;
   if (cvFileId && !cv) form.error("cvFileId", "Файл олдсонгүй. Дахин хавсаргана уу.");
   const prefs = form.body.notificationPrefs;
   form.done();
@@ -265,17 +265,19 @@ export const seekerRoutes: MockRoutes = {
   "POST /me/profile/cv": async (ctx) => {
     const user = seeker(ctx);
     const cv = await readCvUpload(ctx);
-    ctx.db.cvFiles.push(cv);
+    ctx.db.cvFiles.push({userId:user.id,file:cv});
     const profile = profileOf(ctx.db, user);
-    if (profile) {profile.cv = cv;Object.assign(profile,completeness(profile));}
+    if (profile) {profile.cv = cv;Object.assign(profile,completeness(profile));syncCandidate(ctx.db,user,profile);}
     return json(cv, 201);
   },
 
   "DELETE /me/profile/cv": (ctx) => {
     const profile = profileOf(ctx.db, seeker(ctx));
     if (!profile?.cv) throw notFound("CV файл байхгүй байна.");
+    ctx.db.cvFiles=ctx.db.cvFiles.filter(row=>row.file.id!==profile.cv?.id);
     profile.cv = null;
     Object.assign(profile,completeness(profile));
+    syncCandidate(ctx.db,seeker(ctx),profile);
     return noContent();
   },
 
@@ -289,7 +291,7 @@ export const seekerRoutes: MockRoutes = {
     const form = new FormCheck(asObject((await ctx.body()) ?? {}));
     const message = form.text("message", { max: 500 });
     const cvFileId = form.text("cvFileId");
-    if (cvFileId && profile.cv?.id !== cvFileId && !db.cvFiles.some((file) => file.id === cvFileId)) form.error("cvFileId", "Файл олдсонгүй. Дахин хавсаргана уу.");
+    if (cvFileId && profile.cv?.id !== cvFileId && !db.cvFiles.some(row => row.userId===user.id&&row.file.id===cvFileId)) form.error("cvFileId", "Файл олдсонгүй. Дахин хавсаргана уу.");
     form.done();
     if (job.status !== "open") throw conflict("Энэ зар хаагдсан.");
     if (db.applications.some((a) => a.jobId === job.id && a.candidateId === user.candidateId && a.status !== "withdrawn")) {
@@ -333,8 +335,7 @@ export const seekerRoutes: MockRoutes = {
     const {db}=ctx;
     const {code}=asObject(await ctx.body());
     consumeCode(ctx,"delete:"+user.id,code);
-    const cvId=profileOf(db,user)?.cv?.id;
-    if(cvId)db.cvFiles=db.cvFiles.filter(file=>file.id!==cvId);
+    db.cvFiles=db.cvFiles.filter(row=>row.userId!==user.id);
     db.profiles=db.profiles.filter(p=>p.userId!==user.id);
     db.candidates=db.candidates.filter(c=>c.id!==user.candidateId);
     db.applications=db.applications.filter(a=>a.candidateId!==user.candidateId);

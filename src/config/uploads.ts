@@ -14,7 +14,11 @@ export const uploadLimits = {
   cv: {
     maxBytes: 5 * MB,
     formats: ["pdf", "doc", "docx"],
-    mimeTypes: ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+    mimeTypes: [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ],
   },
 } as const;
 
@@ -30,4 +34,12 @@ export function formatMegabytes(bytes: number): string {
 export function uploadHint(kind: UploadKind): string {
   const limit = uploadLimits[kind];
   return `${limit.formats.map((f) => f.toUpperCase()).join(", ")} · ${formatMegabytes(limit.maxBytes)} хүртэл`;
+}
+
+export function cvValidationError(file: Pick<File, "name" | "size" | "type">) {
+  const limit = uploadLimits.cv;
+  const ext = limit.formats.findIndex((value) => file.name.toLowerCase().endsWith("." + value));
+  if (ext < 0 || (file.type && file.type !== limit.mimeTypes[ext]))
+    return "Файлын төрөл тохирохгүй байна. " + uploadHint("cv");
+  if (!file.size || file.size > limit.maxBytes) return "Файлын хэмжээ тохирохгүй байна. " + uploadHint("cv");
 }

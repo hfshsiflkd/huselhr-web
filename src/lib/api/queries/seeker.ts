@@ -1,6 +1,6 @@
 /** Горилогч: анкет, өргөдөл, хадгалсан, дагасан, мэдэгдэл, санал. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, unwrap } from "../client";
+import { api, unwrap, uploadCv } from "../client";
 import { qk } from "./keys";
 import type { BodyOf, QueryOf } from "./types";
 
@@ -42,22 +42,9 @@ export function useMatchingJobs(query: QueryOf<"/me/matches"> = {}) {
 }
 
 /** CV байршуулах (multipart, x-status: proposed). Хэмжээ, форматыг `uploadLimits.cv`-ээр урьдчилан шалгана. */
-export function useUploadCv() {
+export function useUploadCv(progress:(percent:number)=>void=()=>{}) {
   const invalidate = useInvalidateMe();
-  return useMutation({
-    mutationFn: (file: File) =>
-      unwrap(
-        api.POST("/me/profile/cv", {
-          body: { file: file as unknown as string },
-          bodySerializer: (body) => {
-            const form = new FormData();
-            form.append("file", body.file as unknown as Blob);
-            return form;
-          },
-        }),
-      ),
-    onSuccess: invalidate,
-  });
+  return useMutation({gcTime:0,mutationFn:(file:File)=>uploadCv(file,progress), onSuccess:invalidate});
 }
 
 export function useDeleteCv() {
