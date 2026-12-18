@@ -5,12 +5,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck } from "lucide-react";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Checkbox, CheckboxGroup } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { Notice } from "@/components/ui/Notice";
 import { Select } from "@/components/ui/Select";
-import { loginHref } from "@/config/nav";
+import { LoginLink } from "@/components/auth/context";
 import { contractById } from "@/config/legal";
 import { useRegisterEmployer } from "@/lib/api/queries/employer";
 import { cx } from "@/lib/cx";
@@ -66,10 +66,7 @@ export function EmployerRegistrationForm({ industries }: { industries: readonly 
           дугаараараа нэвтэрч самбартаа орно.
         </Notice>
         <div className={cx(styles.row, styles.gap8, styles.mt16)}>
-          {/* TODO(4): Нэвтрэх цонх (Dlg-Login, ажил олгогч). */}
-          <ButtonLink href={loginHref} variant="sec">
-            Нэвтрэх
-          </ButtonLink>
+          <LoginLink audience="employer" variant="sec" />
         </div>
       </div>
     );

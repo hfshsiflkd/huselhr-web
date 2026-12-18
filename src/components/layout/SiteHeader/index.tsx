@@ -1,3 +1,8 @@
+"use client";
+import { LoginLink, useAuth } from "@/components/auth/context";
+import { Menu as Dropdown } from "@/components/ui/Menu";
+import { dashboards, safeNext } from "@/lib/auth/redirect";
+import { useNotifications, useMarkNotificationsRead } from "@/lib/api/queries/seeker";
 import Image from "next/image";
 import Link from "next/link";
 import { Bell, Bookmark, ChevronDown, Menu, Plus } from "lucide-react";
@@ -8,13 +13,13 @@ import { IconButton } from "@/components/ui/IconButton";
 import { companyInitials, getInitials } from "@/components/ui/CompanyLogo";
 import { MainNav } from "@/components/layout/MainNav";
 import { MenuSheet } from "@/components/layout/MenuSheet";
-import { loginHref, postJobHref } from "@/config/nav";
+import { postJobHref } from "@/config/nav";
 import { siteConfig } from "@/config/site";
 import { cx } from "@/lib/cx";
 import styles from "./SiteHeader.module.css";
 
 /** guest: зочин (Pub-*). seeker: ажил горилогч (Seeker-*). employer: ажил олгогч (Emp-*). */
-export type HeaderVariant = "guest" | "seeker" | "employer";
+export type HeaderVariant = "guest" | "seeker" | "employer" | "admin";
 
 export interface HeaderAccount {
   /** Горилогчийн «[ОВОГ НЭР]», байгууллагын «[БАЙГУУЛЛАГЫН НЭР]». */
@@ -25,11 +30,12 @@ export interface HeaderAccount {
 
 export interface SiteHeaderProps {
   variant?: HeaderVariant;
-  /** seeker, employer үед заавал (нэвтрэлт 4-р үе шатанд холбогдоно). */
+  /** seeker, employer үед заавал. */
   account?: HeaderAccount;
 }
 
 const ROLE_LABEL: Record<Exclude<HeaderVariant, "guest">, string> = {
+  admin: "Зуучлалын ажилтан",
   seeker: "Ажил горилогч",
   employer: "Ажил олгогч",
 };
@@ -56,42 +62,88 @@ function MenuButton() {
   );
 }
 
-/**
- * Нэвтэрсэн хэрэглэгчийн хэсэг (Seeker-Overview, Emp-Home): мэдэгдэл, хэрэглэгчийн товч.
- * TODO(5, 6-р үе шат): мэдэгдлийн жагсаалт ба хэрэглэгчийн цэсийг (Menu) холбоно. Одоо нэвтрэлтгүй тул
- * энэ хувилбар ямар ч route-д гарахгүй.
- */
+function Notifications() {
+  const query = useNotifications();
+  const mark = useMarkNotificationsRead();
+  if (query.isPending) return <Dropdown.Item disabled>Уншиж байна…</Dropdown.Item>;
+  if (query.isError) return <Dropdown.Item onSelect={() => void query.refetch()}>Дахин оролдох</Dropdown.Item>;
+  if (!query.data.items.length) return <Dropdown.Item disabled>Мэдэгдэл алга</Dropdown.Item>;
+  return (
+    <>
+      {query.data.items.map((item) => {
+        const href = safeNext(item.link);
+        const read = () => {
+          if (!item.read) mark.mutate({ ids: [item.id] });
+        };
+        return href ? (
+          <Dropdown.LinkItem key={item.id} href={href} onSelect={read}>
+            {item.text}
+          </Dropdown.LinkItem>
+        ) : (
+          <Dropdown.Item key={item.id} onSelect={read}>
+            {item.text}
+          </Dropdown.Item>
+        );
+      })}
+      {query.data.unreadCount > 0 && (
+        <Dropdown.Item onSelect={() => mark.mutate({ all: true })}>Бүгдийг уншсан болгох</Dropdown.Item>
+      )}
+    </>
+  );
+}
 function AccountActions({ variant, account }: { variant: Exclude<HeaderVariant, "guest">; account: HeaderAccount }) {
+  const auth = useAuth();
   const unread = account.unread ?? 0;
   const initials = variant === "employer" ? companyInitials(account.name) : getInitials(account.name);
   return (
     <>
-      <span className={styles.rel}>
-        <IconButton
-          icon={Bell}
-          label={unread ? `Мэдэгдэл, ${formatBadgeCount(unread)} уншаагүй` : "Мэдэгдэл"}
-          badge={unread ? { count: unread, tone: "unread" } : undefined}
-        />
-      </span>
-      <button type="button" className={styles.user} aria-label="Хэрэглэгчийн цэс">
-        <span className={cx(styles.ava, variant === "employer" && styles.avaSq)} aria-hidden="true">
-          {initials}
-        </span>
-        <span className={styles.uname}>
-          <b>{account.name}</b>
-          <span>{ROLE_LABEL[variant]}</span>
-        </span>
-        <Icon icon={ChevronDown} />
-      </button>
+      <Dropdown.Root>
+        <Dropdown.Trigger asChild>
+          <IconButton
+            icon={Bell}
+            label={unread ? `Мэдэгдэл, ${formatBadgeCount(unread)} уншаагүй` : "Мэдэгдэл"}
+            badge={unread ? { count: unread, tone: "unread" } : undefined}
+          />
+        </Dropdown.Trigger>
+        <Dropdown.Content label="Мэдэгдэл">
+          <Notifications />
+        </Dropdown.Content>
+      </Dropdown.Root>
+      <Dropdown.Root>
+        <Dropdown.Trigger asChild>
+          <button type="button" className={styles.user} aria-label="Хэрэглэгчийн цэс">
+            <span className={cx(styles.ava, variant === "employer" && styles.avaSq)} aria-hidden="true">
+              {initials}
+            </span>
+            <span className={styles.uname}>
+              <b>{account.name}</b>
+              <span>{ROLE_LABEL[variant]}</span>
+            </span>
+            <Icon icon={ChevronDown} />
+          </button>
+        </Dropdown.Trigger>
+        <Dropdown.Content label="Хэрэглэгчийн цэс">
+          <Dropdown.LinkItem href={dashboards[variant]}>Самбар</Dropdown.LinkItem>
+          {variant === "seeker" && <Dropdown.LinkItem href="/me/anket">Миний анкет</Dropdown.LinkItem>}
+          {variant === "employer" && <Dropdown.LinkItem href="/employer/org">Байгууллага</Dropdown.LinkItem>}
+          <Dropdown.Separator />
+          <Dropdown.Item onSelect={() => auth?.logout()}>Гарах</Dropdown.Item>
+        </Dropdown.Content>
+      </Dropdown.Root>
     </>
   );
 }
 
 /**
- * Сайтын толгой. Server Component, идэвхтэй цэс ба Sheet нь client арал.
+ * Сайтын толгой. Хэрэглэгчийн мэдээллийг session-аас авна.
  * «Цэс» товч 768–1099-д харагдана. D-001 (`mobileMenuInTabBar`) үед утсанд нуугдаж, доод цэсний «Цэс» орлоно.
  */
 export function SiteHeader({ variant = "guest", account }: SiteHeaderProps) {
+  const user = useAuth()?.user;
+  if (user) {
+    variant = user.role;
+    account = { name: user.org?.name ?? user.name ?? ROLE_LABEL[user.role], unread: user.counts.notificationsUnread };
+  }
   const auth = variant !== "guest" && account;
   return (
     <header className={cx(styles.hdr, auth && styles.auth)}>
@@ -101,9 +153,7 @@ export function SiteHeader({ variant = "guest", account }: SiteHeaderProps) {
         <div className={styles.act}>
           {!auth && (
             <>
-              <ButtonLink href={loginHref} variant="sec">
-                Нэвтрэх
-              </ButtonLink>
+              <LoginLink variant="sec" />
               <span className={styles.hideSm}>
                 <ButtonLink href={postJobHref} variant="pri" icon={Plus}>
                   Зар оруулах
@@ -123,11 +173,10 @@ export function SiteHeader({ variant = "guest", account }: SiteHeaderProps) {
               </ButtonLink>
             </span>
           )}
-          {auth && <AccountActions variant={variant} account={account} />}
+          {variant !== "guest" && account && <AccountActions variant={variant} account={account} />}
           <MenuButton />
         </div>
       </div>
     </header>
   );
 }
-

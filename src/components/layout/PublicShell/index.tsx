@@ -12,7 +12,7 @@ import styles from "./PublicShell.module.css";
 
 export interface PublicShellProps {
   children: ReactNode;
-  /** Толгой ба доод цэсний төрөл. Нэвтрэлт 4-р үе шатанд холбогдоно, түр зуур зочин. */
+  /** Толгой ба доод цэсний төрөл. Session ирэх хүртэлх анхны төлөв. */
   role?: TabBarRole;
   /** seeker, employer толгойн хэрэглэгч. */
   account?: HeaderAccount;

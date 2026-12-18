@@ -6,7 +6,7 @@ import { qk } from "./keys";
 import type { BodyOf } from "./types";
 
 /** Нэвтрээгүй бол `null` (401-ийг алдаа гэж үзэхгүй). */
-export function useMe() {
+export function useSession() {
   return useQuery({
     queryKey: qk.me.session(),
     queryFn: async () => {
@@ -20,17 +20,25 @@ export function useMe() {
   });
 }
 
+export const useMe = useSession;
+
 export function useRequestOtp() {
-  return useMutation({ mutationFn: (body: BodyOf<"/auth/otp/request", "post">) => unwrap(api.POST("/auth/otp/request", { body })) });
+  return useMutation({
+    gcTime: 0,
+    mutationFn: (body: BodyOf<"/auth/otp/request", "post">) => unwrap(api.POST("/auth/otp/request", { body })),
+  });
 }
 
 export function useVerifyOtp() {
   const client = useQueryClient();
   return useMutation({
+    gcTime: 0,
     mutationFn: (body: BodyOf<"/auth/otp/verify", "post">) => unwrap(api.POST("/auth/otp/verify", { body })),
     onSuccess: (session) => {
       client.setQueryData(qk.me.session(), session.user);
-      void client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "taxonomies" });
+      void client.invalidateQueries({
+        predicate: (query) => ["jobs", "companies"].includes(String(query.queryKey[0])),
+      });
     },
   });
 }

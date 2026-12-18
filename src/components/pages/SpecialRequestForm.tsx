@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Notice } from "@/components/ui/Notice";
 import { Segmented } from "@/components/ui/Segmented";
 import { Select } from "@/components/ui/Select";
-import { loginHref } from "@/config/nav";
+import { useAuth } from "@/components/auth/context";
 import { useCreateSpecialRequest } from "@/lib/api/queries/employer";
 import { cx } from "@/lib/cx";
 import { applyServerErrors, type FormFailure } from "@/lib/forms/serverErrors";
@@ -57,9 +57,10 @@ interface Receipt {
 
 /**
  * Pub-Special «Хүсэлтийн бүртгэл» → Pub-Special-Sent. `POST /special-requests` нэвтэрсэн хэрэглэгчээс (401 бол
- * «Нэвтэрч орно уу»). Ажил олгогчид «Хайж буй ажилтан», байгууллагын талбаргүй (D-007).
+ * дахин нэвтрүүлээд үргэлжлүүлнэ). Ажил олгогчид «Хайж буй ажилтан», байгууллагын талбаргүй (D-007).
  */
 export function SpecialRequestForm({ options }: { options: SpecialRequestOptions }) {
+  const auth = useAuth();
   const create = useCreateSpecialRequest();
   const [failure, setFailure] = useState<FormFailure | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -76,6 +77,7 @@ export function SpecialRequestForm({ options }: { options: SpecialRequestOptions
   const onSubmit = form.handleSubmit(async (values) => {
     setFailure(null);
     try {
+      if(auth && !auth.user && !await auth.login(values.requesterType))return;
       const result = await create.mutateAsync(toSpecialRequestBody(values));
       setReceipt({ code: result.code });
     } catch (error) {
@@ -198,7 +200,7 @@ export function SpecialRequestForm({ options }: { options: SpecialRequestOptions
 
           {failure && (
             <div className={styles.mt24}>
-              <FormFailureNotice failure={failure} loginHref={`${loginHref}?next=/special-services`} />
+              <FormFailureNotice failure={failure} />
             </div>
           )}
 

@@ -6,7 +6,8 @@ import styles from "@/components/pages/pages.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
-import { loginHref, postJobHref, registerHref } from "@/config/nav";
+import {LoginLink} from "@/components/auth/context";
+import { postJobHref, registerHref } from "@/config/nav";
 import { cx } from "@/lib/cx";
 import { pageMetadata } from "@/lib/seo/site";
 
@@ -60,11 +61,10 @@ const SEEKER_SERVICES: Service[] = [
 
 const EMPLOYER_SERVICES: Service[] = [
   { title: "Ажилд авах зар байршуулах", text: "Ажлын байр тус бүрээр. Зар нийтлэгдсэн өдрөөс 30 хоног хүчинтэй.", action: link(postJobHref, "Зар оруулах") },
-  // TODO(4): «Нэвтрэх» → Dlg-Login (ажил олгогч).
   {
     title: "Горилогчийн сангаас хайх эрх",
     text: "Эрхийг байгууллагад нэг удаа олгоно. Хүчинтэй хугацаандаа бүх ажил мэргэжлээр хайна.",
-    action: link(loginHref, "Нэвтрэх"),
+    action: <LoginLink variant="sec" size="sm" audience="employer"/>,
   },
   {
     title: "Хөдөлмөр зуучлалын тусгай үйлчилгээ",

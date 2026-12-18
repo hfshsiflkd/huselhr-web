@@ -4,10 +4,9 @@ import { PageHero } from "@/components/layout/PageHero";
 import { CheckList, ContractLink } from "@/components/pages/CheckList";
 import { EmployerRegistrationForm } from "@/components/pages/EmployerRegistrationForm";
 import styles from "@/components/pages/pages.module.css";
-import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
-import { loginHref } from "@/config/nav";
+import { LoginLink } from "@/components/auth/context";
 import { cx } from "@/lib/cx";
 import { getTaxonomies } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/site";
@@ -75,11 +74,8 @@ export default async function EmployersPage() {
               Бүртгэлтэй юу?
             </h2>
             <p className={cx("small", styles.muted, styles.mt4, styles.m0)}>Регистрийн дугаараараа нэвтэрч самбартаа орно.</p>
-            {/* TODO(4): Нэвтрэх цонх (Dlg-Login, ажил олгогч). */}
             <div className={styles.btnTop}>
-              <ButtonLink href={loginHref} variant="sec" block>
-                Нэвтрэх
-              </ButtonLink>
+              <LoginLink audience="employer" variant="sec" block />
             </div>
             <h2 className={cx("card-title", styles.asideHeading)}>Гэрээний гол нөхцөл</h2>
             <div className={styles.mt8}>

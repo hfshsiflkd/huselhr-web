@@ -51,7 +51,7 @@ export interface DialogContentProps
   /** md 520px, lg 720px (`hr-dialog--lg`). */
   size?: "md" | "lg";
   /** Хаах товчны нэр. */
-  closeLabel?: string;
+  closeLabel?: string | false;
   /** Буцаах боломжгүй үйлдлийг баталгаажуулах цонх: `alertdialog`. */
   role?: "dialog" | "alertdialog";
   children: ReactNode;
@@ -74,9 +74,9 @@ function Content({ title, size = "md", closeLabel = "Хаах", role = "dialog",
         >
           <div className="hr-dialog__head">
             <RadixDialog.Title className="hr-dialog__title">{title}</RadixDialog.Title>
-            <RadixDialog.Close asChild>
+            {closeLabel !== false && <RadixDialog.Close asChild>
               <IconButton icon={X} label={closeLabel} />
-            </RadixDialog.Close>
+            </RadixDialog.Close>}
           </div>
           <DescriptionPresence.Provider value={setHasDescription}>{children}</DescriptionPresence.Provider>
         </RadixDialog.Content>

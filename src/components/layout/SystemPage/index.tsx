@@ -3,7 +3,7 @@ import styles from "./SystemPage.module.css";
 
 export interface SystemPageProps {
   /** Картын доор харагдах алдааны код («Алдааны код: 404»). */
-  code: 404 | 500;
+  code?: 404 | 500;
   /** `EmptyState` эсвэл `ErrorState`. */
   children: ReactNode;
 }
@@ -14,7 +14,7 @@ export function SystemPage({ code, children }: SystemPageProps) {
     <div className={styles.page}>
       <section className={`hr-card ${styles.card}`}>
         {children}
-        <p className={`caption ${styles.code}`}>Алдааны код: {code}</p>
+        {code && <p className={`caption ${styles.code}`}>Алдааны код: {code}</p>}
       </section>
     </div>
   );

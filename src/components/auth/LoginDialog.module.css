@@ -1,0 +1,49 @@
+.note {
+  margin: var(--space-16) 0 0;
+  color: var(--muted);
+}
+.otp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.contact {
+  color: var(--ink-3);
+  margin: var(--space-16) 0 0;
+}
+.session {
+  color: var(--ink-2);
+  margin: 0;
+}
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.note a,
+.contact a,
+.change {
+  color: var(--brand);
+  text-decoration: underline;
+}
+.change {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.change::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--target-min);
+  transform: translateY(-50%);
+}
+
+.otp .note {
+  margin-top: calc(var(--space-16) + var(--space-4));
+}

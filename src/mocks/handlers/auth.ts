@@ -116,7 +116,7 @@ export const authRoutes: MockRoutes = {
     const code = Array.from({ length: codeLength }, () => Math.floor(Math.random() * 10)).join("");
     const entry: MockOtp = { code, expiresAt: now + ttlSeconds * 1000, resendAt: now + resendSeconds * 1000, attemptsLeft: maxAttempts, lockedUntil: null, maskedPhone };
     db.otp.set(target.key, entry);
-    console.info(`[mock] Нэг удаагийн код (${target.audience} ${maskedPhone}): ${code}`);
+    if (process.env.NODE_ENV !== "production") console.info(`[mock] Нэг удаагийн код: ${code}`);
     const challenge: OtpChallenge = { maskedPhone, codeLength, expiresIn: ttlSeconds, resendIn: resendSeconds, attemptsLeft: maxAttempts, lockedUntil: null };
     return json(challenge);
   },
