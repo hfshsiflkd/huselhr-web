@@ -4,16 +4,16 @@ import { Check, CircleAlert, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { OtpInput, OtpResend } from "@/components/ui/OtpInput";
+import { authConfig } from "@/config/auth";
 import { DemoGrid, DemoSection, DemoState } from "../_kit/Demo";
-
-/** Демо утга. Апп-д src/config/auth.ts-ээс (backend-ийн тохиргоо) авна. */
-const DEMO_RESEND_SECONDS = 60;
 
 /**
  * design-system/components/OtpInput/preview.html. Фокусыг Tab-аар шалгана.
  * Notice-ийг preview-ийн markup-аар (hr-notice) зурав.
  */
 export function OtpInputDemo() {
+  const { codeLength, ttlSeconds, maxAttempts, lockSeconds, resendSeconds } = authConfig.otp;
+
   return (
     <DemoSection id="otpinput" title="OtpInput" source="OtpInput">
       <DemoGrid>
@@ -23,10 +23,10 @@ export function OtpInputDemo() {
             <span>Код [УТАС] руу илгээлээ.</span>
           </div>
           <OtpInput />
-          <OtpResend seconds={DEMO_RESEND_SECONDS} onResend={() => {}} />
+          <OtpResend seconds={resendSeconds} onResend={() => {}} />
         </DemoState>
         <DemoState caption="Бөглөж буй" stretch>
-          <OtpInput defaultValue="482" hint="SMS-ээр ирсэн 6 оронтой код" />
+          <OtpInput defaultValue="482" hint={`SMS-ээр ирсэн ${codeLength} оронтой код`} />
         </DemoState>
         <DemoState caption="Шалгаж байна" stretch>
           <OtpInput defaultValue="482913" readOnly />
@@ -35,10 +35,10 @@ export function OtpInputDemo() {
           </Button>
         </DemoState>
         <DemoState caption="Буруу код" stretch>
-          <OtpInput defaultValue="482910" error="Код буруу байна. 4 оролдлого үлдлээ." />
+          <OtpInput defaultValue="482910" error={`Код буруу байна. ${maxAttempts - 1} оролдлого үлдлээ.`} />
         </DemoState>
         <DemoState caption="Хугацаа дууссан" stretch>
-          <OtpInput defaultValue="482913" error="Кодын хугацаа дууссан (5 минут)." />
+          <OtpInput defaultValue="482913" error={`Кодын хугацаа дууссан (${ttlSeconds / 60} минут).`} />
           <Button variant="sec" block icon={RefreshCw}>
             Шинэ код авах
           </Button>
@@ -51,7 +51,7 @@ export function OtpInputDemo() {
           <div className="hr-notice hr-notice--bad">
             <Icon icon={CircleAlert} />
             <span>
-              <b>Түр хаагдлаа.</b> 5 удаа буруу оруулсан тул 15 минутын дараа дахин оролдоно уу.
+              <b>Түр хаагдлаа.</b> {maxAttempts} удаа буруу оруулсан тул {lockSeconds / 60} минутын дараа дахин оролдоно уу.
             </span>
           </div>
           <OtpInput disabled hint="Код ирэхгүй байна уу? [ХОЛБОО БАРИХ УТАС]" />

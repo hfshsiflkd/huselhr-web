@@ -2,24 +2,26 @@ import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { authConfig } from "@/config/auth";
 import { OtpInput, OtpResend, formatCountdown } from ".";
 
 describe("OtpInput", () => {
   it("ганц талбар: one-time-code, numeric, maxlength = length", () => {
-    render(<OtpInput length={6} />);
+    render(<OtpInput length={4} />);
     const input = screen.getByRole("textbox", { name: "Нэг удаагийн код" });
     expect(input).toHaveClass("hr-input", "hr-otp");
     expect(input).toHaveAttribute("autocomplete", "one-time-code");
     expect(input).toHaveAttribute("inputmode", "numeric");
-    expect(input).toHaveAttribute("maxlength", "6");
+    expect(input).toHaveAttribute("maxlength", "4");
     expect(input.closest("label")).toHaveClass("hr-field");
   });
 
-  it("length-ийн анхдагч 6, hint тайлбар болно", () => {
-    render(<OtpInput hint="SMS-ээр ирсэн 6 оронтой код" />);
+  it("кодын уртыг auth тохиргооноос авч, hint-ийг тайлбар болгоно", () => {
+    const hint = `SMS-ээр ирсэн ${authConfig.otp.codeLength} оронтой код`;
+    render(<OtpInput hint={hint} />);
     const input = screen.getByRole("textbox", { name: "Нэг удаагийн код" });
-    expect(input).toHaveAttribute("maxlength", "6");
-    expect(input).toHaveAccessibleDescription("SMS-ээр ирсэн 6 оронтой код");
+    expect(input).toHaveAttribute("maxlength", String(authConfig.otp.codeLength));
+    expect(input).toHaveAccessibleDescription(hint);
   });
 
   it("зөвхөн цифр үлдэнэ (uncontrolled)", async () => {
