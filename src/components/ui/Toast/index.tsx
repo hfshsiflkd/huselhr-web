@@ -260,10 +260,15 @@ export interface ToastRegionProps {
    * Хуудаснаас `<ToastAboveBar />`-аар асааж болно.
    */
   aboveBar?: boolean;
+  /**
+   * Апп-ын доод стекийн (күүки, наалттай мөр, доод цэс) дээр: өндрийг BottomStack хэмжиж `--x-bottomstack-h`-д
+   * бичнэ (`hr-x-toast-region--stacked`). Хүрээ (shell)-тэй хуудсанд асаана.
+   */
+  stacked?: boolean;
 }
 
 /** Toast-ийн байрлал (`hr-toast-region`): desktop доод төвд, утсанд доод цэсний дээр. ToastProvider дотор нэг удаа. */
-export function ToastRegion({ aboveBar = false }: ToastRegionProps) {
+export function ToastRegion({ aboveBar = false, stacked = false }: ToastRegionProps) {
   const region = useContext(ToastRegionContext);
   if (!region) throw new Error("ToastRegion-ийг <ToastProvider> дотор ашиглана.");
   const { aboveBar: aboveBarPage, setViewport } = region;
@@ -271,7 +276,11 @@ export function ToastRegion({ aboveBar = false }: ToastRegionProps) {
     <RadixToast.Viewport asChild label="Мэдэгдэл ({hotkey})">
       <div
         ref={setViewport}
-        className={cx("hr-toast-region", (aboveBar || aboveBarPage) && "hr-toast-region--above-bar")}
+        className={cx(
+          "hr-toast-region",
+          (aboveBar || aboveBarPage) && "hr-toast-region--above-bar",
+          stacked && "hr-x-toast-region--stacked",
+        )}
       />
     </RadixToast.Viewport>
   );

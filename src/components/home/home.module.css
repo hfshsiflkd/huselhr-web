@@ -1,0 +1,480 @@
+/*
+ * Нүүр (Pub-Home-D/T/M, Pub-Home-Empty, State-Home-Loading, State-Home-Error, Dlg-Filters).
+ * prototype-layout.css-ийн `.s-band`, `.s-search`, `.s-quick`, `.s-home`, `.s-filters`, `.s-listhead`, `.s-rail`-ийг
+ * токеноор дахин бичсэн. Цэгүүд: ≥1100 3 багана; 768–1099 1 багана (шүүлтүүр Sheet-д); ≤767 утас.
+ */
+
+.wrap {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding-right: var(--space-32);
+  padding-left: var(--space-32);
+  box-sizing: border-box;
+}
+
+/* ---------- Hero ---------- */
+
+.band {
+  background: var(--brand);
+  color: var(--on-dark);
+}
+
+.bandWrap {
+  padding-top: var(--space-32);
+  padding-bottom: var(--space-24);
+}
+
+.bandTitle {
+  margin: 0;
+  color: var(--on-dark);
+}
+
+.sub {
+  margin: var(--space-4) 0 0;
+  color: var(--on-dark-muted);
+}
+
+.search {
+  display: flex;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+
+.q {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.q svg {
+  position: absolute;
+  top: 17px;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.q :global(.hr-input) {
+  height: var(--control-lg);
+  padding-left: 42px;
+  border-color: transparent;
+  background: var(--surface);
+}
+
+.loc {
+  flex: 0 0 240px;
+}
+
+.search :global(.hr-select) {
+  height: var(--control-lg);
+  border-color: transparent;
+  background-color: var(--surface);
+}
+
+.search > :global(.hr-btn) {
+  flex: 0 0 auto;
+  padding: 0 var(--space-24);
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+}
+
+.ql {
+  font-size: 13px;
+  color: var(--on-dark-muted);
+}
+
+.qf {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-full);
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-dark);
+  white-space: nowrap;
+  cursor: pointer;
+  /* 36px товч: товших талбайг 44px болгоно (WCAG 2.5.8, design-system Button sm-тэй ижил). */
+  position: relative;
+}
+
+.qf::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.qf:hover {
+  border-color: var(--on-dark);
+}
+
+.qf:focus-visible {
+  outline: 2px solid var(--focus-ring-on-dark);
+  outline-offset: 2px;
+}
+
+.qf[aria-pressed="true"] {
+  border-color: var(--surface);
+  background: var(--surface);
+  color: var(--brand);
+}
+
+.qfAll {
+  display: none;
+  gap: 2px;
+  padding-right: var(--space-8);
+}
+
+/* ---------- 3 багана ---------- */
+
+.home {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr) 288px;
+  align-items: start;
+  gap: var(--space-24);
+  padding-top: var(--space-24);
+  padding-bottom: var(--space-32);
+}
+
+.filters {
+  padding: var(--space-8) var(--space-16) var(--space-16);
+}
+
+.filtersHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.filtersHead h2 {
+  margin: 0;
+}
+
+.clear,
+.clearAll {
+  min-height: var(--target-min);
+}
+
+.fsec {
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--line);
+}
+
+.sheetFilters > .fsec:first-child {
+  border-top: 0;
+}
+
+.fsec h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 var(--space-8);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.fsec :global(.hr-check) {
+  width: 100%;
+  min-height: 36px;
+}
+
+.fsec :global(.hr-check .hr-count) {
+  margin-left: auto;
+}
+
+.more {
+  min-height: 36px;
+}
+
+.salaryRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.salaryHint {
+  margin: var(--space-8) 0 0;
+}
+
+.sheetFilters {
+  padding: 0;
+}
+
+/* ---------- Жагсаалт ---------- */
+
+.listCard {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tabs {
+  padding: 0 var(--space-24);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.panel[aria-busy="true"] :global(.hr-joblist) {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.listhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+}
+
+.listhead h2 {
+  margin: 0;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.sort :global(.hr-select-wrap) {
+  width: 200px;
+}
+
+.onlyNarrow {
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0 var(--space-24) var(--space-16);
+}
+
+.supline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-24);
+  border-top: 1px solid var(--supporter-border);
+  border-bottom: 1px solid var(--supporter-border);
+  background: var(--supporter-bg);
+  font-size: 13px;
+  color: var(--supporter);
+}
+
+.supline > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.supline a {
+  font-weight: 600;
+  color: var(--supporter);
+  white-space: nowrap;
+}
+
+.listfoot {
+  padding: var(--space-16) var(--space-24);
+  border-top: 1px solid var(--line);
+}
+
+.loadingList {
+  border-top: 0;
+}
+
+/* ---------- Баруун багана ---------- */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.railPad {
+  padding: var(--space-24);
+}
+
+.railPad h2,
+.railHead h2 {
+  margin: 0;
+}
+
+.railText {
+  margin: var(--space-8) 0 0;
+  color: var(--ink-3);
+}
+
+.railAction {
+  margin-top: var(--space-16);
+}
+
+.railLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.railCompanies {
+  overflow: hidden;
+}
+
+.railHead {
+  padding: var(--space-16) var(--space-16) var(--space-8);
+}
+
+.railHead p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.rail :global(.hr-company__name) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ---------- Харагдах эсэх ---------- */
+
+.onlyMobile {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .wrap {
+    padding-right: var(--space-24);
+    padding-left: var(--space-24);
+  }
+
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home > .filters {
+    display: none;
+  }
+
+  .onlyNarrow {
+    display: inline-flex;
+  }
+
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .wrap {
+    padding-right: var(--space-16);
+    padding-left: var(--space-16);
+  }
+
+  .bandWrap {
+    padding-top: var(--space-16);
+    padding-bottom: var(--space-16);
+  }
+
+  .bandTitle {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .sub {
+    display: none;
+  }
+
+  .search {
+    margin-top: var(--space-12);
+  }
+
+  .loc {
+    display: none;
+  }
+
+  .search > :global(.hr-btn) {
+    padding: 0 var(--space-16);
+  }
+
+  .quick {
+    flex-wrap: nowrap;
+  }
+
+  .qfX,
+  .ql {
+    display: none;
+  }
+
+  .qfAll {
+    display: inline-flex;
+  }
+
+  .home {
+    gap: var(--space-16);
+    padding-top: var(--space-16);
+  }
+
+  .listhead {
+    padding: var(--space-12) var(--space-16);
+  }
+
+  .listhead h2 {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .sort {
+    display: none;
+  }
+
+  .chips {
+    padding: 0 var(--space-16) var(--space-12);
+  }
+
+  .chipsSel,
+  .supline {
+    display: none;
+  }
+
+  .listfoot {
+    padding: var(--space-16);
+  }
+
+  .rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .railPad {
+    padding: var(--space-16);
+  }
+
+  .hideMobile,
+  .hideSm {
+    display: none;
+  }
+
+  .onlyMobile {
+    display: inline;
+  }
+}

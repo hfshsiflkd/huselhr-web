@@ -196,3 +196,31 @@
 .hr-x-loadmore-error {
   justify-content: center;
 }
+
+/*
+ * Toast ба апп-ын доод стек (BottomStack): стекийн өндрөөр дээш (күүки, наалттай мөр, доод цэсийг далдлахгүй).
+ * Хувьсагчийг BottomStack бичнэ. JS ажиллахаас өмнө bundle.css-ийн утга (доод цэс + 12px).
+ */
+.hr-x-toast-region--stacked {
+  bottom: calc(var(--x-bottomstack-h, 0px) + var(--space-24));
+}
+
+@media (max-width: 767px) {
+  .hr-x-toast-region--stacked,
+  .hr-x-toast-region--stacked.hr-toast-region--above-bar {
+    bottom: calc(var(--x-bottomstack-h, var(--tabbar-h)) + var(--space-12));
+  }
+}
+
+/*
+ * Наалттай «Анкет илгээх» мөр (Pub-Job-M): хуудасны DOM-д (SSR), утсанд доод цэсний яг дээр `fixed`.
+ * BottomStack ижил өндөртэй зай нөөцөлдөг тул хөл, күүки, toast-тай давхцахгүй.
+ */
+@media (max-width: 767px) {
+  .hr-x-sticky-apply--fixed {
+    position: fixed;
+    right: 0;
+    bottom: var(--tabbar-h);
+    left: 0;
+  }
+}

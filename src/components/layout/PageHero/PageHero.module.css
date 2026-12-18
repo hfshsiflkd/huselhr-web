@@ -1,0 +1,73 @@
+/* prototype-layout.css `.s-hero`, `.s-hero--warm`. */
+
+.hero {
+  background: var(--brand);
+  color: var(--on-dark);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-32);
+  box-sizing: border-box;
+}
+
+.overline {
+  margin: 0;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.title {
+  margin: var(--space-8) 0 0;
+  color: var(--on-dark);
+}
+
+.lead {
+  max-width: 720px;
+  margin: var(--space-8) 0 0;
+  color: var(--on-dark-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+
+.warm {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-warm);
+  color: var(--ink);
+}
+
+.warm .overline {
+  color: var(--urgent);
+}
+
+.warm .title {
+  color: var(--ink);
+}
+
+.warm .lead {
+  color: var(--ink-3);
+}
+
+@media (max-width: 1099px) {
+  .wrap {
+    padding: var(--space-32) var(--space-24);
+  }
+}
+
+@media (max-width: 767px) {
+  .wrap {
+    padding: var(--space-24) var(--space-16);
+  }
+
+  .title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}

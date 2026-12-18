@@ -75,6 +75,19 @@ describe("нийтийн", () => {
     expect((await call("GET", "/jobs/1001/similar")).status).toBe(200);
   });
 
+  it("D-006: хаагдсан, түр зогссон зар нийтэд харагдана; pending, rejected зөвхөн эзэнд", async () => {
+    expect((await call<{ status: string }>("GET", "/jobs/1013")).data).toMatchObject({ status: "closed", closeReason: "hired" });
+    expect((await call<{ status: string }>("GET", "/jobs/1017")).data).toMatchObject({ status: "closed", closeReason: "expired" });
+    expect((await call<{ status: string }>("GET", "/jobs/1014")).data).toMatchObject({ status: "paused" });
+    expect((await call("GET", "/jobs/1014/similar")).status).toBe(200);
+    expect((await call("GET", "/jobs/1015")).status).toBe(404);
+    expect((await call("GET", "/jobs/1015", { cookie: employer })).status).toBe(200);
+    // Түр зогссон зард өргөдөл илгээх, хадгалах боломжгүй хэвээр.
+    expect((await call("POST", "/jobs/1014/applications", { body: {}, cookie: seeker })).status).toBe(404);
+    const list = await call<{ items: { id: string }[] }>("GET", "/jobs?pageSize=50");
+    expect(list.data.items.map((job) => job.id)).not.toContain("1014");
+  });
+
   it("зар мэдээлэх, өргөдөл илгээх", async () => {
     expect((await call("POST", "/jobs/1001/reports", { body: { reason: "fake" } })).status).toBe(201);
     const invalid = await call("POST", "/jobs/1001/reports", { body: {} });

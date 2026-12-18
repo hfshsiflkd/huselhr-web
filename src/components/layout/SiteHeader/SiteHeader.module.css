@@ -112,3 +112,86 @@
     display: none;
   }
 }
+
+/* Нэвтэрсэн толгой (`.s-hdr--auth`): уриа нуугдана. */
+.auth .tag {
+  display: none;
+}
+
+.rel {
+  position: relative;
+  display: inline-flex;
+}
+
+/* prototype-layout.css `.s-user`, `.s-ava`, `.s-uname`. */
+.user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 240px;
+  height: var(--target-min);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.user:hover {
+  background: var(--surface-2);
+}
+
+.user:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ava {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--brand-tint-2);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.avaSq {
+  border-radius: var(--radius-md);
+}
+
+.uname {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+.uname b {
+  max-width: 160px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.uname span {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+@media (max-width: 767px) {
+  .uname,
+  .hideSmFlex {
+    display: none;
+  }
+}

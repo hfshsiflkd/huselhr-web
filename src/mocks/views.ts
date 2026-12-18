@@ -24,8 +24,17 @@ import type {
 } from "@/lib/api/schema";
 import type { MockApplication, MockCandidate, MockCompany, MockDb, MockJob, MockJobDraft, MockOffer, MockProfile, MockUser } from "./db";
 
+/** Өргөдөл, хадгалах боломжтой ба жагсаалт, төстэй зарт орох төлөв. */
 export function isJobPublic(job: MockJob): boolean {
   return job.status === "open" || job.status === "closed";
+}
+
+/**
+ * Дэлгэрэнгүй хуудсыг хэн ч үзэх боломжтой төлөв (D-006): `open`, `closed`, `paused`. Түр зогссон зарыг
+ * гадны холбоосоор орсон хүн «Энэ зар түр зогссон» гэж харна (404 биш). Өргөдөл, хадгалах нь `isJobPublic`.
+ */
+export function isJobViewable(job: MockJob): boolean {
+  return isJobPublic(job) || job.status === "paused";
 }
 
 export function openJobs(db: MockDb): MockJob[] {

@@ -15,7 +15,7 @@ import {
   type MockContext,
 } from "../http";
 import { asObject, FormCheck, MSG } from "../validate";
-import { byPostedDesc, isJobPublic, jobById, openJobs, toCompanyDetail, toCompanySummary, toJob, toJobDetail } from "../views";
+import { byPostedDesc, isJobPublic, isJobViewable, jobById, openJobs, toCompanyDetail, toCompanySummary, toJob, toJobDetail } from "../views";
 import type { MockRoutes } from "./types";
 
 /** Өдрийн цалинг сарын цалинтай харьцуулах ажлын өдрийн тоо (таамаг, backend тохирно). */
@@ -149,7 +149,7 @@ function listJobs(ctx: MockContext): Response {
 function findVisibleJob(ctx: MockContext): MockJob {
   const job = jobById(ctx.db, ctx.params.id);
   if (!job) throw notFound("Зар олдсонгүй.");
-  if (isJobPublic(job)) return job;
+  if (isJobViewable(job)) return job;
   const owner = ctx.user?.role === "employer" && ctx.user.companyId === job.companyId;
   if (!owner) throw notFound("Зар олдсонгүй.");
   return job;
@@ -164,7 +164,7 @@ export const publicRoutes: MockRoutes = {
 
   "GET /jobs/{id}/similar": (ctx) => {
     const job = jobById(ctx.db, ctx.params.id);
-    if (!job || !isJobPublic(job)) throw notFound("Зар олдсонгүй.");
+    if (!job || !isJobViewable(job)) throw notFound("Зар олдсонгүй.");
     const items = ctx.empty
       ? []
       : openJobs(ctx.db)
