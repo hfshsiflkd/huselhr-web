@@ -1,3 +1,4 @@
+import { RegisterButton } from "@/components/dialogs/Actions";
 import type { Metadata } from "next";
 import { Building2, User, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -7,7 +8,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
 import {LoginLink} from "@/components/auth/context";
-import { postJobHref, registerHref } from "@/config/nav";
+import { postJobHref } from "@/config/nav";
 import { cx } from "@/lib/cx";
 import { pageMetadata } from "@/lib/seo/site";
 
@@ -30,8 +31,7 @@ const link = (href: string, label: string) => (
 );
 
 const SEEKER_SERVICES: Service[] = [
-  // TODO(4): «Бүртгүүлэх» → Dlg-Register.
-  { title: "Ажлын зар, анкет", text: "Зар хайх, шүүх, анкетаа илгээх. Товч бүртгэл эсвэл бүрэн анкет.", action: link(registerHref, "Бүртгүүлэх") },
+  { title: "Ажлын зар, анкет", text: "Зар хайх, шүүх, анкетаа илгээх. Товч бүртгэл эсвэл бүрэн анкет.", action: <RegisterButton small/> },
   {
     title: "Хөдөлмөр зуучлалын тусгай үйлчилгээ",
     text: "Ажил хайж байгаагаа бусдад мэдэгдэлгүй, бидээр дамжуулан ажил хайна. Нэмэлт төлбөртэй.",

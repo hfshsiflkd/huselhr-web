@@ -1,12 +1,14 @@
+import {RegisterButton,AlertPrimaryButton} from "@/components/dialogs/Actions";
+import {Save,Follow} from "@/components/dialogs/SaveFollow";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { Award, Bell, Plus, SearchX } from "lucide-react";
-import { Button, ButtonLink } from "@/components/ui/Button";
-import { CompanyCard, FollowButton } from "@/components/ui/CompanyCard";
+import { Award, Plus, SearchX } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import { CompanyCard } from "@/components/ui/CompanyCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon } from "@/components/ui/Icon";
-import { JobCard, JobSaveButton } from "@/components/ui/JobCard";
+import { JobCard } from "@/components/ui/JobCard";
 import { Notice } from "@/components/ui/Notice";
 import { SkeletonJobList } from "@/components/ui/Skeleton";
 import { association } from "@/config/site";
@@ -76,12 +78,6 @@ function Supline() {
   );
 }
 
-/** Зарын мэдэгдлийн үндсэн товч (Pub-Home-Empty). TODO(4): Dlg-Alert. */
-function AlertPrimaryButton() {
-  return (
-    <Button icon={Bell}>Зарын мэдэгдэл авах</Button>
-  );
-}
 
 function JobListCard({ data, filters, options }: { data: WithTime<JobListPage>; filters: JobFilters; options: FilterOptions }) {
   const empty = data.total === 0;
@@ -113,12 +109,11 @@ function JobListCard({ data, filters, options }: { data: WithTime<JobListPage>; 
               initialCount={data.items.length}
             >
               {data.items.map((job) => (
-                // TODO(4): «Зар хадгалах» нэвтрэлт, «Анкет илгээх» Dlg-Apply. Одоо зарын хуудас руу.
                 <JobCard
                   key={job.id}
                   {...toJobCardProps(job, data.fetchedAt)}
-                  applyHref={jobPath(job)}
-                  save={<JobSaveButton saved={false} />}
+                  applyHref={jobPath(job)+"?apply=1"}
+                  save={<Save id={job.id} />}
                 />
               ))}
             </JobListBody>
@@ -218,7 +213,6 @@ export async function HomeResultsFallback() {
 
 /**
  * Баруун багана: товч бүртгэл, онцлох ажил олгогч, «Ажил олгогч уу?», төлбөрийн сануулга.
- * TODO(4): «Товч бүртгүүлэх» Dlg-Register, «Дагах» нэвтрэлт.
  */
 export async function HomeRail() {
   const featured = await getFeaturedCompanies();
@@ -230,7 +224,7 @@ export async function HomeRail() {
           Товч бүртгүүлбэл ажил олгогч горилогчийн сангаас таныг олж холбогдоно.
         </p>
         <div className={styles.railAction}>
-          <Button block>Товч бүртгүүлэх</Button>
+          <RegisterButton/>
         </div>
         <Link className={cx("hr-link small", styles.railLink)} href="/me/anket">
           Бүрэн анкет бөглөх
@@ -251,7 +245,7 @@ export async function HomeRail() {
               logoSrc={company.logoUrl ?? undefined}
               openJobs={company.openJobsCount}
               supporterSince={company.supporterSince ?? undefined}
-              action={<FollowButton following={false} />}
+              action={<Follow id={company.id}/>}
             />
           ))}
         </section>

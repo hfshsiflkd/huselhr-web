@@ -1,11 +1,11 @@
+import {Save,Follow} from "@/components/dialogs/SaveFollow";
+import {ApplyButton,ReportButton,ShareButton} from "@/components/dialogs/Actions";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { Bookmark, Flag, Share2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
-import { FollowButton, SupporterTag } from "@/components/ui/CompanyCard";
-import { IconButton } from "@/components/ui/IconButton";
+import { SupporterTag } from "@/components/ui/CompanyCard";
 import { Notice } from "@/components/ui/Notice";
 import { SalaryRange } from "@/components/ui/SalaryRange";
 import { Tag } from "@/components/ui/Tag";
@@ -76,7 +76,6 @@ function joinLabels(items: readonly { label: string }[]): string | null {
 
 /**
  * Зарын үндсэн карт: толгой, цалин, 8 баримт, үйлдэл, 5 дугаартай хэсэг.
- * TODO(4): «Анкет илгээх» (Dlg-Apply), «Хадгалах», «Хуваалцах» цонхууд (docs/PLAN.md).
  */
 function JobArticle({ job, now }: { job: JobDetail; now: number }) {
   const open = job.status === "open";
@@ -141,19 +140,15 @@ function JobArticle({ job, now }: { job: JobDetail; now: number }) {
         <div className={cx(styles.row, styles.mt16)}>
           {open ? (
             <span className={styles.hideMobile}>
-              <Button variant="cta" size="lg">
-                Анкет илгээх
-              </Button>
+              <ApplyButton/>
             </span>
           ) : (
             <Button variant="sec" size="lg" disabled>
               Өргөдөл хүлээн авахгүй
             </Button>
           )}
-          <Button variant="sec" size="lg" icon={Bookmark} pressed={job.viewer?.saved ?? false}>
-            Хадгалах
-          </Button>
-          <IconButton icon={Share2} label="Хуваалцах" />
+          <Save id={job.id} view="detail"/>
+          <ShareButton/>
         </div>
       </div>
       <Section index={1} title="Ажлын байрны мэдээлэл">
@@ -226,8 +221,7 @@ function CompanyAsideCard({ job }: { job: JobDetail }) {
         ]}
       />
       <div className={cx(styles.row, styles.mt16)}>
-        {/* TODO(4): «Дагах» нэвтрэлт, `POST /me/follows`. */}
-        <FollowButton following={false} withIcon />
+        <Follow id={company.id} withIcon/>
         <ButtonLink href={href} variant="ghost" size="sm">
           Бүх зар
         </ButtonLink>
@@ -259,14 +253,11 @@ function SimilarJobs({ jobs, professionHref }: { jobs: Job[]; professionHref: st
   );
 }
 
-/** Утсанд доод цэсийн дээрх «Анкет илгээх» мөр (`hr-sticky-apply`, Pub-Job-M). TODO(4): Dlg-Apply. */
-function StickyApply({ saved }: { saved: boolean }) {
+function StickyApply({ id }: { id: string }) {
   return (
     <div className="hr-sticky-apply hr-x-sticky-apply--fixed">
-      <IconButton icon={Bookmark} label="Хадгалах" pressed={saved} />
-      <Button variant="cta" block>
-        Анкет илгээх
-      </Button>
+      <Save id={id} view="sticky"/>
+      <ApplyButton sticky/>
     </div>
   );
 }
@@ -305,16 +296,13 @@ export function JobDetailView({ job, similar, now }: JobDetailViewProps) {
           <Notice title="Залилангаас сэрэмжлээрэй" iconSize={20}>
             Танихгүй холбоосоор орж, программ татахгүй байгаарай. «ХҮСЭЛ HR» таны банкны мэдээлэл, кодыг хэзээ ч асуухгүй.
           </Notice>
-          {/* TODO(4): Dlg-Report «Сэжигтэй зар мэдээлэх». */}
           <span className={styles.selfStart}>
-            <Button variant="ghost" icon={Flag}>
-              Сэжигтэй зар мэдээлэх
-            </Button>
+            <ReportButton/>
           </span>
           <SimilarJobs jobs={similar} professionHref={professionHref} />
         </aside>
       </div>
-      {job.status === "open" && <StickyApply saved={job.viewer?.saved ?? false} />}
+      {job.status === "open" && <StickyApply id={job.id}/>}
     </div>
   );
 }
