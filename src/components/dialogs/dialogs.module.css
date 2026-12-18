@@ -99,7 +99,7 @@ fieldset > legend.legend {
   border-top: 1px solid var(--line);
 }
 .faq button {
-  min-height: calc(var(--target-min) + var(--space-4) / 4);
+  padding-block: var(--space-12);
 }
 .consent {
   margin-top: var(--space-32);

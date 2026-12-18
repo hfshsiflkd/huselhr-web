@@ -12,6 +12,14 @@
   flex-direction: column;
 }
 
+/* Нөөц зай нь доор байгаа fixed товчнуудын товшилтыг хаахгүй. */
+.stack {
+  pointer-events: none;
+}
+.stack > :not(.stickySlot) {
+  pointer-events: auto;
+}
+
 .stickySlot {
   display: none;
 }

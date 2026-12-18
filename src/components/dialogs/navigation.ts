@@ -22,6 +22,12 @@ export function restoreFocus(event: Event) {
   event.preventDefault();
   if (selectedDialog(new URLSearchParams(window.location.search))) return;
   if (opener?.isConnected) opener.focus();
-  else document.querySelector<HTMLElement>("main h1")?.focus();
+  else {
+    const heading = document.querySelector<HTMLElement>("main h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
   opener = null;
 }
