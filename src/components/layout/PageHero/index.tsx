@@ -19,7 +19,7 @@ export function PageHero({ overline, title, lead, tone = "brand", children }: Pa
   return (
     <section className={cx(styles.hero, tone === "warm" ? styles.warm : "hr-on-dark")}>
       <div className={styles.wrap}>
-        {overline && <p className={cx("overline", styles.overline)}>{overline}</p>}
+        {overline && <span className={cx("overline", styles.overline)}>{overline}</span>}
         <h1 className={cx("page-title", styles.title)}>{title}</h1>
         {lead != null && <p className={cx("body-lg", styles.lead)}>{lead}</p>}
         {children != null && <div className={styles.actions}>{children}</div>}
