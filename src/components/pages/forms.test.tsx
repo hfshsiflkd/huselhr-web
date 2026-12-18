@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import { EmployerRegistrationForm } from "./EmployerRegistrationForm";
+import { AuthContext } from "@/components/auth/context";
 import { SpecialRequestForm } from "./SpecialRequestForm";
 
 const api = vi.hoisted(() => ({ register: vi.fn(), special: vi.fn() }));
@@ -61,13 +62,19 @@ describe("EmployerRegistrationForm", () => {
 
   it("409 бол регистрийн талбарын доор серверийн алдаа", async () => {
     const user = userEvent.setup();
-    api.register.mockRejectedValue(new ApiError(409, { code: "CONFLICT", message: "Энэ регистрийн дугаартай байгууллага бүртгэлтэй байна." }));
+    api.register.mockRejectedValue(
+      new ApiError(409, { code: "CONFLICT", message: "Энэ регистрийн дугаартай байгууллага бүртгэлтэй байна." }),
+    );
     wrap(<EmployerRegistrationForm industries={industries} />);
     await fillValid(user);
     await user.click(screen.getByRole("button", { name: "Бүртгүүлэх" }));
     const reg = await screen.findByRole("textbox", { name: /Регистрийн дугаар/, description: /бүртгэлтэй байна/ });
     expect(reg).toHaveFocus();
-    expect(api.register.mock.calls[0]![0]).toMatchObject({ registerNumber: "1234567", industryId: "import", contractAccepted: true });
+    expect(api.register.mock.calls[0]![0]).toMatchObject({
+      registerNumber: "1234567",
+      industryId: "import",
+      contractAccepted: true,
+    });
   });
 
   it("амжилттай бол «Бүртгэлийг хүлээн авлаа»", async () => {
@@ -88,15 +95,19 @@ describe("SpecialRequestForm", () => {
     await user.type(screen.getByRole("textbox", { name: /Одоо ажиллаж буй байгууллага/ }), "Одоогийн");
   }
 
-  it("зочинд 401 → нэвтрэх мэдэгдэл", async () => {
+  it("зочин нэвтэрсний дараа хүсэлтээ үргэлжлүүлнэ", async () => {
     const user = userEvent.setup();
-    api.special.mockRejectedValue(new ApiError(401, { code: "UNAUTHORIZED", message: "" }));
-    wrap(<SpecialRequestForm options={options} />);
+    const login = vi.fn().mockResolvedValue({ role: "seeker" });
+    api.special.mockResolvedValue({ code: "demo" });
+    wrap(
+      <AuthContext.Provider value={{ login, user: null, logout: vi.fn(), active: false }}>
+        <SpecialRequestForm options={options} />
+      </AuthContext.Provider>,
+    );
     await fillSeeker(user);
     await user.click(screen.getByRole("button", { name: "Хүсэлт илгээх" }));
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Нэвтэрч орно уу");
-    expect(within(alert).getByRole("link", { name: "Нэвтрэх" })).toHaveAttribute("href", "/login?next=/special-services");
+    expect(login).toHaveBeenCalledWith("seeker");
+    expect(api.special).toHaveBeenCalledTimes(1);
   });
 
   it("ажил олгогч: байгууллагын талбаргүй, body-д null", async () => {

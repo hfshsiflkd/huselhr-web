@@ -1,3 +1,4 @@
+import {AuthProvider} from "@/components/auth/AuthProvider";
 import type { Metadata } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "@/styles/ds/tokens.css";
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NuqsAdapter>
           <QueryProvider>
             <ToastProvider>
-              {children}
+              <AuthProvider>{children}</AuthProvider>
               <ToastRegion stacked />
             </ToastProvider>
           </QueryProvider>

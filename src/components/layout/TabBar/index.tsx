@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/components/auth/context";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -24,7 +25,9 @@ export interface TabBarProps {
 /** Утасны доод цэс (≤767px). Tablet, desktop дээр нуугдана. */
 export function TabBar({ role, badges, menu }: TabBarProps) {
   const pathname = usePathname();
-  const items = tabBars[role];
+  const auth = useAuth();
+  const current = auth?.user?.role;
+  const items = tabBars[current === "employer" || current === "seeker" ? current : role];
   const hrefs = items.map((item) => item.href);
   return (
     <nav className={styles.bar} aria-label="Доод цэс">
@@ -34,6 +37,14 @@ export function TabBar({ role, badges, menu }: TabBarProps) {
           <Link
             key={href}
             href={href}
+            onClick={
+              href === "/login" && auth
+                ? (e) => {
+                    e.preventDefault();
+                    void auth.login();
+                  }
+                : undefined
+            }
             className={styles.item}
             aria-current={isCurrentPath(pathname, href, hrefs) ? "page" : undefined}
             aria-label={badge ? `${label}, ${formatBadgeCount(badge)} уншаагүй` : undefined}
