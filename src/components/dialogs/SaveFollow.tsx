@@ -31,14 +31,7 @@ function useToggle(kind: "saved" | "follows", id: string) {
     toggle(!active, {
       onSuccess: () =>
         toast.show({
-          text:
-            kind === "saved"
-              ? active
-                ? "Зарыг хадгаласнаас хаслаа"
-                : "Зарыг хадгаллаа"
-              : active
-                ? "Дагахаа болилоо"
-                : "Байгууллагыг дагалаа",
+          text: kind === "saved" ? "Зарыг хадгаллаа" : active ? "Дагахаа болилоо" : "Байгууллагыг дагалаа",
         }),
       onError: () => toast.show({ tone: "error", text: "Өөрчлөлт хадгалагдсангүй. Дахин оролдоно уу." }),
     });
