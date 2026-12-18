@@ -310,9 +310,31 @@
   transform: rotate(225deg);
 }
 
-.entry+.entry{border-top:1px solid var(--line)}
-.track{margin-top:var(--space-12)}
-.jobLink{color:var(--ink);text-decoration:none}
-.jobLink:hover{text-decoration:underline}
-.offer{display:flex;align-items:flex-start;gap:var(--space-12)}
-.optional{font-weight:400;color:var(--muted)}
+.entry + .entry {
+  border-top: 1px solid var(--line);
+}
+.track {
+  margin-top: var(--space-12);
+}
+.jobLink {
+  color: var(--ink);
+  text-decoration: none;
+}
+.jobLink:hover {
+  text-decoration: underline;
+}
+.offer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
