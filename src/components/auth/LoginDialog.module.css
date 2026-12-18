@@ -43,3 +43,7 @@
   height: var(--target-min);
   transform: translateY(-50%);
 }
+
+.otp .note {
+  margin-top: calc(var(--space-16) + var(--space-4));
+}
