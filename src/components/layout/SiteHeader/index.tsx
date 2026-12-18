@@ -45,7 +45,7 @@ function Logo() {
     <Link className={styles.logo} href="/">
       <Image className={styles.logoImg} src="/brand/logo-huselhr.png" alt="" width={40} height={40} priority />
       <span className={styles.wm}>
-        <span className="wordmark">
+        <span className="wordmark" role="img" aria-label="ХҮСЭЛ HR">
           ХҮСЭЛ <span>HR</span>
         </span>
         <span className={styles.tag}>Борлуулалт, түгээлтийн хөдөлмөр зуучлал</span>
