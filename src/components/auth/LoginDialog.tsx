@@ -163,7 +163,7 @@ export function LoginDialog({ audience, expired, origin, finish }: Props) {
               </Notice>
               <p className={`small ${styles.contact}`}>
                 Код ирэхгүй байна уу? Зуучлалын ажилтантай{" "}
-                <Link href="/about#help" onClick={close}>
+                <Link href="/about?help=1" onClick={close}>
                   [УТАС]
                 </Link>{" "}
                 дугаараар холбогдоно уу.
@@ -257,7 +257,7 @@ export function LoginDialog({ audience, expired, origin, finish }: Props) {
                         Дугаар солих
                       </button>{" "}
                       ·{" "}
-                      <Link href="/about#help" onClick={close}>
+                      <Link href="/about?help=1" onClick={close}>
                         Код ирэхгүй байна уу?
                       </Link>
                     </p>

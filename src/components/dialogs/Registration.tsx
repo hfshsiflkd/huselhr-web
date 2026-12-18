@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Checkbox, CheckboxGroup } from "@/components/ui/Checkbox";
@@ -35,13 +35,9 @@ const kinds = [
 export function Register({ applying = false }: { applying?: boolean }) {
   const [kind, setKind] = useState<"quick" | "full">("quick");
   const [quick, setQuick] = useState(false);
-  const router = useRouter();
+
   if (quick) return <Quick applying />;
   function proceed() {
-    if (kind === "full") {
-      router.push("/me/anket");
-      return;
-    }
     if (applying) setQuick(true);
     else changeDialog("quick");
   }
@@ -49,9 +45,15 @@ export function Register({ applying = false }: { applying?: boolean }) {
     <Window
       title="Бүртгүүлэх"
       submit={
-        <Button block onClick={proceed}>
-          Үргэлжлүүлэх
-        </Button>
+        kind === "full" ? (
+          <ButtonLink block href="/me/anket">
+            Үргэлжлүүлэх
+          </ButtonLink>
+        ) : (
+          <Button block onClick={proceed}>
+            Үргэлжлүүлэх
+          </Button>
+        )
       }
     >
       <fieldset className="hr-fieldset">
@@ -166,7 +168,7 @@ export function Quick({ applying = false }: { applying?: boolean }) {
             </Select>
           ))}
         </div>
-        <div className={s.note}>
+        <div className={s.consent}>
           <CheckboxGroup legend="Гэрээ" hideLegend error={errors.consentAccepted?.message}>
             <Checkbox
               {...register("consentAccepted")}

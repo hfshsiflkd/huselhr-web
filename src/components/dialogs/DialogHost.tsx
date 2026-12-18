@@ -16,6 +16,9 @@ export function DialogHost() {
   const id = path.startsWith("/jobs/") ? parseIdSlug(path.slice(6))?.id : null;
   const auth = useAuth();
   const toast = useToast();
+  useEffect(() => {
+    if (dialog) toast.dismiss();
+  }, [dialog, toast]);
   const needsSeeker = dialog === "apply" || dialog === "alert";
   const login = auth?.login;
   const ready = auth?.ready;

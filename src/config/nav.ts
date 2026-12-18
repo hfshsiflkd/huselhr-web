@@ -72,7 +72,7 @@ export const footerColumns: FooterColumn[] = [
       { label: "Бидний тухай", href: "/about" },
       { label: "Гэрээ, үйлчилгээний нөхцөл", href: "/contracts" },
       { label: "Нууцлалын бодлого", href: "/privacy" },
-      { label: "Тусламж, санал хүсэлт", href: "/about#help" },
+      { label: "Тусламж, санал хүсэлт", href: "/about?help=1" },
     ],
   },
   {
@@ -129,5 +129,5 @@ export const menuSheetLinks: MenuSheetLink[] = [
   { label: "Үйлчилгээ", href: "/services", icon: ListChecks },
   { label: "Хөдөлмөр зуучлалын тусгай үйлчилгээ", href: "/special-services", icon: Lock },
   { label: "Бидний тухай", href: "/about", icon: Info },
-  { label: "Тусламж, санал хүсэлт", href: "/about#help", icon: CircleHelp },
+  { label: "Тусламж, санал хүсэлт", href: "/about?help=1", icon: CircleHelp },
 ];

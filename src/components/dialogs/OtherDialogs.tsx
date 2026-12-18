@@ -83,7 +83,12 @@ export function Help() {
         })}
         noValidate
       >
-        <Select label="Сэдэв" {...register("topicId")} busy={tx.isPending} error={errors.topicId?.message}>
+        <Select
+          label="Сэдэв"
+          {...(tx.data ? register("topicId") : {})}
+          busy={tx.isPending}
+          error={errors.topicId?.message}
+        >
           {tx.data?.helpTopics.map((item) => (
             <option key={item.id} value={item.id}>
               {item.label}

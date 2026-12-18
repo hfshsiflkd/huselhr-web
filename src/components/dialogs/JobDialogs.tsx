@@ -116,6 +116,7 @@ export function Apply({ id }: { id: string }) {
                 : cv
                   ? {
                       state: "done" as const,
+                      attached: true,
                       fileName: cv.fileName,
                       fileMeta: Math.ceil(cv.sizeBytes / 1024) + " KB · Анкеттай хамт очно",
                     }
@@ -211,7 +212,10 @@ export function Share({ path }: { path: string }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const company = path.startsWith("/companies/");
-  const url = new URL(path, process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).href;
+  const url = new URL(
+    path,
+    process.env.NEXT_PUBLIC_SITE_URL || (typeof window === "undefined" ? "http://localhost" : window.location.origin),
+  ).href;
   async function copy() {
     if (pending) return;
     setPending(true);

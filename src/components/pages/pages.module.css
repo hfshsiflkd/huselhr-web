@@ -135,7 +135,7 @@
 }
 
 .num {
-  color: var(--cta);
+  color: var(--warn);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
