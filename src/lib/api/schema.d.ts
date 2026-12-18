@@ -254,8 +254,32 @@ export interface paths {
          */
         put: operations["saveProfile"];
         post?: never;
-        /** Бүртгэл устгах (анкет, өргөдөл, хадгалсан зар; хуулийн архив үлдэнэ) */
+        /**
+         * Бүртгэл устгах (анкет, өргөдөл, хадгалсан зар; хуулийн архив үлдэнэ)
+         * @description Зөвхөн тухайн бүртгэлийг устгах зориулалтаар илгээсэн нэг удаагийн кодыг шалгана.
+         */
         delete: operations["deleteProfile"];
+        options?: never;
+        head?: never;
+        /**
+         * Анкетын өөрчлөгдсөн хэсэг эсвэл мэдэгдлийн тохиргоог хадгалах
+         * @description Анкетыг эхлээд PUT хүсэлтээр үүсгэнэ. Орхисон талбарын утга хэвээр үлдэнэ.
+         */
+        patch: operations["updateProfile"];
+        trace?: never;
+    };
+    "/me/profile/deletion-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Нэвтэрсэн горилогчийн бүртгэлтэй утсанд устгах код илгээх */
+        post: operations["requestDeletionCode"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1405,6 +1429,36 @@ export interface components {
             consentAccepted?: boolean;
             notificationPrefs?: components["schemas"]["NotificationPrefs"];
         };
+        ProfilePatch: {
+            kind?: components["schemas"]["ProfileKind"];
+            fullName?: string;
+            phone?: components["schemas"]["PhoneNumber"];
+            locationId?: string;
+            desiredJobId?: string;
+            experienceId?: string;
+            driverLicenseId?: string;
+            scheduleId?: string;
+            salesChannelIds?: string[];
+            birthYear?: number;
+            /** @enum {string} */
+            gender?: "male" | "female";
+            /** Format: email */
+            email?: string | null;
+            registerNumber?: string;
+            educationLevelId?: string;
+            major?: string | null;
+            lastPosition?: string;
+            salaryExpectationId?: string;
+            startTimingId?: string;
+            productIds?: string[];
+            about?: string | null;
+            poolConsent?: boolean;
+            hideFromCurrentEmployer?: boolean;
+            cvFileId?: string | null;
+            /** @description Анкет анх үүсгэхэд true (АГХЗГ-1.0) */
+            consentAccepted?: boolean;
+            notificationPrefs?: components["schemas"]["NotificationPrefs"];
+        };
         ProfileStatusInput: {
             /**
              * @description activate «сэргээх», deactivate «Идэвхгүй болгох», extend «30 хоногоор сунгах»
@@ -2304,6 +2358,7 @@ export type NotificationPrefs = components['schemas']['NotificationPrefs'];
 export type CompletenessItem = components['schemas']['CompletenessItem'];
 export type Profile = components['schemas']['Profile'];
 export type ProfileInput = components['schemas']['ProfileInput'];
+export type ProfilePatch = components['schemas']['ProfilePatch'];
 export type ProfileStatusInput = components['schemas']['ProfileStatusInput'];
 export type ProfileStatus = components['schemas']['ProfileStatus'];
 export type ApplicationStatus = components['schemas']['ApplicationStatus'];
@@ -2769,7 +2824,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: components["schemas"]["OtpCode"];
+                };
+            };
+        };
         responses: {
             /** @description Устгалаа, session дууссан */
             204: {
@@ -2778,8 +2839,63 @@ export interface operations {
                 };
                 content?: never;
             };
+            400: components["responses"]["OtpError"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            410: components["responses"]["OtpError"];
+            423: components["responses"]["OtpError"];
+        };
+    };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePatch"];
+            };
+        };
+        responses: {
+            /** @description Шинэчилсэн анкет */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    requestDeletionCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Бүртгэл устгах код илгээлээ */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtpChallenge"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            423: components["responses"]["OtpError"];
+            429: components["responses"]["OtpError"];
         };
     };
     updateProfileStatus: {

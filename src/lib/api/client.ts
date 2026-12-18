@@ -3,8 +3,8 @@
  * илгээнэ, frontend токен хадгалахгүй. Mock/live сонголтыг BFF хийнэ.
  */
 import createClient from "openapi-fetch";
-import { unwrap } from "./errors";
-import type { paths } from "./schema";
+import { networkError, toApiError, unwrap } from "./errors";
+import type { CvFile, paths } from "./schema";
 
 export const API_PREFIX = "/api/v1";
 
@@ -35,3 +35,30 @@ export const api = createClient<paths>({
 });
 
 export { unwrap };
+
+/** Fetch илгээсэн байтын явцыг мэдээлдэггүй тул CV-д XHR хэрэглэнэ. */
+export function uploadCv(file: File, progress: (percent: number) => void, retry = true): Promise<CvFile> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const path = "/me/profile/cv" satisfies keyof paths;
+    xhr.open("POST", API_PREFIX + path);
+    xhr.responseType = "json";
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total) progress(Math.floor((e.loaded * 100) / e.total));
+    };
+    xhr.onerror = () => reject(networkError(null));
+    xhr.onload = () => {
+      if (xhr.status === 201 && xhr.response) {
+        resolve(xhr.response);
+        return;
+      }
+      const error = toApiError(xhr.status, xhr.response);
+      if (xhr.status === 401 && retry && recover) {
+        recover(false).then((ok) => (ok ? resolve(uploadCv(file, progress, false)) : reject(error)), reject);
+      } else reject(error);
+    };
+    const body = new FormData();
+    body.append("file", file);
+    xhr.send(body);
+  });
+}

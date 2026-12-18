@@ -1,6 +1,6 @@
 /** Горилогч: анкет, өргөдөл, хадгалсан, дагасан, мэдэгдэл, санал. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, unwrap } from "../client";
+import { api, unwrap, uploadCv } from "../client";
 import { qk } from "./keys";
 import type { BodyOf, QueryOf } from "./types";
 
@@ -18,9 +18,17 @@ export function useSaveProfile() {
   return useMutation({ mutationFn: (body: BodyOf<"/me/profile", "put">) => unwrap(api.PUT("/me/profile", { body })), onSuccess: invalidate });
 }
 
+export function useUpdateProfile(){
+ const client=useQueryClient();
+ return useMutation({mutationFn:(body:BodyOf<"/me/profile","patch">)=>unwrap(api.PATCH("/me/profile",{body})),
+  onSuccess:(data)=>{client.setQueryData(qk.me.profile(),data);void client.invalidateQueries({queryKey:qk.me.session()});void client.invalidateQueries({queryKey:["me","matches"]});}});
+}
+
+export function useDeletionCode(){
+ return useMutation({mutationFn:()=>unwrap(api.POST("/me/profile/deletion-code"))});
+}
 export function useDeleteProfile() {
-  const invalidate = useInvalidateMe();
-  return useMutation({ mutationFn: () => unwrap(api.DELETE("/me/profile")), onSuccess: invalidate });
+ return useMutation({gcTime:0,mutationFn:(code:string)=>unwrap(api.DELETE("/me/profile",{body:{code}}))});
 }
 
 export function useUpdateProfileStatus() {
@@ -34,22 +42,9 @@ export function useMatchingJobs(query: QueryOf<"/me/matches"> = {}) {
 }
 
 /** CV байршуулах (multipart, x-status: proposed). Хэмжээ, форматыг `uploadLimits.cv`-ээр урьдчилан шалгана. */
-export function useUploadCv() {
+export function useUploadCv(progress:(percent:number)=>void=()=>{}) {
   const invalidate = useInvalidateMe();
-  return useMutation({
-    mutationFn: (file: File) =>
-      unwrap(
-        api.POST("/me/profile/cv", {
-          body: { file: file as unknown as string },
-          bodySerializer: (body) => {
-            const form = new FormData();
-            form.append("file", body.file as unknown as Blob);
-            return form;
-          },
-        }),
-      ),
-    onSuccess: invalidate,
-  });
+  return useMutation({gcTime:0,mutationFn:(file:File)=>uploadCv(file,progress), onSuccess:invalidate});
 }
 
 export function useDeleteCv() {

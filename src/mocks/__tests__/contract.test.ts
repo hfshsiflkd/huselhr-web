@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Гэрээний тест: mock-ийн бүх 65 үйлдлийн хариу (амжилт ба алдаа) contracts/openapi.yaml-ийн схемд таарна.
+ * Гэрээний тест: mock-ийн бүх 67 үйлдлийн хариу (амжилт ба алдаа) contracts/openapi.yaml-ийн схемд таарна.
  * `call()` хариу бүрийг гэрээгээр шалгадаг тул энд зөвхөн статус ба гол утгыг шалгана.
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -134,7 +134,10 @@ describe("нэвтрэлт", () => {
 
 describe("горилогч", () => {
   it("анкет", async () => {
-    expect((await call("GET", "/me/profile", { cookie: seeker })).status).toBe(200);
+    const before = await call("GET", "/me/profile", { cookie: seeker });
+    expect(before.status).toBe(200);
+    const updated=await call("PATCH","/me/profile",{cookie:seeker,body:{major:"[МЭРГЭЖИЛ]"}});
+    expect(updated.data).toMatchObject({major:"[МЭРГЭЖИЛ]",phone:before.data.phone,cv:before.data.cv});
     expect((await call("GET", "/me/profile", { cookie: employer })).status).toBe(403);
     expect((await call("PUT", "/me/profile", { body: PROFILE, cookie: seeker })).status).toBe(200);
     const invalid = await call("PUT", "/me/profile", { body: { ...PROFILE, kind: "full", phone: "12" }, cookie: seeker });
@@ -142,9 +145,15 @@ describe("горилогч", () => {
     expect(invalid.data).toMatchObject({ fields: { phone: "Утасны дугаар 8 оронтой байна.", birthYear: "Төрсөн оноо оруулна уу." } });
     expect((await call("PATCH", "/me/profile/status", { body: { action: "extend" }, cookie: seeker })).status).toBe(200);
     expect((await call("PATCH", "/me/profile/status", { body: { action: "x" }, cookie: seeker })).status).toBe(400);
-    expect((await call("DELETE", "/me/profile", { cookie: seeker })).status).toBe(204);
-    expect((await call("GET", "/me/profile", { cookie: seeker })).status).toBe(404);
-    expect((await call("PATCH", "/me/profile/status", { body: { action: "activate" }, cookie: seeker })).status).toBe(404);
+    const other=loginAs("seeker-1");
+    expect((await call("POST","/me/profile/deletion-code",{cookie:seeker})).status).toBe(200);
+    const code=getDb().otp.get("delete:seeker-1")!.code;
+    const wrong=code.replace(/^./,c=>c==="0"?"1":"0");
+    expect((await call("DELETE","/me/profile",{cookie:seeker,body:{code:wrong}})).status).toBe(400);
+    expect((await call("GET","/me/profile",{cookie:seeker})).status).toBe(200);
+    expect((await call("DELETE","/me/profile",{cookie:seeker,body:{code}})).status).toBe(204);
+    expect((await call("GET","/me",{cookie:other})).status).toBe(401);
+    expect((await call("GET","/me/profile",{cookie:seeker})).status).toBe(401);
   });
 
   it("тохирох зар, CV (x-status: proposed)", async () => {
@@ -171,7 +180,7 @@ describe("горилогч", () => {
     expect((await call("DELETE", "/me/profile/cv", { cookie: employer })).status).toBe(403);
     expect((await call("DELETE", "/me/profile/cv")).status).toBe(401);
 
-    expect((await call("DELETE", "/me/profile", { cookie: seeker })).status).toBe(204);
+    getDb().profiles = [];
     expect((await call("GET", "/me/matches", { cookie: seeker })).status).toBe(404);
     expect((await call("POST", "/me/profile/cv", { body: cvForm("cv.pdf", 10), cookie: seeker })).status).toBe(201);
   });

@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useApplyToJob, useJob, useReportJob } from "@/lib/api/queries/public";
 import { useProfile, useUploadCv } from "@/lib/api/queries/seeker";
 import type { JobReportInput } from "@/lib/api/schema";
-import { uploadHint, uploadLimits } from "@/config/uploads";
+import { cvValidationError, uploadHint, uploadLimits } from "@/config/uploads";
 import { closeDialog } from "./navigation";
 import { Window } from "./Window";
 import s from "./dialogs.module.css";
@@ -22,7 +22,8 @@ export function Apply({ id }: { id: string }) {
   const { data: job, error } = useJob(id);
   const profile = useProfile();
   const apply = useApplyToJob(id);
-  const upload = useUploadCv();
+  const [progress, setProgress] = useState(0);
+  const upload = useUploadCv(setProgress);
   const [message, setMessage] = useState("");
   const [fileError, setFileError] = useState("");
   const person = profile.data;
@@ -31,11 +32,12 @@ export function Apply({ id }: { id: string }) {
   const title = "Анкет илгээх";
   function select(file: File) {
     if (busy) return;
-    const limit = uploadLimits.cv;
-    if (file.size > limit.maxBytes || !limit.formats.some((ext) => file.name.toLowerCase().endsWith("." + ext))) {
-      setFileError("Файлын төрөл эсвэл хэмжээ тохирохгүй байна. " + uploadHint("cv"));
+    const problem = cvValidationError(file);
+    if (problem) {
+      setFileError(problem);
       return;
     }
+    setProgress(0);
     setFileError("");
     upload.mutate(file);
   }
@@ -112,7 +114,7 @@ export function Apply({ id }: { id: string }) {
             {...(fileError
               ? { state: "error" as const, error: fileError }
               : upload.isPending
-                ? { state: "disabled" as const, reason: "Илгээж байна…" }
+                ? { state: "uploading" as const, fileName: upload.variables.name, progress }
                 : cv
                   ? {
                       state: "done" as const,

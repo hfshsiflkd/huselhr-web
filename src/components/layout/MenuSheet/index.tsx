@@ -6,7 +6,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Sheet } from "@/components/ui/Sheet";
-import { ButtonLink } from "@/components/ui/Button";
+import { sections } from "@/components/seeker/nav";
+import { Badge } from "@/components/ui/Badge";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { isCurrentPath } from "@/components/layout/isCurrentPath";
 import { menuSheetLinks, postJobHref, registerHref } from "@/config/nav";
@@ -23,6 +25,7 @@ export function MenuSheet({ trigger }: MenuSheetProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const seeker = auth?.user?.role === "seeker" ? auth.user : null;
   const hrefs = menuSheetLinks.map((link) => link.href);
 
   return (
@@ -30,6 +33,22 @@ export function MenuSheet({ trigger }: MenuSheetProps) {
       <Sheet.Trigger asChild>{trigger}</Sheet.Trigger>
       <Sheet.Content title="Цэс">
         <Sheet.Body>
+          {seeker && (
+            <nav className={`hr-menu ${styles.nav}`} aria-label="Миний самбар">
+              {sections(seeker.counts).map(({ href, label, badge }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="hr-menu__item"
+                  onClick={close}
+                  aria-current={pathname === href ? "page" : undefined}
+                >
+                  {label}
+                  {badge && <Badge {...badge} />}
+                </Link>
+              ))}
+            </nav>
+          )}
           <nav className={`hr-menu ${styles.nav}`} aria-label="Цэс">
             {menuSheetLinks.map(({ label, href, icon }) => (
               <Link
@@ -45,7 +64,18 @@ export function MenuSheet({ trigger }: MenuSheetProps) {
             ))}
           </nav>
           <div className={styles.actions}>
-            {auth?.user ? (
+            {seeker ? (
+              <Button
+                variant="sec"
+                block
+                onClick={() => {
+                  close();
+                  auth?.logout();
+                }}
+              >
+                Гарах
+              </Button>
+            ) : auth?.user ? (
               <ButtonLink href={dashboards[auth.user.role]} variant="sec" block onClick={close}>
                 Самбар
               </ButtonLink>
@@ -58,12 +88,14 @@ export function MenuSheet({ trigger }: MenuSheetProps) {
               </>
             )}
           </div>
-          <p className={`caption ${styles.note}`}>
-            Ажил олгогч уу?{" "}
-            <Link href={postJobHref} onClick={close}>
-              Зар оруулах
-            </Link>
-          </p>
+          {!seeker && (
+            <p className={`caption ${styles.note}`}>
+              Ажил олгогч уу?{" "}
+              <Link href={postJobHref} onClick={close}>
+                Зар оруулах
+              </Link>
+            </p>
+          )}
         </Sheet.Body>
       </Sheet.Content>
     </Sheet.Root>

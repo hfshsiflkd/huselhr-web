@@ -60,6 +60,8 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
 
   op("GET", "/me/profile", "profile"),
   op("PUT", "/me/profile", "profile"),
+  op("PATCH", "/me/profile", "profile"),
+  op("POST", "/me/profile/deletion-code", "profile"),
   op("PATCH", "/me/profile/status", "profile"),
   op("DELETE", "/me/profile", "profile"),
   op("POST", "/me/profile/cv", "profile"),
