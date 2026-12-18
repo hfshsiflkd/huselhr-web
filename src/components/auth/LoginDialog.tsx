@@ -246,7 +246,7 @@ export function LoginDialog({ audience, expired, origin, finish }: Props) {
                     <p className={`small ${styles.note}`}>
                       Дугаараа буруу оруулсан уу?{" "}
                       <button
-                        className="hr-link"
+                        className={styles.change}
                         type="button"
                         disabled={busy}
                         onClick={() => {

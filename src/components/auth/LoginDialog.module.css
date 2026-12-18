@@ -20,3 +20,26 @@
   flex-direction: column;
   gap: var(--space-16);
 }
+
+.note a,
+.contact a,
+.change {
+  color: var(--brand);
+  text-decoration: underline;
+}
+.change {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.change::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--target-min);
+  transform: translateY(-50%);
+}
