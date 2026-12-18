@@ -134,5 +134,8 @@ design/               ЗӨВХӨН УНШИНА
 
 - `next-dev-loop`: ажиллаж буй `next dev` дээр өөрчлөлтийг `/_next/mcp` ба agent-browser-ээр шалгана
   (agent-browser ≥0.31.1 шаарддаг, global хувилбарыг `agent-browser --version`-оор шалгана).
+  Хэрэв `agent-browser` команд `PATH`-д олдохгүй бол бүх дуудлагад `npx --yes agent-browser@0.45.1` ашиглана.
+  Эхлээд `npx --yes agent-browser@0.45.1 --version`-оор шалгаад, гарын авлагын аргументууд болон
+  тухайн worktree-ийн session, restore тохиргоог хэвээр хэрэглэнэ. Зөвхөн `localhost` болон `design/` файлуудыг нээнэ.
 - `vercel-react-best-practices`, `vercel-composition-patterns`: React/Next код бичих, хянах үед.
 - `web-design-guidelines`: UI-г хүртээмж, UX-ийн дүрмээр хянах үед.
