@@ -332,15 +332,67 @@ paths:
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      x-status: proposed
+      summary: Анкетын өөрчлөгдсөн хэсэг эсвэл мэдэгдлийн тохиргоог хадгалах
+      description: Анкетыг эхлээд PUT хүсэлтээр үүсгэнэ. Орхисон талбарын утга хэвээр үлдэнэ.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfilePatch" }
+      responses:
+        "200":
+          description: Шинэчилсэн анкет
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
     delete:
       operationId: deleteProfile
       tags: [profile]
       summary: Бүртгэл устгах (анкет, өргөдөл, хадгалсан зар; хуулийн архив үлдэнэ)
+      description: Зөвхөн тухайн бүртгэлийг устгах зориулалтаар илгээсэн нэг удаагийн кодыг шалгана.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { $ref: "#/components/schemas/OtpCode" }
       responses:
+        "400": { $ref: "#/components/responses/OtpError" }
+        "410": { $ref: "#/components/responses/OtpError" }
+        "423": { $ref: "#/components/responses/OtpError" }
         "204":
           description: Устгалаа, session дууссан
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+
+  /me/profile/deletion-code:
+    post:
+      operationId: requestDeletionCode
+      tags: [profile]
+      x-status: proposed
+      summary: Нэвтэрсэн горилогчийн бүртгэлтэй утсанд устгах код илгээх
+      responses:
+        "200":
+          description: Бүртгэл устгах код илгээлээ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtpChallenge" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "423": { $ref: "#/components/responses/OtpError" }
+        "429": { $ref: "#/components/responses/OtpError" }
 
   /me/profile/status:
     patch:
@@ -1919,7 +1971,7 @@ components:
       additionalProperties: false
       description: "`kind: full` үед birthYear, gender, registerNumber, educationLevelId, lastPosition, salaryExpectationId, startTimingId, salesChannelIds, productIds заавал."
       required: [kind, fullName, phone, locationId, desiredJobId, experienceId, driverLicenseId, scheduleId]
-      properties:
+      properties: &profileInputFields
         kind: { $ref: "#/components/schemas/ProfileKind" }
         fullName: { type: string, minLength: 1, maxLength: 100 }
         phone: { $ref: "#/components/schemas/PhoneNumber" }
@@ -1945,6 +1997,11 @@ components:
         cvFileId: { type: [string, "null"] }
         consentAccepted: { type: boolean, description: Анкет анх үүсгэхэд true (АГХЗГ-1.0) }
         notificationPrefs: { $ref: "#/components/schemas/NotificationPrefs" }
+    ProfilePatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties: *profileInputFields
     ProfileStatusInput:
       type: object
       additionalProperties: false
