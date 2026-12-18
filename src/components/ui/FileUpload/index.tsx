@@ -208,9 +208,9 @@ export function FileUpload(props: FileUploadProps) {
     actions = (
       <>
         {attachButton(props.replaceText ?? "Солих", null, props.fileMeta != null ? `${titleId} ${metaId}` : titleId)}
-        <Button variant="ghost" size="sm" icon={Trash2} onClick={props.onRemove}>
+        {props.onRemove && <Button variant="ghost" size="sm" icon={Trash2} onClick={props.onRemove}>
           {props.removeText ?? "Устгах"}
-        </Button>
+        </Button>}
       </>
     );
   } else if (props.state === "error") {

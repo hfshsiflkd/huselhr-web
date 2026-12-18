@@ -1,0 +1,103 @@
+.text,
+.note {
+  color: var(--ink-3);
+  margin: 0;
+}
+.note {
+  margin-top: var(--space-16);
+}
+.stack,
+.choices,
+.grid {
+  display: grid;
+  gap: var(--space-16);
+}
+.stack {
+  margin-top: var(--space-16);
+}
+.choices {
+  gap: var(--space-12);
+}
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid > :first-child {
+  grid-column: 1/-1;
+}
+.row,
+.between,
+.chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.between {
+  justify-content: space-between;
+}
+.row {
+  margin-top: var(--space-16);
+}
+.chips {
+  margin-top: var(--space-12);
+}
+.profile {
+  padding: var(--space-16);
+  background: var(--surface-2);
+}
+.profile a,
+.note a,
+.faq button {
+  color: var(--brand);
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  cursor: pointer;
+  border-color: var(--control-border);
+}
+.choice:has(:checked) {
+  background: var(--brand-tint-1);
+  border-color: var(--brand);
+}
+.choice input {
+  width: calc(var(--space-16) + var(--space-4));
+  height: calc(var(--space-16) + var(--space-4));
+  flex-shrink: 0;
+  accent-color: var(--brand);
+  margin: calc(var(--space-4) / 2) 0 0;
+}
+.choice span span {
+  display: block;
+}
+.choice span span + span {
+  margin-top: var(--space-4);
+}
+.caption {
+  color: var(--muted);
+}
+.legend {
+  margin-bottom: var(--space-8);
+}
+.group {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+.faq {
+  margin-top: var(--space-24);
+}
+.faq ul {
+  padding-left: calc(var(--space-16) + var(--space-4));
+  margin: var(--space-8) 0 0;
+}
+.faq button {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  cursor: pointer;
+}

@@ -8,6 +8,7 @@ export type Audience = OtpRequest["audience"];
 interface Auth {
   user: Me | null;
   active: boolean;
+  ready?: boolean;
   login: (audience?: Audience) => Promise<Me | null>;
   logout: () => void;
 }

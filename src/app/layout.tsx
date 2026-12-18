@@ -1,4 +1,6 @@
-import {AuthProvider} from "@/components/auth/AuthProvider";
+import { Suspense } from "react";
+import { DialogHost } from "@/components/dialogs/DialogHost";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import type { Metadata } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "@/styles/ds/tokens.css";
@@ -24,7 +26,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NuqsAdapter>
           <QueryProvider>
             <ToastProvider>
-              <AuthProvider>{children}</AuthProvider>
+              <AuthProvider>
+                {children}
+                <Suspense>
+                  <DialogHost />
+                </Suspense>
+              </AuthProvider>
               <ToastRegion stacked />
             </ToastProvider>
           </QueryProvider>
