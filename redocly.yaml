@@ -1,0 +1,18 @@
+# Redocly CLI-ийн usage telemetry-г унтраана.
+telemetry: off
+# Redocly CLI (npm run api:lint). Дүрэм: recommended + доорх тохиргоо.
+apis:
+  main:
+    root: contracts/openapi.yaml
+extends:
+  - recommended
+rules:
+  # Хувийн, дотоод API: лиценз шаардлагагүй.
+  info-license: off
+  # `[ДОМЭЙН]` орлуулагчтай сервер (бодит домэйн тодроогүй).
+  no-server-variables-empty-enum: off
+  # Нэг талын олон алдааны хариу (OtpError 400/410/423/429) хуваалцдаг.
+  operation-4xx-response: error
+  operation-operationId-unique: error
+  operation-tag-defined: error
+  no-unused-components: warn

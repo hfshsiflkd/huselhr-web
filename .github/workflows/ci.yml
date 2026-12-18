@@ -1,4 +1,4 @@
-# Энгийн CI: PR бүрт lint → typecheck → test → build. 8-р үе шатанд e2e, a11y-аар өргөтгөнө.
+# CI: PR бүрт API гэрээ (Redocly lint, төрөл шинэ эсэх) → lint → typecheck → test → build. 8-р үе шатанд e2e, a11y-аар өргөтгөнө.
 name: CI
 
 on:
@@ -7,6 +7,11 @@ on:
 
 permissions:
   contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  REDOCLY_TELEMETRY: "off"
+  REDOCLY_SUPPRESS_UPDATE_NOTICE: "true"
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -26,6 +31,10 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - name: API гэрээ (Redocly lint)
+        run: npm run api:lint
+      - name: API төрөл гэрээтэй таарч байгаа эсэх
+        run: npm run api:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

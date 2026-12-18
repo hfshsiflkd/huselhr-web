@@ -1,4 +1,5 @@
 import { cx } from "@/lib/cx";
+import { LogoImage } from "./LogoImage";
 
 /** Товчлолд тооцохгүй хуулийн хэлбэр (CompanyLogo README). */
 export const LEGAL_FORMS: readonly string[] = ["ХХК", "ХК", "ТӨК", "ББСБ", "НҮТББ"];
@@ -43,8 +44,8 @@ export type CompanyLogoSize = 40 | 48 | 64;
 export interface CompanyLogoProps {
   /** Байгууллагын нэр: товчлол ба alt («… лого»). Орлуулагчийг хэвээр дамжуулна (`[БАЙГУУЛЛАГЫН НЭР]`). */
   name: string;
-  /** Лого зургийн хаяг. Байхгүй бол товчлол. */
-  src?: string;
+  /** Лого зургийн хаяг. Байхгүй (`null`) эсвэл ачаалагдахгүй бол товчлол. */
+  src?: string | null;
   /**
    * 40: хажуу багана, утасны мөр, мэдэгдэл. 48 (анхдагч): зарын жагсаалт, зарын дэлгэрэнгүйн карт.
    * 64: байгууллагын хуудасны толгой, самбар.
@@ -55,24 +56,18 @@ export interface CompanyLogoProps {
 }
 
 /**
- * Байгууллагын лого (`hr-logo`): зураг эсвэл 2 үсгийн товчлол.
+ * Байгууллагын лого (`hr-logo`): зураг эсвэл 2 үсгийн товчлол (лого байхгүй, эсвэл зураг ачаалагдахгүй үед).
  * Ганцаараа бол `role="img"` + «[НЭР] лого»; нэрийн дэргэд бол `decorative`.
  */
 export function CompanyLogo({ name, src, size = 48, decorative = false }: CompanyLogoProps) {
   const className = cx("hr-logo", size === 40 && "hr-logo--40", size === 64 && "hr-logo--64");
   const label = `${name} лого`;
 
+  const initials = companyInitials(name);
   if (src) {
-    return (
-      <span className={className} aria-hidden={decorative || undefined}>
-        {/* Лого backend-ийн CDN-ээс ирнэ; bundle.css `.hr-logo img` нь хэмжээ, padding, object-fit-ийг өгнө. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={decorative ? "" : label} />
-      </span>
-    );
+    return <LogoImage className={className} src={src} label={label} initials={initials} decorative={decorative} />;
   }
 
-  const initials = companyInitials(name);
   if (decorative) {
     return (
       <span className={className} aria-hidden="true">

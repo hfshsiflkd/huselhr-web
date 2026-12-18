@@ -29,10 +29,11 @@ export const APPLICATION_STATUSES: Readonly<Record<ApplicationStatus, Applicatio
 };
 
 /**
- * Зарын төлөв (ажил олгогч, админ). `pending` нь design/screens.json-ийн `status=pending`.
- * Бусад түлхүүрийг contracts/openapi.yaml гарахад тааруулна.
+ * Зарын харагдах төлөв (ажил олгогч, админ). Түлхүүр нь contracts/openapi.yaml-ийн `JobStatus`
+ * (open, pending, paused, closed, rejected). «Хугацаа дууссан» нь гэрээнд `closed` + `closeReason: expired`
+ * тул `jobDisplayStatus()`-оор гаргана.
  */
-export type JobStatus = "published" | "pending" | "paused" | "closed" | "rejected" | "expired";
+export type JobStatus = "open" | "pending" | "paused" | "closed" | "rejected" | "expired";
 
 export interface StatusEntry {
   tone: TagTone;
@@ -40,13 +41,18 @@ export interface StatusEntry {
 }
 
 export const JOB_STATUSES: Readonly<Record<JobStatus, StatusEntry>> = {
-  published: { tone: "ok", label: "Нийтлэгдсэн" },
+  open: { tone: "ok", label: "Нийтлэгдсэн" },
   pending: { tone: "warn", label: "Хянагдаж байна" },
   paused: { tone: "default", label: "Түр зогссон" },
   closed: { tone: "outline", label: "Хаагдсан" },
   rejected: { tone: "bad", label: "Буцаагдсан" },
   expired: { tone: "outline", label: "Хугацаа дууссан" },
 };
+
+/** API-ийн зар (`status`, `closeReason`) → харагдах төлөв. */
+export function jobDisplayStatus(job: { status: Exclude<JobStatus, "expired">; closeReason?: string | null }): JobStatus {
+  return job.status === "closed" && job.closeReason === "expired" ? "expired" : job.status;
+}
 
 /**
  * Саналын төлөв (горилогч): Шинэ санал → Хүлээн авсан / Татгалзсан / Хугацаа дууссан (content.md).

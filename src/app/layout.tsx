@@ -3,6 +3,7 @@ import "@/styles/ds/tokens.css";
 import "@/styles/ds/bundle.css";
 import "@/styles/ds-extensions.css";
 import "./globals.css";
+import { QueryProvider } from "@/lib/api/queries/provider";
 import { golos } from "./fonts";
 
 export const metadata: Metadata = {
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="mn" className={golos.variable}>
-      <body className="hr-root">{children}</body>
+      <body className="hr-root">
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

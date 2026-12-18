@@ -1,0 +1,31 @@
+{
+  "jobs": [
+    {
+      "userId": "seeker-1",
+      "jobId": "1001",
+      "savedAt": "2026-12-17T09:10:00+08:00"
+    },
+    {
+      "userId": "seeker-1",
+      "jobId": "1005",
+      "savedAt": "2026-12-15T18:00:00+08:00"
+    },
+    {
+      "userId": "seeker-1",
+      "jobId": "1013",
+      "savedAt": "2026-12-02T12:00:00+08:00"
+    }
+  ],
+  "follows": [
+    {
+      "userId": "seeker-1",
+      "companyId": "company-1",
+      "followedAt": "2026-12-10T15:00:00+08:00"
+    },
+    {
+      "userId": "seeker-1",
+      "companyId": "company-5",
+      "followedAt": "2026-12-11T10:00:00+08:00"
+    }
+  ]
+}

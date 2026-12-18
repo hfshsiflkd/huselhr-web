@@ -1,0 +1,40 @@
+[
+  {
+    "id": "offer-1",
+    "status": "new",
+    "companyId": "company-1",
+    "jobId": "1001",
+    "candidateId": "cand-1",
+    "message": "Таны анкетыг горилогчийн сангаас үзээд ярилцлагад урьж байна. Тохиромжтой цагаа сонгоно уу.",
+    "interviewFormat": "inPerson",
+    "address": "[ХАЯГ]",
+    "proposedSlots": [
+      "2026-12-20T10:00:00+08:00",
+      "2026-12-21T14:00:00+08:00"
+    ],
+    "respondBy": "2026-12-19T23:59:00+08:00",
+    "acceptedSlot": null,
+    "declineReason": null,
+    "createdAt": "2026-12-17T09:40:00+08:00",
+    "respondedAt": null
+  },
+  {
+    "id": "offer-2",
+    "status": "accepted",
+    "companyId": "company-1",
+    "jobId": "1004",
+    "candidateId": "cand-1",
+    "message": "Таны анкетыг горилогчийн сангаас үзээд ярилцлагад урьж байна. Тохиромжтой цагаа сонгоно уу.",
+    "interviewFormat": "online",
+    "address": null,
+    "proposedSlots": [
+      "2026-12-12T11:00:00+08:00",
+      "2026-12-13T15:00:00+08:00"
+    ],
+    "respondBy": "2026-12-11T23:59:00+08:00",
+    "acceptedSlot": "2026-12-12T11:00:00+08:00",
+    "declineReason": null,
+    "createdAt": "2026-12-09T10:00:00+08:00",
+    "respondedAt": "2026-12-10T09:00:00+08:00"
+  }
+]

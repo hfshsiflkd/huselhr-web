@@ -1,0 +1,91 @@
+[
+  {
+    "id": "sr-1",
+    "code": "ТҮ-[КОД]",
+    "requesterType": "seeker",
+    "requester": {
+      "name": "[ОВОГ НЭР]",
+      "phone": "[УТАС]",
+      "email": null
+    },
+    "profession": {
+      "id": "sales-rep",
+      "label": "Худалдааны төлөөлөгч"
+    },
+    "industryGroup": {
+      "id": "import",
+      "label": "Импорт, түгээлт"
+    },
+    "currentEmployer": "[БАЙГУУЛЛАГЫН НЭР]",
+    "previousEmployers": [
+      "[БАЙГУУЛЛАГЫН НЭР]"
+    ],
+    "preferredContactTime": {
+      "id": "afternoon",
+      "label": "12:00–18:00"
+    },
+    "stage": "conflict_check",
+    "status": "active",
+    "validUntil": "2027-01-15T23:59:00+08:00",
+    "note": null,
+    "assigneeId": "admin-1",
+    "createdAt": "2026-12-16T11:00:00+08:00"
+  },
+  {
+    "id": "sr-2",
+    "code": "ТҮ-[КОД]",
+    "requesterType": "employer",
+    "requester": {
+      "name": "[ОВОГ НЭР]",
+      "phone": "[УТАС]",
+      "email": "[ИМЭЙЛ]"
+    },
+    "profession": {
+      "id": "sales-manager",
+      "label": "Борлуулалтын менежер"
+    },
+    "industryGroup": {
+      "id": "beverages",
+      "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+    },
+    "currentEmployer": null,
+    "previousEmployers": [],
+    "preferredContactTime": null,
+    "stage": "talking",
+    "status": "active",
+    "validUntil": "2027-01-06T23:59:00+08:00",
+    "note": "Хоёр талтай тус тусад нь ярьж байна.",
+    "assigneeId": null,
+    "createdAt": "2026-12-07T15:00:00+08:00"
+  },
+  {
+    "id": "sr-3",
+    "code": "ТҮ-[КОД]",
+    "requesterType": "seeker",
+    "requester": {
+      "name": "[ОВОГ НЭР]",
+      "phone": "[УТАС]",
+      "email": null
+    },
+    "profession": {
+      "id": "supervisor",
+      "label": "Борлуулалтын супервайзер"
+    },
+    "industryGroup": {
+      "id": "food",
+      "label": "Хүнсний үйлдвэрлэл"
+    },
+    "currentEmployer": null,
+    "previousEmployers": [],
+    "preferredContactTime": {
+      "id": "morning",
+      "label": "09:00–12:00"
+    },
+    "stage": "meeting",
+    "status": "closed",
+    "validUntil": "2026-12-12T23:59:00+08:00",
+    "note": null,
+    "assigneeId": "admin-1",
+    "createdAt": "2026-11-07T10:00:00+08:00"
+  }
+]

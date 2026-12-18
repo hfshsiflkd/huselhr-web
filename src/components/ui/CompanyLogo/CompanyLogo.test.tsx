@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CompanyLogo, companyInitials, getInitials } from ".";
 
@@ -85,5 +85,19 @@ describe("CompanyLogo", () => {
     const { container } = render(<CompanyLogo name="ХҮСЭЛ HR" src="/brand/logo.svg" decorative />);
     expect(container.querySelector(".hr-logo")).toHaveAttribute("aria-hidden", "true");
     expect(container.querySelector("img")).toHaveAttribute("alt", "");
+  });
+
+  it("зураг ачаалагдахгүй бол товчлол руу буцна (role=img, ижил нэр)", () => {
+    const { container } = render(<CompanyLogo name="Нэг Хоёр ХХК" src="/broken.png" size={40} />);
+    fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    expect(container.querySelector("img")).not.toBeInTheDocument();
+    const logo = screen.getByRole("img", { name: "Нэг Хоёр ХХК лого" });
+    expect(logo).toHaveTextContent("НХ");
+    expect(logo).toHaveClass("hr-logo", "hr-logo--40");
+  });
+
+  it("src null (логогүй байгууллага) → товчлол", () => {
+    render(<CompanyLogo name="Нэг Хоёр ХХК" src={null} />);
+    expect(screen.getByRole("img", { name: "Нэг Хоёр ХХК лого" })).toHaveTextContent("НХ");
   });
 });

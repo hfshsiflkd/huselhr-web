@@ -1,0 +1,2771 @@
+openapi: 3.1.0
+info:
+  title: ХҮСЭЛ HR API
+  version: 0.1.0
+  summary: Frontend ↔ backend гэрээ (v0)
+  description: |
+    Эх сурвалж: `design/API-ENDPOINTS.md` (endpoint, нийтлэг дүрэм), artboard дээр харагдах талбарууд.
+    Artboard-аас таамагласан талбаруудыг `contracts/README.md`-д жагсаасан (backend-тэй тохирно).
+
+    Нийтлэг дүрэм:
+    - Нэр camelCase. Огноо ISO 8601 (`2026-12-16T09:00:00+08:00`). Мөнгө бүхэл тоо, төгрөгөөр.
+    - Жагсаалт `{ items, total, page, pageSize }`, query `page`, `pageSize` (анхдагч 8), `sort`.
+    - Алдаа `{ code, message, fields? }`. `message` ба `fields` монголоор, хэрэглэгчид шууд харагдана.
+    - Ангилал (taxonomy) `{ id, label }`. Frontend шошгыг өөрөө зохиохгүй.
+    - Session нь httpOnly, Secure, SameSite=Lax cookie. Browser backend руу шууд хандахгүй (BFF).
+    - Цалингийн хугацаа зөвхөн `month` | `day` (`hour`-ийг оруулаагүй, docs/DECISIONS.md D-002).
+servers:
+  - url: https://api.{domain}/v1
+    description: Backend
+    variables:
+      domain:
+        default: "[ДОМЭЙН]"
+security:
+  - cookieAuth: []
+tags:
+  - { name: taxonomies, description: Ангилал }
+  - { name: jobs, description: Ажлын зар (нийтийн) }
+  - { name: companies, description: Байгууллага (нийтийн) }
+  - { name: auth, description: Нэг удаагийн кодоор нэвтрэх }
+  - { name: profile, description: Горилогчийн анкет }
+  - { name: applications, description: Горилогчийн өргөдөл }
+  - { name: saved, description: "Хадгалсан зар, дагасан байгууллага" }
+  - { name: alerts, description: "Зарын мэдэгдэл, мэдэгдэл" }
+  - { name: offers, description: Горилогчид ирсэн санал }
+  - { name: employer, description: Ажил олгогчийн байгууллага }
+  - { name: employerJobs, description: Ажил олгогчийн зарууд }
+  - { name: employerApplications, description: Ажил олгогчид ирсэн өргөдөл }
+  - { name: candidates, description: Горилогчийн сан }
+  - { name: misc, description: "Статистик, мессеж, хүсэлт" }
+  - { name: admin, description: Зуучлалын ажилтан }
+
+paths:
+  /taxonomies:
+    get:
+      operationId: getTaxonomies
+      tags: [taxonomies]
+      summary: Бүх ангилал (шүүлтүүр, маягтын сонголт)
+      security: []
+      responses:
+        "200":
+          description: Ангиллууд
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Taxonomies" }
+        "4XX": { $ref: "#/components/responses/ClientError" }
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: Нээлттэй зарын жагсаалт (Нүүр)
+      description: |
+        Зөвхөн `open` төлөвтэй зар. Олон утгатай шүүлтүүр давтагдсан query (`location=a&location=b`).
+        Нийтийн, кэшлэгдэнэ: `viewer` талбар буцаахгүй.
+      security: []
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Түлхүүр үг }
+        - { $ref: "#/components/parameters/LocationFilter" }
+        - { $ref: "#/components/parameters/ProfessionFilter" }
+        - { name: level, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: schedule, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: quick, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true, description: "Шуурхай шүүлт (`taxonomies.quickFilters`)" }
+        - { name: salaryMin, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: salaryMax, in: query, schema: { type: integer, minimum: 0 } }
+        - name: includeNegotiable
+          in: query
+          description: Цалингийн шүүлттэй үед «Цалин тохиролцоно» зарыг оруулах эсэх (Pub-Home тайлбараар анхдагч true).
+          schema: { type: boolean, default: true }
+        - { name: tab, in: query, schema: { $ref: "#/components/schemas/JobListTab" } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, salary], default: newest } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Зарын хуудас, шүүлтүүрийн тоо
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobListPage" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+
+  /jobs/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/JobId" }
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Зарын дэлгэрэнгүй
+      description: |
+        `open`, `closed` нь бүх хүнд. `pending`, `paused`, `rejected` нь зөвхөн эзэн байгууллагад (бусдад 404).
+        Session байвал `viewer` (хадгалсан, илгээсэн) ирнэ.
+      security: [{}, { cookieAuth: [] }]
+      responses:
+        "200":
+          description: Зар
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobDetail" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /jobs/{id}/similar:
+    parameters:
+      - { $ref: "#/components/parameters/JobId" }
+    get:
+      operationId: listSimilarJobs
+      tags: [jobs]
+      summary: Төстэй зар (4 хүртэл)
+      security: []
+      responses:
+        "200":
+          description: Төстэй нээлттэй зарууд
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 4
+                    items: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /jobs/{id}/reports:
+    parameters:
+      - { $ref: "#/components/parameters/JobId" }
+    post:
+      operationId: reportJob
+      tags: [jobs]
+      summary: Сэжигтэй зар мэдээлэх (нэвтрээгүй ч болно)
+      security: [{}, { cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobReportInput" }
+      responses:
+        "201":
+          description: Хүлээн авлаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Created" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /jobs/{id}/applications:
+    parameters:
+      - { $ref: "#/components/parameters/JobId" }
+    post:
+      operationId: applyToJob
+      tags: [applications]
+      summary: Анкет илгээх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationInput" }
+      responses:
+        "201":
+          description: Өргөдөл илгээгдлээ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SeekerApplication" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /companies/featured:
+    get:
+      operationId: listFeaturedCompanies
+      tags: [companies]
+      summary: Онцлох ажил олгогч (Холбооны дэмжигч)
+      security: []
+      responses:
+        "200":
+          description: Байгууллагууд
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/CompanySummary" }
+        "4XX": { $ref: "#/components/responses/ClientError" }
+
+  /companies/{slug}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[a-z0-9-]+$" }
+    get:
+      operationId: getCompany
+      tags: [companies]
+      summary: Байгууллагын хуудас (нээлттэй зартай)
+      security: []
+      responses:
+        "200":
+          description: Байгууллага
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyDetail" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /auth/otp/request:
+    post:
+      operationId: requestOtp
+      tags: [auth]
+      summary: Нэг удаагийн код авах
+      description: |
+        Горилогч утасны дугаараар, ажил олгогч регистрийн дугаараар (код бүртгэлтэй утсанд очно).
+        Дахин илгээх нь `resendIn` дууссаны дараа. Түр хаагдсан бол 423.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtpRequest" }
+      responses:
+        "200":
+          description: Код илгээлээ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtpChallenge" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "423": { $ref: "#/components/responses/OtpError" }
+        "429": { $ref: "#/components/responses/OtpError" }
+
+  /auth/otp/verify:
+    post:
+      operationId: verifyOtp
+      tags: [auth]
+      summary: Кодоор нэвтрэх
+      description: |
+        Амжилттай бол `Set-Cookie: hr_session=…; HttpOnly; Secure; SameSite=Lax; Path=/`.
+        Буруу код 400 `OTP_INVALID` (`attemptsLeft`), хугацаа дууссан 410 `OTP_EXPIRED`, түр хаалт 423 `OTP_LOCKED` (`lockedUntil`).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtpVerifyRequest" }
+      responses:
+        "200":
+          description: Нэвтэрлээ
+          headers:
+            Set-Cookie:
+              description: Session cookie (httpOnly)
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "400": { $ref: "#/components/responses/OtpError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "410": { $ref: "#/components/responses/OtpError" }
+        "423": { $ref: "#/components/responses/OtpError" }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Гарах (session cookie-г устгана)
+      security: [{}, { cookieAuth: [] }]
+      responses:
+        "204":
+          description: Гарлаа
+          headers:
+            Set-Cookie:
+              description: Хоосон, хугацаа дууссан session cookie
+              schema: { type: string }
+        "4XX": { $ref: "#/components/responses/ClientError" }
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Нэвтэрсэн хэрэглэгч (толгой, самбарын тоолуур)
+      responses:
+        "200":
+          description: Хэрэглэгч
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me/profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Миний анкет
+      responses:
+        "200":
+          description: Анкет
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: saveProfile
+      tags: [profile]
+      summary: Анкет үүсгэх / хадгалах (товч эсвэл бүрэн)
+      description: |
+        Анхны дуудлага анкетыг үүсгэнэ (OTP-оор нэвтэрсний дараа, Товч бүртгэл / Бүрэн анкет).
+        `kind: full` үед бүрэн анкетын талбарууд заавал. `notificationPrefs` орхивол хуучнаараа үлдэнэ.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileInput" }
+      responses:
+        "200":
+          description: Хадгаллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      operationId: deleteProfile
+      tags: [profile]
+      summary: Бүртгэл устгах (анкет, өргөдөл, хадгалсан зар; хуулийн архив үлдэнэ)
+      responses:
+        "204":
+          description: Устгалаа, session дууссан
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /me/profile/status:
+    patch:
+      operationId: updateProfileStatus
+      tags: [profile]
+      summary: Анкетын төлөв (идэвхжүүлэх, идэвхгүй болгох, 30 хоногоор сунгах)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileStatusInput" }
+      responses:
+        "200":
+          description: Шинэ төлөв
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProfileStatus" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /me/applications:
+    get:
+      operationId: listMyApplications
+      tags: [applications]
+      summary: Илгээсэн өргөдөл
+      parameters:
+        - { name: state, in: query, schema: { type: string, enum: [all, active, closed], default: all } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Өргөдлийн хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SeekerApplicationPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /me/applications/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    delete:
+      operationId: withdrawApplication
+      tags: [applications]
+      summary: "Өргөдлөө буцаах (төлөв `withdrawn`)"
+      responses:
+        "204":
+          description: Буцаалаа
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /me/saved:
+    get:
+      operationId: listSavedJobs
+      tags: [saved]
+      summary: Хадгалсан зар (хаагдсан зар 30 хоногийн дараа хасагдана)
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Хадгалсан зарын хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SavedJobPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me/saved/{jobId}:
+    parameters:
+      - { name: jobId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: saveJob
+      tags: [saved]
+      summary: Зар хадгалах (idempotent)
+      responses:
+        "204":
+          description: Хадгаллаа
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: unsaveJob
+      tags: [saved]
+      summary: Хадгалснаас хасах (idempotent)
+      responses:
+        "204":
+          description: Хаслаа
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me/follows:
+    get:
+      operationId: listFollowedCompanies
+      tags: [saved]
+      summary: Дагасан байгууллага
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Дагасан байгууллагын хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FollowedCompanyPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me/follows/{companyId}:
+    parameters:
+      - { name: companyId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: followCompany
+      tags: [saved]
+      summary: Байгууллага дагах (idempotent)
+      responses:
+        "204":
+          description: Дагалаа
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: unfollowCompany
+      tags: [saved]
+      summary: Дагахаа болих (idempotent)
+      responses:
+        "204":
+          description: Болилоо
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me/alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: Зарын мэдэгдлүүд (хадгалсан хайлт)
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Мэдэгдлийн хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlertPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Зарын мэдэгдэл авах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AlertInput" }
+      responses:
+        "201":
+          description: Үүслээ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Alert" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me/alerts/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    delete:
+      operationId: deleteAlert
+      tags: [alerts]
+      summary: Зарын мэдэгдэл устгах
+      responses:
+        "204":
+          description: Устгалаа
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /me/notifications:
+    get:
+      operationId: listNotifications
+      tags: [alerts]
+      summary: Мэдэгдэл (толгойн хонх)
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Мэдэгдлийн хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me/notifications/read:
+    post:
+      operationId: markNotificationsRead
+      tags: [alerts]
+      summary: Уншсан болгох (сонгосон эсвэл бүгдийг)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationReadInput" }
+      responses:
+        "200":
+          description: Үлдсэн уншаагүй тоо
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [unreadCount]
+                properties:
+                  unreadCount: { type: integer, minimum: 0 }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me/offers:
+    get:
+      operationId: listMyOffers
+      tags: [offers]
+      summary: Ирсэн санал
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Саналын хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfferPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /me/offers/{id}/accept:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    post:
+      operationId: acceptOffer
+      tags: [offers]
+      summary: Санал хүлээн авах (санал болгосон цагийн нэгийг сонгоно)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferAcceptInput" }
+      responses:
+        "200":
+          description: Хүлээн авлаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Offer" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /me/offers/{id}/decline:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    post:
+      operationId: declineOffer
+      tags: [offers]
+      summary: Саналаас татгалзах (буцаах боломжгүй)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferDeclineInput" }
+      responses:
+        "200":
+          description: Татгалзлаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Offer" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /employers:
+    post:
+      operationId: registerEmployer
+      tags: [employer]
+      summary: Байгууллага бүртгүүлэх (дараа нь регистрээр код авч нэвтэрнэ)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmployerRegistrationInput" }
+      responses:
+        "201":
+          description: "Бүртгэлээ (`verificationStatus: pending`)"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerOrg" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /employer/org:
+    get:
+      operationId: getEmployerOrg
+      tags: [employer]
+      summary: Байгууллагын мэдээлэл, гэрээ
+      responses:
+        "200":
+          description: Байгууллага
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerOrg" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    put:
+      operationId: updateEmployerOrg
+      tags: [employer]
+      summary: Байгууллагын мэдээлэл хадгалах (нэр, регистрийг зуучлалын ажилтан солино)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmployerOrgInput" }
+      responses:
+        "200":
+          description: Хадгаллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerOrg" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /employer/jobs:
+    get:
+      operationId: listEmployerJobs
+      tags: [employerJobs]
+      summary: Ажлын зарууд (таб бүрийн тоотой)
+      parameters:
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/JobStatus" } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Зарын хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerJobPage" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createEmployerJob
+      tags: [employerJobs]
+      summary: "Зар оруулах (захиалга, төлөв `pending`)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobInput" }
+      responses:
+        "201":
+          description: Захиалгыг хүлээн авлаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerJobDetail" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /employer/jobs/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getEmployerJob
+      tags: [employerJobs]
+      summary: Өөрийн зар (засах, хуулбарлах маягтад). API-ENDPOINTS.md-д нэмэх санал.
+      responses:
+        "200":
+          description: Зар
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerJobDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateEmployerJob
+      tags: [employerJobs]
+      summary: "Зар засах (дахин хянагдана, төлөв `pending`)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobInput" }
+      responses:
+        "200":
+          description: Хадгаллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerJobDetail" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /employer/jobs/{id}/status:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    patch:
+      operationId: updateEmployerJobStatus
+      tags: [employerJobs]
+      summary: Түр зогсоох, сэргээх, хаах, 30 хоног сунгах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobStatusInput" }
+      responses:
+        "200":
+          description: Шинэ төлөв
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerJob" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /employer/applications:
+    get:
+      operationId: listEmployerApplications
+      tags: [employerApplications]
+      summary: Ирсэн өргөдөл (тохирлын оноогоор эрэмбэлнэ)
+      parameters:
+        - { name: jobId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/ApplicationStatus" } }
+        - { name: sort, in: query, schema: { type: string, enum: [match, newest], default: match } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Өргөдлийн хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerApplicationPage" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /employer/applications/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    patch:
+      operationId: updateEmployerApplication
+      tags: [employerApplications]
+      summary: Шат солих, ярилцлагын цаг, дотоод тэмдэглэл
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmployerApplicationInput" }
+      responses:
+        "200":
+          description: Хадгаллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerApplication" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /employer/candidates:
+    get:
+      operationId: listCandidates
+      tags: [candidates]
+      summary: Горилогчийн сан (нэр, холбоо барих мэдээлэлгүй)
+      parameters:
+        - { name: profileType, in: query, schema: { $ref: "#/components/schemas/ProfileKind" } }
+        - { name: profession, in: query, schema: { type: string } }
+        - { name: location, in: query, schema: { type: string } }
+        - { name: minExperience, in: query, schema: { type: string }, description: "`taxonomies.experience` id (доод хязгаар)" }
+        - { name: driverLicense, in: query, schema: { type: string } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Горилогчийн хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CandidatePage" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /employer/candidates/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getCandidate
+      tags: [candidates]
+      summary: Горилогчийн анкет (санал зөвшөөрөгдсөний дараа нэр, утас, CV)
+      responses:
+        "200":
+          description: Анкет
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CandidateDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /employer/candidates/{id}/offers:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    post:
+      operationId: sendOffer
+      tags: [candidates]
+      summary: Ярилцлагын санал илгээх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferInput" }
+      responses:
+        "201":
+          description: Илгээлээ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Offer" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /employer/stats:
+    get:
+      operationId: getEmployerStats
+      tags: [misc]
+      summary: Самбар ба статистик (сүүлийн 14 хоног)
+      parameters:
+        - { name: jobId, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Статистик
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployerStats" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /employer/messages:
+    get:
+      operationId: listEmployerMessages
+      tags: [misc]
+      summary: Зуучлалын ажилтантай мессеж (шинэ нь сүүлд)
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Мессежийн хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessagePage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: sendEmployerMessage
+      tags: [misc]
+      summary: Мессеж илгээх
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MessageInput" }
+      responses:
+        "201":
+          description: Илгээлээ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /special-requests:
+    post:
+      operationId: createSpecialRequest
+      tags: [misc]
+      summary: Хөдөлмөр зуучлалын тусгай үйлчилгээний хүсэлт
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SpecialRequestInput" }
+      responses:
+        "201":
+          description: Хүсэлтийг хүлээн авлаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpecialRequestReceipt" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /feedback:
+    post:
+      operationId: sendFeedback
+      tags: [misc]
+      summary: Тусламж, санал хүсэлт (хариу SMS-ээр)
+      security: [{}, { cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FeedbackInput" }
+      responses:
+        "201":
+          description: Хүлээн авлаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Created" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+
+  /admin/queue:
+    get:
+      operationId: getAdminQueue
+      tags: [admin]
+      summary: "Өнөөдрийн ажил ба хэсэг бүрийн жагсаалт (`type`-аар шүүнэ)"
+      description: |
+        API-ENDPOINTS.md-д тусдаа жагсаалт байхгүй тул байгууллага, зар, мэдээлэл, тусгай хүсэлтийн
+        жагсаалтыг энэ endpoint `type` + `status`-аар өгнө. Хугацаа дуусах дөхсөнөөр эрэмбэлнэ.
+      parameters:
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/AdminQueueType" } }
+        - { name: status, in: query, schema: { type: string }, description: "Төрлийн төлөв (`AdminQueueItem.status`)" }
+        - { name: scope, in: query, schema: { type: string, enum: [all, mine], default: all } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: "Байгууллага, зар, утас, код" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Дараалал
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminQueuePage" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /admin/orgs/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getAdminOrg
+      tags: [admin]
+      summary: Байгууллага баталгаажуулах
+      responses:
+        "200":
+          description: Байгууллага
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminOrg" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateAdminOrg
+      tags: [admin]
+      summary: Баталгаажуулах, татгалзах, тэмдэглэл
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminOrgInput" }
+      responses:
+        "200":
+          description: Хадгаллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminOrg" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /admin/jobs/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getAdminJob
+      tags: [admin]
+      summary: Зар хянах
+      responses:
+        "200":
+          description: Зар
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminJob" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateAdminJob
+      tags: [admin]
+      summary: Нийтлэх, засуулахаар буцаах, татгалзах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminJobInput" }
+      responses:
+        "200":
+          description: Хадгаллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminJob" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /admin/reports/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getAdminReport
+      tags: [admin]
+      summary: Сэжигтэй зарын мэдээлэл (зар тус бүрийн хэрэг)
+      responses:
+        "200":
+          description: Мэдээлэл
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminReportCase" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: resolveAdminReport
+      tags: [admin]
+      summary: Шийдвэр хадгалах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminReportInput" }
+      responses:
+        "200":
+          description: Шийдлээ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminReportCase" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /admin/messages:
+    get:
+      operationId: listAdminMessages
+      tags: [admin]
+      summary: Мессежийн хайрцаг (ажил олгогч, горилогч)
+      parameters:
+        - { name: filter, in: query, schema: { type: string, enum: [unanswered, all], default: unanswered } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: Харилцааны хуудас
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminThreadPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /admin/special-requests/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getAdminSpecialRequest
+      tags: [admin]
+      summary: Тусгай үйлчилгээний хүсэлт
+      responses:
+        "200":
+          description: Хүсэлт
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSpecialRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateAdminSpecialRequest
+      tags: [admin]
+      summary: Шат, төлөв, тэмдэглэл, сунгах
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminSpecialRequestInput" }
+      responses:
+        "200":
+          description: Хадгаллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSpecialRequest" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: hr_session
+      description: httpOnly, Secure, SameSite=Lax session cookie. Frontend токен хадгалахгүй.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    JobId:
+      name: id
+      in: path
+      required: true
+      description: "Зарын id (`/jobs/[id]-[slug]` URL-ийн эхний хэсэг)"
+      schema: { type: string }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 8 }
+    LocationFilter:
+      name: location
+      in: query
+      description: "`taxonomies.locations` id"
+      style: form
+      explode: true
+      schema: { type: array, items: { type: string } }
+    ProfessionFilter:
+      name: profession
+      in: query
+      description: "`taxonomies.professions` id"
+      style: form
+      explode: true
+      schema: { type: array, items: { type: string } }
+
+  responses:
+    ClientError:
+      description: Хүсэлтийн алдаа
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ValidationFailed:
+      description: "Маягтын алдаа (`VALIDATION_FAILED`, `fields` талбар бүрийн монгол мессеж)"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: "Нэвтрээгүй эсвэл session дууссан (`UNAUTHORIZED`)"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: "Эрхгүй (`FORBIDDEN`), жишээ нь өөр үүрэгтэй хэрэглэгч"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: "Олдсонгүй (`NOT_FOUND`)"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: "Төлөвтэй зөрчилдөв (`CONFLICT`), жишээ нь давхар өргөдөл, хаагдсан зар"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    OtpError:
+      description: "Нэг удаагийн кодын алдаа (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_LOCKED`, `OTP_RESEND_TOO_SOON`)"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/OtpError" }
+
+  schemas:
+    # ---------- Нийтлэг ----------
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: "Машинд зориулсан код (`src/lib/api/errors.ts` API_ERROR_CODES)"
+          examples: [VALIDATION_FAILED]
+        message:
+          type: string
+          description: Хэрэглэгчид харагдах монгол мессеж («юу болсон + яах»)
+        fields:
+          type: object
+          description: "Талбар бүрийн монгол алдаа (түлхүүр нь хүсэлтийн талбарын нэр, `salary.min` гэх мэт)"
+          additionalProperties: { type: string }
+    OtpError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, enum: [OTP_INVALID, OTP_EXPIRED, OTP_LOCKED, OTP_RESEND_TOO_SOON, VALIDATION_FAILED] }
+        message: { type: string }
+        fields:
+          type: object
+          additionalProperties: { type: string }
+        expiresIn: { type: integer, minimum: 0, description: "Кодын үлдсэн хугацаа, секунд" }
+        attemptsLeft: { type: integer, minimum: 0 }
+        lockedUntil: { type: [string, "null"], format: date-time }
+        resendIn: { type: integer, minimum: 0, description: "Дахин илгээх хүртэл, секунд" }
+    Created:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+    PageMeta:
+      type: object
+      required: [total, page, pageSize]
+      properties:
+        total: { type: integer, minimum: 0 }
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, minimum: 1 }
+    TaxonomyItem:
+      type: object
+      required: [id, label]
+      properties:
+        id: { type: string }
+        label: { type: string }
+    FacetCount:
+      type: object
+      required: [id, count]
+      properties:
+        id: { type: string }
+        count: { type: integer, minimum: 0 }
+    Money:
+      type: integer
+      minimum: 0
+      description: Төгрөг, бүхэл тоо
+    Salary:
+      type: object
+      description: |
+        4 хувилбар: муж (min+max), «…-аас» (min), «… хүртэл» (max), тохиролцоно (negotiable, min=max=null).
+        Хугацаа зөвхөн month («/ сар») ба day («/ өдөр»).
+      required: [min, max, negotiable, period]
+      properties:
+        min: { oneOf: [{ $ref: "#/components/schemas/Money" }, { type: "null" }] }
+        max: { oneOf: [{ $ref: "#/components/schemas/Money" }, { type: "null" }] }
+        negotiable: { type: boolean }
+        period: { $ref: "#/components/schemas/SalaryPeriod" }
+    SalaryPeriod:
+      type: string
+      enum: [month, day]
+    Interview:
+      type: object
+      required: [at, format, address]
+      properties:
+        at: { type: string, format: date-time }
+        format: { $ref: "#/components/schemas/InterviewFormat" }
+        address: { type: [string, "null"] }
+    InterviewFormat:
+      type: string
+      description: "inPerson «Биечлэн», online «Онлайн»"
+      enum: [inPerson, online]
+    CvFile:
+      type: object
+      required: [id, fileName, format, sizeBytes, uploadedAt, url]
+      properties:
+        id: { type: string }
+        fileName: { type: string, examples: ["[ФАЙЛЫН НЭР].pdf"] }
+        format: { type: string, enum: [pdf, doc, docx] }
+        sizeBytes: { type: integer, minimum: 0, maximum: 5242880 }
+        uploadedAt: { type: string, format: date-time }
+        url: { type: [string, "null"], description: Татах холбоос (BFF-ээр) }
+    Consent:
+      type: object
+      required: [contractCode, acceptedAt]
+      properties:
+        contractCode: { type: string, examples: [АГХЗГ-1.0, АОХЗГ-1.0] }
+        acceptedAt: { type: string, format: date-time }
+        acceptedBy: { type: [string, "null"] }
+
+    # ---------- Ангилал ----------
+    Taxonomies:
+      type: object
+      description: Бүх сонголтын жагсаалт. Жагсаалт бүрийн id тогтвортой, шошгыг backend эзэмшинэ.
+      required:
+        - locations
+        - professions
+        - levels
+        - schedules
+        - workDays
+        - workModes
+        - salesChannels
+        - experience
+        - startTimings
+        - industries
+        - productCategories
+        - benefits
+        - allowances
+        - employeeCounts
+        - driverLicenses
+        - educationLevels
+        - salaryExpectations
+        - quickFilters
+        - jobTabs
+        - jobSorts
+        - reportReasons
+        - offerDeclineReasons
+        - helpTopics
+        - contactTimes
+      properties:
+        locations: { $ref: "#/components/schemas/TaxonomyList" }
+        professions: { $ref: "#/components/schemas/TaxonomyList" }
+        levels: { $ref: "#/components/schemas/TaxonomyList" }
+        schedules: { $ref: "#/components/schemas/TaxonomyList" }
+        workDays: { $ref: "#/components/schemas/TaxonomyList" }
+        workModes: { $ref: "#/components/schemas/TaxonomyList" }
+        salesChannels: { $ref: "#/components/schemas/TaxonomyList" }
+        experience: { $ref: "#/components/schemas/TaxonomyList" }
+        startTimings: { $ref: "#/components/schemas/TaxonomyList" }
+        industries: { $ref: "#/components/schemas/TaxonomyList" }
+        productCategories: { $ref: "#/components/schemas/TaxonomyList" }
+        benefits: { $ref: "#/components/schemas/TaxonomyList" }
+        allowances: { $ref: "#/components/schemas/TaxonomyList" }
+        employeeCounts: { $ref: "#/components/schemas/TaxonomyList" }
+        driverLicenses: { $ref: "#/components/schemas/TaxonomyList" }
+        educationLevels: { $ref: "#/components/schemas/TaxonomyList" }
+        salaryExpectations: { $ref: "#/components/schemas/TaxonomyList" }
+        quickFilters: { $ref: "#/components/schemas/TaxonomyList" }
+        jobTabs: { $ref: "#/components/schemas/TaxonomyList" }
+        jobSorts: { $ref: "#/components/schemas/TaxonomyList" }
+        reportReasons: { $ref: "#/components/schemas/TaxonomyList" }
+        offerDeclineReasons: { $ref: "#/components/schemas/TaxonomyList" }
+        helpTopics: { $ref: "#/components/schemas/TaxonomyList" }
+        contactTimes: { $ref: "#/components/schemas/TaxonomyList" }
+    TaxonomyList:
+      type: array
+      items: { $ref: "#/components/schemas/TaxonomyItem" }
+
+    # ---------- Зар ----------
+    JobStatus:
+      type: string
+      description: |
+        open «Нийтлэгдсэн», pending «Хянагдаж байна», paused «Түр зогссон», closed «Хаагдсан», rejected «Буцаагдсан».
+        «Хугацаа дууссан» нь `closed` + `closeReason: expired` (frontend харуулахдаа ялгана).
+      enum: [open, closed, paused, pending, rejected]
+    JobCloseReason:
+      type: string
+      description: "hired «ажилтнаа авсан», expired «хугацаа дууссан», manual «ажил олгогч хаасан», admin «зуучлалын ажилтан хаасан»"
+      enum: [hired, expired, manual, admin]
+    JobListTab:
+      type: string
+      description: "all «Бүх зар», new «Шинээр нэмэгдсэн», daily «Өдрийн ажил», internship «Дадлага»"
+      enum: [all, new, daily, internship]
+    CompanySummary:
+      type: object
+      description: "Зарын карт, онцлох байгууллагын карт. `logoUrl: null` үед товчлол харуулна."
+      required: [id, slug, name, logoUrl, supporterSince, openJobsCount, verified, industry]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { type: string, examples: ["[БАЙГУУЛЛАГЫН НЭР]"] }
+        logoUrl: { type: [string, "null"] }
+        supporterSince: { type: [integer, "null"], description: "«Дэмжигч · 2025 оноос». null бол дэмжигч биш." }
+        openJobsCount: { type: integer, minimum: 0 }
+        verified: { type: boolean }
+        industry: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+    JobViewer:
+      type: object
+      description: Нэвтэрсэн хэрэглэгчийн төлөв (зөвхөн session-тэй хариунд)
+      required: [saved, applied]
+      properties:
+        saved: { type: boolean }
+        applied: { type: boolean }
+    Job:
+      type: object
+      description: Зарын карт (жагсаалт, хадгалсан, төстэй)
+      required:
+        - id
+        - slug
+        - title
+        - company
+        - salary
+        - location
+        - profession
+        - level
+        - schedule
+        - workDays
+        - workMode
+        - tags
+        - urgent
+        - isNew
+        - status
+        - closeReason
+        - postedAt
+        - expiresAt
+      properties:
+        id: { type: string }
+        slug: { type: string, pattern: "^[a-z0-9-]+$" }
+        title: { type: string, maxLength: 120 }
+        company: { $ref: "#/components/schemas/CompanySummary" }
+        salary: { $ref: "#/components/schemas/Salary" }
+        location: { $ref: "#/components/schemas/TaxonomyItem" }
+        profession: { $ref: "#/components/schemas/TaxonomyItem" }
+        level: { $ref: "#/components/schemas/TaxonomyItem" }
+        schedule: { $ref: "#/components/schemas/TaxonomyItem" }
+        workDays: { $ref: "#/components/schemas/TaxonomyItem" }
+        workMode: { $ref: "#/components/schemas/TaxonomyItem" }
+        tags:
+          type: array
+          description: "Түвшний дараах таг («Жижиглэн буюу дүүрэг», «Туршлага шаардахгүй» …)"
+          items: { $ref: "#/components/schemas/TaxonomyItem" }
+        urgent: { type: boolean, description: «Яаралтай» }
+        isNew: { type: boolean, description: «Шинэ» (backend тооцно) }
+        status: { $ref: "#/components/schemas/JobStatus" }
+        closeReason: { oneOf: [{ $ref: "#/components/schemas/JobCloseReason" }, { type: "null" }] }
+        postedAt: { type: [string, "null"], format: date-time, description: Нийтэлсэн огноо (хянагдаж буй бол null) }
+        expiresAt: { type: [string, "null"], format: date-time }
+        viewer: { $ref: "#/components/schemas/JobViewer" }
+    JobDetail:
+      description: Зарын дэлгэрэнгүй
+      allOf:
+        - { $ref: "#/components/schemas/Job" }
+        - type: object
+          required:
+            - headcount
+            - experience
+            - startTiming
+            - salesChannel
+            - products
+            - serviceArea
+            - workHours
+            - bonus
+            - duties
+            - requirements
+            - allowances
+            - benefits
+            - requiresCar
+          properties:
+            headcount: { type: integer, minimum: 1 }
+            experience: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+            startTiming: { $ref: "#/components/schemas/TaxonomyItem" }
+            salesChannel: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+            products: { type: array, items: { $ref: "#/components/schemas/TaxonomyItem" } }
+            serviceArea: { type: [string, "null"], examples: ["Баянзүрх, Налайх · Нарны зам орчим"] }
+            workHours: { type: [string, "null"], examples: ["Даваа–Баасан · 09:00–18:00"] }
+            bonus: { type: [string, "null"] }
+            duties: { type: array, minItems: 1, items: { type: string } }
+            requirements: { type: array, items: { type: string } }
+            allowances: { type: array, items: { $ref: "#/components/schemas/TaxonomyItem" } }
+            benefits: { type: array, items: { $ref: "#/components/schemas/TaxonomyItem" } }
+            requiresCar: { type: boolean }
+    JobListPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items, facets, stats]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Job" }
+            facets: { $ref: "#/components/schemas/JobFacets" }
+            stats:
+              type: object
+              description: "«18 нээлттэй ажлын байр · 7 байгууллага» (шүүлтээс үл хамаарна)"
+              required: [openJobs, companies]
+              properties:
+                openJobs: { type: integer, minimum: 0 }
+                companies: { type: integer, minimum: 0 }
+    JobFacets:
+      type: object
+      description: "Шүүлтүүрийн сонголт бүрийн тоо (`hr-count`), табын тоо"
+      required: [professions, locations, levels, schedules, quickFilters, tabs]
+      properties:
+        professions: { type: array, items: { $ref: "#/components/schemas/FacetCount" } }
+        locations: { type: array, items: { $ref: "#/components/schemas/FacetCount" } }
+        levels: { type: array, items: { $ref: "#/components/schemas/FacetCount" } }
+        schedules: { type: array, items: { $ref: "#/components/schemas/FacetCount" } }
+        quickFilters: { type: array, items: { $ref: "#/components/schemas/FacetCount" } }
+        tabs: { type: array, items: { $ref: "#/components/schemas/FacetCount" } }
+    JobReportInput:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, enum: [payment_demand, fake, discrimination, other] }
+        details: { type: string, maxLength: 1000 }
+
+    # ---------- Байгууллага ----------
+    CompanyDetail:
+      allOf:
+        - { $ref: "#/components/schemas/CompanySummary" }
+        - type: object
+          required: [location, employeeCount, sector, description, address, website, avgResponseDays, jobs]
+          properties:
+            location: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+            employeeCount: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+            sector: { type: [string, "null"], description: "«Чиглэл» богино шошго («Ус, ундаа»)" }
+            description: { type: [string, "null"] }
+            address: { type: [string, "null"] }
+            website: { type: [string, "null"] }
+            avgResponseDays:
+              description: "«Дундаж хариу 1–2 өдөр»"
+              oneOf:
+                - type: object
+                  required: [min, max]
+                  properties:
+                    min: { type: integer, minimum: 0 }
+                    max: { type: integer, minimum: 0 }
+                - type: "null"
+            jobs:
+              type: array
+              description: Нээлттэй зарууд
+              items: { $ref: "#/components/schemas/Job" }
+            viewer:
+              type: object
+              required: [following]
+              properties:
+                following: { type: boolean }
+
+    # ---------- Нэвтрэлт ----------
+    UserRole:
+      type: string
+      description: "seeker «Ажил горилогч», employer «Ажил олгогч», admin «Зуучлалын ажилтан»"
+      enum: [seeker, employer, admin]
+    PhoneNumber:
+      type: string
+      description: 8 оронтой утасны дугаар
+      pattern: "^[0-9]{8}$"
+    RegisterNumber:
+      type: string
+      description: Байгууллагын 7 оронтой регистр
+      pattern: "^[0-9]{7}$"
+    OtpCode:
+      type: string
+      pattern: "^[0-9]{6}$"
+    SeekerOtpRequest:
+      type: object
+      additionalProperties: false
+      required: [audience, phone]
+      properties:
+        audience: { const: seeker }
+        phone: { $ref: "#/components/schemas/PhoneNumber" }
+    EmployerOtpRequest:
+      type: object
+      additionalProperties: false
+      required: [audience, registerNumber]
+      properties:
+        audience: { const: employer }
+        registerNumber: { $ref: "#/components/schemas/RegisterNumber" }
+    OtpRequest:
+      oneOf:
+        - { $ref: "#/components/schemas/SeekerOtpRequest" }
+        - { $ref: "#/components/schemas/EmployerOtpRequest" }
+    OtpVerifyRequest:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [audience, phone, code]
+          properties:
+            audience: { const: seeker }
+            phone: { $ref: "#/components/schemas/PhoneNumber" }
+            code: { $ref: "#/components/schemas/OtpCode" }
+        - type: object
+          additionalProperties: false
+          required: [audience, registerNumber, code]
+          properties:
+            audience: { const: employer }
+            registerNumber: { $ref: "#/components/schemas/RegisterNumber" }
+            code: { $ref: "#/components/schemas/OtpCode" }
+    OtpChallenge:
+      type: object
+      description: Код илгээсэн төлөв. Тоолуур, үлдсэн оролдлогыг эндээс харуулна.
+      required: [maskedPhone, codeLength, expiresIn, resendIn, attemptsLeft, lockedUntil]
+      properties:
+        maskedPhone: { type: string, examples: ["99•• ••33"] }
+        codeLength: { type: integer, examples: [6] }
+        expiresIn: { type: integer, minimum: 0, description: Секунд }
+        resendIn: { type: integer, minimum: 0, description: Секунд }
+        attemptsLeft: { type: integer, minimum: 0 }
+        lockedUntil: { type: [string, "null"], format: date-time }
+    AuthSession:
+      type: object
+      required: [user, isNewUser]
+      properties:
+        user: { $ref: "#/components/schemas/Me" }
+        isNewUser: { type: boolean, description: Анкетгүй шинэ горилогч бол true (Бүртгүүлэх цонх нээнэ) }
+    Me:
+      type: object
+      required: [id, role, name, phoneMasked, profileKind, org, counts]
+      properties:
+        id: { type: string }
+        role: { $ref: "#/components/schemas/UserRole" }
+        name: { type: [string, "null"], description: "Овог нэр ([ОВОГ НЭР]). Анкетгүй горилогчид null." }
+        phoneMasked: { type: string, examples: ["99•• ••33"] }
+        profileKind: { oneOf: [{ $ref: "#/components/schemas/ProfileKind" }, { type: "null" }] }
+        org:
+          description: Ажил олгогчийн байгууллага
+          oneOf:
+            - type: object
+              required: [id, name, registerNumber, logoUrl, verificationStatus]
+              properties:
+                id: { type: string }
+                name: { type: string }
+                registerNumber: { type: string }
+                logoUrl: { type: [string, "null"] }
+                verificationStatus: { $ref: "#/components/schemas/VerificationStatus" }
+            - type: "null"
+        counts: { $ref: "#/components/schemas/MeCounts" }
+    MeCounts:
+      type: object
+      description: Толгой ба самбарын тоолуур. Үүрэгт хамааралгүй талбар ирэхгүй.
+      required: [notificationsUnread]
+      properties:
+        notificationsUnread: { type: integer, minimum: 0 }
+        matches: { type: integer, minimum: 0 }
+        offersNew: { type: integer, minimum: 0 }
+        applications: { type: integer, minimum: 0 }
+        saved: { type: integer, minimum: 0 }
+        alerts: { type: integer, minimum: 0 }
+        jobs: { type: integer, minimum: 0 }
+        applicationsNew: { type: integer, minimum: 0 }
+        messagesUnread: { type: integer, minimum: 0 }
+        adminQueue: { type: integer, minimum: 0 }
+
+    # ---------- Анкет ----------
+    ProfileKind:
+      type: string
+      description: "quick «Товч бүртгэл», full «Бүрэн анкет»"
+      enum: [quick, full]
+    ProfileStatusValue:
+      type: string
+      description: "active «Идэвхтэй» (горилогчийн санд харагдана), inactive «Идэвхгүй»"
+      enum: [active, inactive]
+    NotificationPrefs:
+      type: object
+      required: [sms, email, associationNews]
+      properties:
+        sms: { type: boolean, description: "Ярилцлагын санал, өргөдлийн хариу" }
+        email: { type: boolean, description: "Зарын мэдэгдэл, 7 хоногийн тойм" }
+        associationNews: { type: boolean, description: Холбооны мэдээлэл }
+    CompletenessItem:
+      type: object
+      required: [key, label, done, weight]
+      properties:
+        key: { type: string }
+        label: { type: string, examples: ["Ур чадвар, сургалт"] }
+        done: { type: boolean }
+        weight: { type: integer, minimum: 0, maximum: 100, description: "Хувь («+15%»)" }
+    Profile:
+      type: object
+      description: Горилогчийн анкет. Товч бүртгэлд бүрэн анкетын талбарууд null / хоосон.
+      required:
+        - kind
+        - status
+        - activeUntil
+        - completeness
+        - completenessItems
+        - fullName
+        - phone
+        - location
+        - desiredJob
+        - experience
+        - driverLicense
+        - schedule
+        - salesChannels
+        - birthYear
+        - gender
+        - email
+        - registerNumber
+        - educationLevel
+        - major
+        - lastPosition
+        - salaryExpectation
+        - startTiming
+        - products
+        - about
+        - poolConsent
+        - hideFromCurrentEmployer
+        - cv
+        - consent
+        - notificationPrefs
+        - profileViews30d
+        - updatedAt
+      properties:
+        kind: { $ref: "#/components/schemas/ProfileKind" }
+        status: { $ref: "#/components/schemas/ProfileStatusValue" }
+        activeUntil: { type: [string, "null"], format: date-time }
+        completeness: { type: integer, minimum: 0, maximum: 100 }
+        completenessItems: { type: array, items: { $ref: "#/components/schemas/CompletenessItem" } }
+        fullName: { type: string, examples: ["[ОВОГ НЭР]"] }
+        phone: { type: string, description: "Утас (mock: [УТАС])" }
+        location: { $ref: "#/components/schemas/TaxonomyItem" }
+        desiredJob: { $ref: "#/components/schemas/TaxonomyItem" }
+        experience: { $ref: "#/components/schemas/TaxonomyItem" }
+        driverLicense: { $ref: "#/components/schemas/TaxonomyItem" }
+        schedule: { $ref: "#/components/schemas/TaxonomyItem" }
+        salesChannels: { type: array, items: { $ref: "#/components/schemas/TaxonomyItem" } }
+        birthYear: { type: [integer, "null"] }
+        gender: { type: [string, "null"], enum: [male, female, null] }
+        email: { type: [string, "null"] }
+        registerNumber: { type: [string, "null"], description: Зөвхөн зуучлалын ажилтан харна (ажил олгогчид очихгүй) }
+        educationLevel: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+        major: { type: [string, "null"] }
+        lastPosition: { type: [string, "null"] }
+        salaryExpectation: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+        startTiming: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+        products: { type: array, items: { $ref: "#/components/schemas/TaxonomyItem" } }
+        about: { type: [string, "null"] }
+        poolConsent: { type: boolean }
+        hideFromCurrentEmployer: { type: boolean }
+        cv: { oneOf: [{ $ref: "#/components/schemas/CvFile" }, { type: "null" }] }
+        consent: { $ref: "#/components/schemas/Consent" }
+        notificationPrefs: { $ref: "#/components/schemas/NotificationPrefs" }
+        profileViews30d: { type: integer, minimum: 0, description: «Анкет үзсэн ажил олгогч · Сүүлийн 30 хоногт» }
+        updatedAt: { type: string, format: date-time }
+    ProfileInput:
+      type: object
+      additionalProperties: false
+      description: "`kind: full` үед birthYear, gender, registerNumber, educationLevelId, lastPosition, salaryExpectationId, startTimingId, salesChannelIds, productIds заавал."
+      required: [kind, fullName, phone, locationId, desiredJobId, experienceId, driverLicenseId, scheduleId]
+      properties:
+        kind: { $ref: "#/components/schemas/ProfileKind" }
+        fullName: { type: string, minLength: 1, maxLength: 100 }
+        phone: { $ref: "#/components/schemas/PhoneNumber" }
+        locationId: { type: string }
+        desiredJobId: { type: string }
+        experienceId: { type: string }
+        driverLicenseId: { type: string }
+        scheduleId: { type: string }
+        salesChannelIds: { type: array, items: { type: string } }
+        birthYear: { type: integer, minimum: 1940, maximum: 2010 }
+        gender: { type: string, enum: [male, female] }
+        email: { type: [string, "null"], format: email }
+        registerNumber: { type: string, pattern: "^[А-ЯЁӨҮ]{2}[0-9]{8}$" }
+        educationLevelId: { type: string }
+        major: { type: [string, "null"], maxLength: 100 }
+        lastPosition: { type: string, maxLength: 100 }
+        salaryExpectationId: { type: string }
+        startTimingId: { type: string }
+        productIds: { type: array, items: { type: string } }
+        about: { type: [string, "null"], maxLength: 500 }
+        poolConsent: { type: boolean }
+        hideFromCurrentEmployer: { type: boolean }
+        cvFileId: { type: [string, "null"] }
+        consentAccepted: { type: boolean, description: Анкет анх үүсгэхэд true (АГХЗГ-1.0) }
+        notificationPrefs: { $ref: "#/components/schemas/NotificationPrefs" }
+    ProfileStatusInput:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action:
+          type: string
+          description: "activate «сэргээх», deactivate «Идэвхгүй болгох», extend «30 хоногоор сунгах»"
+          enum: [activate, deactivate, extend]
+    ProfileStatus:
+      type: object
+      required: [status, activeUntil]
+      properties:
+        status: { $ref: "#/components/schemas/ProfileStatusValue" }
+        activeUntil: { type: [string, "null"], format: date-time }
+
+    # ---------- Өргөдөл (горилогч) ----------
+    ApplicationStatus:
+      type: string
+      description: "Хоёр талын шошго `src/components/ui/StatusBadge` (content.md «Өргөдлийн төлөв»)"
+      enum: [new, seen, interview, selected, rejected, withdrawn]
+    JobRef:
+      type: object
+      required: [id, slug, title, status]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        title: { type: string }
+        status: { $ref: "#/components/schemas/JobStatus" }
+    CompanyRef:
+      type: object
+      required: [id, slug, name, logoUrl]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        logoUrl: { type: [string, "null"] }
+    ApplicationInput:
+      type: object
+      additionalProperties: false
+      properties:
+        message: { type: string, maxLength: 500, description: «Ажил олгогчид хэлэх үг (заавал биш)» }
+        cvFileId: { type: string, description: Анкетын CV-ээс өөр файл хавсаргах бол }
+    SeekerApplication:
+      type: object
+      required: [id, job, company, status, appliedAt, seenAt, interview, message]
+      properties:
+        id: { type: string }
+        job: { $ref: "#/components/schemas/JobRef" }
+        company: { $ref: "#/components/schemas/CompanyRef" }
+        status: { $ref: "#/components/schemas/ApplicationStatus" }
+        appliedAt: { type: string, format: date-time }
+        seenAt: { type: [string, "null"], format: date-time }
+        interview: { oneOf: [{ $ref: "#/components/schemas/Interview" }, { type: "null" }] }
+        message: { type: [string, "null"] }
+    SeekerApplicationPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items, counts]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/SeekerApplication" } }
+            counts:
+              type: object
+              description: "«Бүгд (4)», «Идэвхтэй (3)», «Хаагдсан (1)»"
+              required: [all, active, closed]
+              properties:
+                all: { type: integer, minimum: 0 }
+                active: { type: integer, minimum: 0 }
+                closed: { type: integer, minimum: 0 }
+
+    # ---------- Хадгалсан, дагасан ----------
+    SavedJob:
+      type: object
+      required: [job, savedAt]
+      properties:
+        job: { $ref: "#/components/schemas/Job" }
+        savedAt: { type: string, format: date-time }
+    SavedJobPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/SavedJob" } }
+    FollowedCompany:
+      type: object
+      required: [company, followedAt]
+      properties:
+        company: { $ref: "#/components/schemas/CompanySummary" }
+        followedAt: { type: string, format: date-time }
+    FollowedCompanyPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/FollowedCompany" } }
+
+    # ---------- Мэдэгдэл ----------
+    JobSearchCriteria:
+      type: object
+      additionalProperties: false
+      description: "`GET /jobs`-ийн query-тэй ижил нэр"
+      properties:
+        q: { type: string, maxLength: 100 }
+        location: { type: array, items: { type: string } }
+        profession: { type: array, items: { type: string } }
+        level: { type: array, items: { type: string } }
+        schedule: { type: array, items: { type: string } }
+        quick: { type: array, items: { type: string } }
+        salaryMin: { type: integer, minimum: 0 }
+        salaryMax: { type: integer, minimum: 0 }
+    AlertFrequency:
+      type: string
+      description: "instant «Шууд», daily «Өдөр бүр», weekly «7 хоног бүр»"
+      enum: [instant, daily, weekly]
+    AlertChannel:
+      type: string
+      description: "sms «SMS», email «Имэйл»"
+      enum: [sms, email]
+    Alert:
+      type: object
+      required: [id, label, criteria, frequency, channels, enabled, lastMatchCount, createdAt]
+      properties:
+        id: { type: string }
+        label: { type: string, description: "Шүүлтийн шошгуудыг « · »-ээр нийлүүлсэн (backend үүсгэнэ)" }
+        criteria: { $ref: "#/components/schemas/JobSearchCriteria" }
+        frequency: { $ref: "#/components/schemas/AlertFrequency" }
+        channels: { type: array, minItems: 1, uniqueItems: true, items: { $ref: "#/components/schemas/AlertChannel" } }
+        enabled: { type: boolean }
+        lastMatchCount: { type: integer, minimum: 0, description: "«Сүүлд: 2 шинэ зар»" }
+        createdAt: { type: string, format: date-time }
+    AlertInput:
+      type: object
+      additionalProperties: false
+      required: [criteria, frequency, channels]
+      properties:
+        criteria: { $ref: "#/components/schemas/JobSearchCriteria" }
+        frequency: { $ref: "#/components/schemas/AlertFrequency" }
+        channels: { type: array, minItems: 1, uniqueItems: true, items: { $ref: "#/components/schemas/AlertChannel" } }
+    AlertPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/Alert" } }
+    NotificationType:
+      type: string
+      enum:
+        - application_received
+        - application_seen
+        - application_interview
+        - application_selected
+        - application_rejected
+        - offer_received
+        - offer_accepted
+        - offer_declined
+        - job_published
+        - job_rejected
+        - job_expiring
+        - alert_new_jobs
+        - followed_company_new_job
+        - message_received
+        - org_verified
+    Notification:
+      type: object
+      required: [id, type, text, link, read, createdAt]
+      properties:
+        id: { type: string }
+        type: { $ref: "#/components/schemas/NotificationType" }
+        text: { type: string, description: "Бэлэн монгол текст («[БАЙГУУЛЛАГЫН НЭР] таны өргөдлийг үзлээ.»)" }
+        link: { type: [string, "null"], description: "Сайтын доторх зам (`/me/applications`)" }
+        read: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    NotificationPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items, unreadCount]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/Notification" } }
+            unreadCount: { type: integer, minimum: 0 }
+    NotificationReadInput:
+      type: object
+      additionalProperties: false
+      description: "`ids` эсвэл `all: true`-ийн нэг нь заавал"
+      properties:
+        ids: { type: array, minItems: 1, items: { type: string } }
+        all: { type: boolean }
+
+    # ---------- Санал ----------
+    OfferStatus:
+      type: string
+      description: "new «Шинэ санал», accepted «Хүлээн авсан», declined «Татгалзсан», expired «Хугацаа дууссан»"
+      enum: [new, accepted, declined, expired]
+    OfferDeclineReason:
+      type: string
+      description: "`taxonomies.offerDeclineReasons`"
+      enum: [other_job, salary_conditions, location, other]
+    Offer:
+      type: object
+      required:
+        - id
+        - status
+        - company
+        - job
+        - candidateId
+        - message
+        - interviewFormat
+        - address
+        - proposedSlots
+        - respondBy
+        - acceptedSlot
+        - declineReason
+        - createdAt
+        - respondedAt
+      properties:
+        id: { type: string }
+        status: { $ref: "#/components/schemas/OfferStatus" }
+        company: { $ref: "#/components/schemas/CompanyRef" }
+        job: { oneOf: [{ $ref: "#/components/schemas/JobRef" }, { type: "null" }] }
+        candidateId: { type: string }
+        message: { type: string }
+        interviewFormat: { $ref: "#/components/schemas/InterviewFormat" }
+        address: { type: [string, "null"] }
+        proposedSlots: { type: array, minItems: 1, maxItems: 3, items: { type: string, format: date-time } }
+        respondBy: { type: string, format: date-time }
+        acceptedSlot: { type: [string, "null"], format: date-time }
+        declineReason: { oneOf: [{ $ref: "#/components/schemas/OfferDeclineReason" }, { type: "null" }] }
+        createdAt: { type: string, format: date-time }
+        respondedAt: { type: [string, "null"], format: date-time }
+    OfferPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/Offer" } }
+    OfferAcceptInput:
+      type: object
+      additionalProperties: false
+      required: [slot]
+      properties:
+        slot: { type: string, format: date-time, description: "`proposedSlots`-ийн нэг" }
+    OfferDeclineInput:
+      type: object
+      additionalProperties: false
+      properties:
+        reason: { $ref: "#/components/schemas/OfferDeclineReason" }
+    OfferInput:
+      type: object
+      additionalProperties: false
+      required: [message, interviewFormat, proposedSlots, respondBy]
+      properties:
+        jobId: { type: [string, "null"] }
+        message: { type: string, minLength: 1, maxLength: 1000 }
+        interviewFormat: { $ref: "#/components/schemas/InterviewFormat" }
+        address: { type: [string, "null"], maxLength: 200 }
+        proposedSlots: { type: array, minItems: 1, maxItems: 3, items: { type: string, format: date-time } }
+        respondBy: { type: string, format: date-time }
+
+    # ---------- Ажил олгогч ----------
+    VerificationStatus:
+      type: string
+      description: "pending «Хүлээгдэж буй», verified «Баталгаажсан», rejected «Татгалзсан»"
+      enum: [pending, verified, rejected]
+    PoolAccess:
+      type: object
+      description: "Горилогчийн сангийн эрх («Идэвхтэй · 2027.03.01 хүртэл»)"
+      required: [active, until]
+      properties:
+        active: { type: boolean }
+        until: { type: [string, "null"], format: date-time }
+    EmployerOrg:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - registerNumber
+        - industry
+        - employeeCount
+        - description
+        - logoUrl
+        - contactName
+        - contactPosition
+        - phone
+        - email
+        - verificationStatus
+        - supporterSince
+        - marketingConsent
+        - contract
+        - poolAccess
+        - billing
+        - createdAt
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        registerNumber: { type: string, description: "Регистр (mock: [РЕГИСТР])" }
+        industry: { $ref: "#/components/schemas/TaxonomyItem" }
+        employeeCount: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+        description: { type: [string, "null"] }
+        logoUrl: { type: [string, "null"] }
+        contactName: { type: string }
+        contactPosition: { type: string }
+        phone: { type: string, description: "Утас (mock: [УТАС])" }
+        email: { type: string }
+        verificationStatus: { $ref: "#/components/schemas/VerificationStatus" }
+        supporterSince: { type: [integer, "null"] }
+        marketingConsent: { type: boolean }
+        contract: { $ref: "#/components/schemas/Consent" }
+        poolAccess: { $ref: "#/components/schemas/PoolAccess" }
+        billing:
+          type: object
+          required: [invoiceEmail, freePeriod]
+          properties:
+            invoiceEmail: { type: [string, "null"] }
+            freePeriod: { type: boolean, description: "«Нээлтийн хугацаанд үйлчилгээ үнэгүй»" }
+        createdAt: { type: string, format: date-time }
+    EmployerRegistrationInput:
+      type: object
+      additionalProperties: false
+      required: [name, registerNumber, industryId, contactName, contactPosition, phone, email, contractAccepted]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        registerNumber: { $ref: "#/components/schemas/RegisterNumber" }
+        industryId: { type: string }
+        contactName: { type: string, minLength: 1, maxLength: 100 }
+        contactPosition: { type: string, minLength: 1, maxLength: 100 }
+        phone: { $ref: "#/components/schemas/PhoneNumber" }
+        email: { type: string, format: email }
+        contractAccepted: { type: boolean, description: "АОХЗГ-1.0 зөвшөөрсөн (true байх ёстой)" }
+        marketingConsent: { type: boolean }
+    EmployerOrgInput:
+      type: object
+      additionalProperties: false
+      required: [industryId, employeeCountId, contactName, contactPosition, phone, email]
+      properties:
+        industryId: { type: string }
+        employeeCountId: { type: string }
+        description: { type: [string, "null"], maxLength: 1000 }
+        logoUrl: { type: [string, "null"] }
+        contactName: { type: string, minLength: 1, maxLength: 100 }
+        contactPosition: { type: string, minLength: 1, maxLength: 100 }
+        phone: { $ref: "#/components/schemas/PhoneNumber" }
+        email: { type: string, format: email }
+    EmployerJob:
+      type: object
+      description: "«Ажлын зарууд» хүснэгтийн мөр"
+      required:
+        - id
+        - orderCode
+        - title
+        - location
+        - status
+        - closeReason
+        - rejectReason
+        - viewCount
+        - applicationCount
+        - publishedAt
+        - expiresAt
+        - createdAt
+      properties:
+        id: { type: string }
+        orderCode: { type: string, examples: ["ЗХ-[КОД]"] }
+        title: { type: string }
+        location: { $ref: "#/components/schemas/TaxonomyItem" }
+        status: { $ref: "#/components/schemas/JobStatus" }
+        closeReason: { oneOf: [{ $ref: "#/components/schemas/JobCloseReason" }, { type: "null" }] }
+        rejectReason: { type: [string, "null"], description: "«Шалтгаан: насны хязгаар»" }
+        viewCount: { type: integer, minimum: 0 }
+        applicationCount: { type: integer, minimum: 0 }
+        publishedAt: { type: [string, "null"], format: date-time }
+        expiresAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+    EmployerJobPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items, counts]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/EmployerJob" } }
+            counts:
+              type: object
+              required: [all, open, pending, paused, closed, rejected]
+              properties:
+                all: { type: integer, minimum: 0 }
+                open: { type: integer, minimum: 0 }
+                pending: { type: integer, minimum: 0 }
+                paused: { type: integer, minimum: 0 }
+                closed: { type: integer, minimum: 0 }
+                rejected: { type: integer, minimum: 0 }
+    EmployerJobDetail:
+      allOf:
+        - { $ref: "#/components/schemas/JobDetail" }
+        - type: object
+          required: [orderCode, viewCount, applicationCount, rejectReason, createdAt]
+          properties:
+            orderCode: { type: string }
+            viewCount: { type: integer, minimum: 0 }
+            applicationCount: { type: integer, minimum: 0 }
+            rejectReason: { type: [string, "null"] }
+            createdAt: { type: string, format: date-time }
+    JobInput:
+      type: object
+      additionalProperties: false
+      description: "Emp-Post маягт. Цалингийн хугацааг frontend «Өдрийн ажил» бол `day`, бусад үед `month` болгож илгээнэ."
+      required:
+        - title
+        - professionId
+        - levelId
+        - headcount
+        - locationId
+        - startTimingId
+        - urgent
+        - requiresCar
+        - salary
+        - scheduleId
+        - workDaysId
+        - workModeId
+        - duties
+        - termsAccepted
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        professionId: { type: string }
+        levelId: { type: string }
+        headcount: { type: integer, minimum: 1, maximum: 999 }
+        locationId: { type: string }
+        startTimingId: { type: string }
+        urgent: { type: boolean }
+        requiresCar: { type: boolean }
+        salary: { $ref: "#/components/schemas/Salary" }
+        scheduleId: { type: string }
+        workDaysId: { type: string }
+        workModeId: { type: string }
+        salesChannelId: { type: [string, "null"] }
+        duties: { type: array, minItems: 1, maxItems: 20, items: { type: string, minLength: 1, maxLength: 300 } }
+        requirements: { type: array, maxItems: 20, items: { type: string, minLength: 1, maxLength: 300 } }
+        experienceId: { type: [string, "null"] }
+        productIds: { type: array, items: { type: string } }
+        serviceArea: { type: [string, "null"], maxLength: 200 }
+        workHours: { type: [string, "null"], maxLength: 100 }
+        bonus: { type: [string, "null"], maxLength: 200 }
+        allowanceIds: { type: array, items: { type: string } }
+        benefitIds: { type: array, items: { type: string } }
+        termsAccepted: { type: boolean, description: "АОХЗГ-1.0 нөхцөл (true байх ёстой)" }
+    JobStatusInput:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action:
+          type: string
+          description: "pause «Түр зогсоох», resume «Сэргээх», close «Хаах», extend «30 хоног сунгах»"
+          enum: [pause, resume, close, extend]
+        closeReason: { type: string, enum: [hired, manual], description: "`close` үед. «Хаах (ажилтнаа авсан)» = hired" }
+
+    # ---------- Ирсэн өргөдөл, горилогчийн сан ----------
+    CandidateCard:
+      type: object
+      description: Горилогчийн сангийн карт (нэргүй)
+      required: [id, profileType, desiredOccupations, experience, location, startTiming, highlights, matchScore]
+      properties:
+        id: { type: string }
+        profileType: { $ref: "#/components/schemas/ProfileKind" }
+        desiredOccupations: { type: array, items: { type: string } }
+        experience: { $ref: "#/components/schemas/TaxonomyItem" }
+        location: { $ref: "#/components/schemas/TaxonomyItem" }
+        startTiming: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+        highlights: { type: array, items: { type: string }, description: "«Жолооны үнэмлэх B», «Удирдах туршлага»" }
+        matchScore: { type: [integer, "null"], minimum: 0, maximum: 100, description: Товч бүртгэлд null }
+    CandidateDetail:
+      allOf:
+        - { $ref: "#/components/schemas/CandidateCard" }
+        - type: object
+          required:
+            - contactVisible
+            - name
+            - phone
+            - lastPosition
+            - salesChannels
+            - products
+            - salaryExpectation
+            - education
+            - driverLicense
+            - cv
+            - offer
+          properties:
+            contactVisible: { type: boolean, description: Санал зөвшөөрсөн эсвэл өргөдөл илгээсэн бол true }
+            name: { type: [string, "null"] }
+            phone: { type: [string, "null"] }
+            lastPosition: { type: [string, "null"] }
+            salesChannels: { type: array, items: { $ref: "#/components/schemas/TaxonomyItem" } }
+            products: { type: array, items: { $ref: "#/components/schemas/TaxonomyItem" } }
+            salaryExpectation: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+            education:
+              type: object
+              required: [level, major]
+              properties:
+                level: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+                major: { type: [string, "null"] }
+            driverLicense: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+            cv: { oneOf: [{ $ref: "#/components/schemas/CvFile" }, { type: "null" }] }
+            offer:
+              oneOf:
+                - type: object
+                  required: [id, status]
+                  properties:
+                    id: { type: string }
+                    status: { $ref: "#/components/schemas/OfferStatus" }
+                - type: "null"
+    CandidatePage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items, counts, poolAccess]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/CandidateCard" } }
+            counts:
+              type: object
+              required: [full, quick]
+              properties:
+                full: { type: integer, minimum: 0 }
+                quick: { type: integer, minimum: 0 }
+            poolAccess: { $ref: "#/components/schemas/PoolAccess" }
+    EmployerApplication:
+      type: object
+      required: [id, status, job, candidate, matchScore, isNew, createdAt, interview, employerNote, message]
+      properties:
+        id: { type: string }
+        status: { $ref: "#/components/schemas/ApplicationStatus" }
+        job:
+          type: object
+          required: [id, title]
+          properties:
+            id: { type: string }
+            title: { type: string }
+        candidate: { $ref: "#/components/schemas/CandidateDetail" }
+        matchScore: { type: [integer, "null"], minimum: 0, maximum: 100 }
+        isNew: { type: boolean, description: Үзээгүй (тод нэр) }
+        createdAt: { type: string, format: date-time }
+        interview: { oneOf: [{ $ref: "#/components/schemas/Interview" }, { type: "null" }] }
+        employerNote: { type: [string, "null"], description: Зөвхөн тухайн байгууллагад харагдана }
+        message: { type: [string, "null"], description: Горилогчийн бичсэн үг }
+    EmployerApplicationPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items, counts, jobs]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/EmployerApplication" } }
+            counts:
+              type: object
+              required: [all, new, seen, interview, selected, rejected, withdrawn]
+              properties:
+                all: { type: integer, minimum: 0 }
+                new: { type: integer, minimum: 0 }
+                seen: { type: integer, minimum: 0 }
+                interview: { type: integer, minimum: 0 }
+                selected: { type: integer, minimum: 0 }
+                rejected: { type: integer, minimum: 0 }
+                withdrawn: { type: integer, minimum: 0 }
+            jobs:
+              type: array
+              description: "«Зар» сонголт («Бүх зар (12)»)"
+              items:
+                type: object
+                required: [id, title, count]
+                properties:
+                  id: { type: string }
+                  title: { type: string }
+                  count: { type: integer, minimum: 0 }
+    EmployerApplicationInput:
+      type: object
+      additionalProperties: false
+      properties:
+        status: { $ref: "#/components/schemas/ApplicationStatus" }
+        interview: { $ref: "#/components/schemas/Interview" }
+        employerNote: { type: [string, "null"], maxLength: 1000 }
+
+    # ---------- Статистик, мессеж, хүсэлт ----------
+    EmployerStats:
+      type: object
+      required: [periodDays, summary, totals, dailyViews, byJob, hireCheck]
+      properties:
+        periodDays: { type: integer, examples: [14] }
+        summary:
+          type: object
+          description: Самбарын карт
+          required: [activeJobs, applicationsTotal, applicationsNew, jobViews]
+          properties:
+            activeJobs: { type: integer, minimum: 0 }
+            applicationsTotal: { type: integer, minimum: 0 }
+            applicationsNew: { type: integer, minimum: 0 }
+            jobViews: { type: integer, minimum: 0 }
+        totals:
+          type: object
+          required: [views, applications, avgResponseDays]
+          properties:
+            views: { type: integer, minimum: 0 }
+            applications: { type: integer, minimum: 0 }
+            avgResponseDays: { type: [number, "null"], minimum: 0 }
+        dailyViews:
+          type: array
+          items:
+            type: object
+            required: [date, views]
+            properties:
+              date: { type: string, format: date }
+              views: { type: integer, minimum: 0 }
+        byJob:
+          type: array
+          items:
+            type: object
+            required: [jobId, title, views, applications, expiresAt]
+            properties:
+              jobId: { type: string }
+              title: { type: string }
+              views: { type: integer, minimum: 0 }
+              applications: { type: integer, minimum: 0 }
+              expiresAt: { type: [string, "null"], format: date-time }
+        hireCheck:
+          description: "«Ажилтнаа авсан уу?» карт (30 хоног болсон зар)"
+          oneOf:
+            - type: object
+              required: [jobId, jobTitle, daysActive]
+              properties:
+                jobId: { type: string }
+                jobTitle: { type: string }
+                daysActive: { type: integer, minimum: 0 }
+            - type: "null"
+    MessageSender:
+      type: string
+      description: "employer, seeker: хэрэглэгч; staff: зуучлалын ажилтан"
+      enum: [employer, seeker, staff]
+    Message:
+      type: object
+      required: [id, text, sender, authorName, createdAt]
+      properties:
+        id: { type: string }
+        text: { type: string }
+        sender: { $ref: "#/components/schemas/MessageSender" }
+        authorName: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+    MessagePage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/Message" } }
+    MessageInput:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
+    SpecialRequestStage:
+      type: string
+      description: |
+        registered «Хүсэлтээ бүртгүүлэх», conflict_check «Зөрчил шалгаж буй», matching «Хоёр талын хүслийг тулгах»,
+        talking «Ярилцаж буй», meeting «Хоёулаа зөвшөөрвөл уулзуулах»
+      enum: [registered, conflict_check, matching, talking, meeting]
+    SpecialRequestInput:
+      type: object
+      additionalProperties: false
+      required: [requesterType, professionId, industryGroupId]
+      properties:
+        requesterType: { type: string, enum: [seeker, employer] }
+        professionId: { type: string }
+        industryGroupId: { type: string }
+        currentEmployer: { type: [string, "null"], maxLength: 120 }
+        previousEmployers: { type: array, maxItems: 10, items: { type: string, maxLength: 120 } }
+        preferredContactTimeId: { type: [string, "null"] }
+    SpecialRequestReceipt:
+      type: object
+      required: [id, code, status, stage, validUntil]
+      properties:
+        id: { type: string }
+        code: { type: string, examples: ["ТҮ-[КОД]"] }
+        status: { type: string, enum: [active, closed] }
+        stage: { $ref: "#/components/schemas/SpecialRequestStage" }
+        validUntil: { type: string, format: date-time }
+    FeedbackInput:
+      type: object
+      additionalProperties: false
+      required: [topicId, phone, message]
+      properties:
+        topicId: { type: string, description: "`taxonomies.helpTopics`" }
+        phone: { $ref: "#/components/schemas/PhoneNumber" }
+        message: { type: string, minLength: 1, maxLength: 2000 }
+
+    # ---------- Админ ----------
+    AdminQueueType:
+      type: string
+      description: |
+        org_verification «Байгууллага баталгаажуулах», job_review «Зар хянах», report «Сэжигтэй зарын мэдээлэл»,
+        message «Мессеж», special_request «Тусгай үйлчилгээ»
+      enum: [org_verification, job_review, report, message, special_request]
+    AdminQueueItem:
+      type: object
+      required: [id, type, targetId, title, subtitle, status, waitingSince, dueAt, overdue, assigneeId, count]
+      properties:
+        id: { type: string }
+        type: { $ref: "#/components/schemas/AdminQueueType" }
+        targetId: { type: string, description: "Дэлгэрэнгүйн id (`/admin/orgs/{id}` …)" }
+        title: { type: string }
+        subtitle: { type: [string, "null"], description: "Байгууллагын нэр, код (ЗХ-[КОД]), регистр" }
+        status:
+          type: string
+          description: "org_verification: pending|verified|rejected; job_review: pending|open|rejected; report: new|resolved; message: unanswered|answered|resolved; special_request: active|closed"
+        waitingSince: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time }
+        overdue: { type: boolean }
+        assigneeId: { type: [string, "null"] }
+        count: { type: [integer, "null"], description: "Мэдээллийн тоо («2 удаа»)" }
+    AdminSummary:
+      type: object
+      required: [orgs, jobs, reports, messages, specialRequests, stats]
+      properties:
+        orgs:
+          type: object
+          required: [pending, overdue]
+          properties:
+            pending: { type: integer, minimum: 0 }
+            overdue: { type: integer, minimum: 0 }
+        jobs:
+          type: object
+          required: [pending, avgWaitMinutes]
+          properties:
+            pending: { type: integer, minimum: 0 }
+            avgWaitMinutes: { type: [integer, "null"], minimum: 0 }
+        reports:
+          type: object
+          required: [new]
+          properties:
+            new: { type: integer, minimum: 0 }
+        messages:
+          type: object
+          required: [unanswered, oldestWaitMinutes]
+          properties:
+            unanswered: { type: integer, minimum: 0 }
+            oldestWaitMinutes: { type: [integer, "null"], minimum: 0 }
+        specialRequests:
+          type: object
+          required: [active]
+          properties:
+            active: { type: integer, minimum: 0 }
+        stats:
+          type: object
+          required: [jobsPublishedThisWeek, verifiedOrgs, applicationsReceived]
+          properties:
+            jobsPublishedThisWeek: { type: integer, minimum: 0 }
+            verifiedOrgs: { type: integer, minimum: 0 }
+            applicationsReceived: { type: integer, minimum: 0 }
+    AdminQueuePage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items, summary, statusCounts]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/AdminQueueItem" } }
+            summary: { $ref: "#/components/schemas/AdminSummary" }
+            statusCounts:
+              type: array
+              description: Сонгосон төрлийн төлөв бүрийн тоо (табын тоо)
+              items: { $ref: "#/components/schemas/FacetCount" }
+    OrgChecklist:
+      type: object
+      required: [registryMatch, phoneConfirmed, hiringNeedConfirmed]
+      properties:
+        registryMatch: { type: boolean, description: "«Улсын бүртгэлд регистр, нэр таарч байна»" }
+        phoneConfirmed: { type: boolean, description: "«Холбогдох хүнтэй утсаар ярьсан»" }
+        hiringNeedConfirmed: { type: boolean, description: "«Ажилтан авах бодит хэрэгцээ байгааг тодруулсан»" }
+    AdminOrg:
+      allOf:
+        - { $ref: "#/components/schemas/EmployerOrg" }
+        - type: object
+          required: [checklist, note, rejectReason, pendingJobsCount, waitingSince]
+          properties:
+            checklist: { $ref: "#/components/schemas/OrgChecklist" }
+            note: { type: [string, "null"] }
+            rejectReason: { type: [string, "null"] }
+            pendingJobsCount: { type: integer, minimum: 0 }
+            waitingSince: { type: [string, "null"], format: date-time }
+    AdminOrgInput:
+      type: object
+      additionalProperties: false
+      properties:
+        status: { $ref: "#/components/schemas/VerificationStatus" }
+        rejectReason: { type: [string, "null"], maxLength: 500 }
+        checklist: { $ref: "#/components/schemas/OrgChecklist" }
+        note: { type: [string, "null"], maxLength: 2000 }
+    JobChecklist:
+      type: object
+      required: [salaryRealistic, noPaymentDemand, noDiscrimination, noDirectContact]
+      properties:
+        salaryRealistic: { type: boolean }
+        noPaymentDemand: { type: boolean }
+        noDiscrimination: { type: boolean }
+        noDirectContact: { type: boolean }
+    AdminJob:
+      type: object
+      required: [job, submittedAt, org, flags, checklist, resubmittable]
+      properties:
+        job: { $ref: "#/components/schemas/EmployerJobDetail" }
+        submittedAt: { type: string, format: date-time }
+        org:
+          type: object
+          required: [id, name, verificationStatus, supporterSince, openJobsCount]
+          properties:
+            id: { type: string }
+            name: { type: string }
+            verificationStatus: { $ref: "#/components/schemas/VerificationStatus" }
+            supporterSince: { type: [integer, "null"] }
+            openJobsCount: { type: integer, minimum: 0 }
+        flags:
+          type: array
+          description: Автоматаар илрүүлсэн анхааруулга
+          items:
+            type: object
+            required: [code, title, message]
+            properties:
+              code: { type: string, examples: [age_limit] }
+              title: { type: string }
+              message: { type: string }
+        checklist: { $ref: "#/components/schemas/JobChecklist" }
+        resubmittable: { type: [boolean, "null"], description: Буцаасан зарыг засаад дахин илгээх боломжтой эсэх }
+    AdminJobInput:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, enum: [open, rejected, closed] }
+        rejectReason: { type: [string, "null"], maxLength: 500 }
+        resubmittable: { type: boolean, description: "true: «Засуулахаар буцаах», false: «Татгалзах»" }
+        checklist: { $ref: "#/components/schemas/JobChecklist" }
+    ReportReason:
+      type: string
+      description: "payment_demand «Төлбөр, мөнгө шаардсан», fake «Хуурамч зар, байгууллага», discrimination «Ялгаварлан гадуурхсан шаардлага», other «Бусад»"
+      enum: [payment_demand, fake, discrimination, other]
+    ReportDecision:
+      type: string
+      description: "close_job_suspend_org «Зарыг хааж, байгууллагыг түр хаах», warn_employer «Ажил олгогчид сануулга өгөх», dismiss «Үндэслэлгүй — хэвээр үлдээх»"
+      enum: [close_job_suspend_org, warn_employer, dismiss]
+    AdminReportCase:
+      type: object
+      required: [id, job, primaryReason, reportCount, status, lastReportedAt, waitingSince, reports, decision, replyToReporters]
+      properties:
+        id: { type: string }
+        job:
+          type: object
+          required: [id, title, orgId, orgName]
+          properties:
+            id: { type: string }
+            title: { type: string }
+            orgId: { type: string }
+            orgName: { type: string }
+        primaryReason: { $ref: "#/components/schemas/ReportReason" }
+        reportCount: { type: integer, minimum: 1 }
+        status: { type: string, enum: [new, resolved] }
+        lastReportedAt: { type: string, format: date-time }
+        waitingSince: { type: string, format: date-time }
+        reports:
+          type: array
+          items:
+            type: object
+            required: [id, reason, details, createdAt, reporterRole]
+            properties:
+              id: { type: string }
+              reason: { $ref: "#/components/schemas/ReportReason" }
+              details: { type: [string, "null"] }
+              createdAt: { type: string, format: date-time }
+              reporterRole: { type: string, enum: [seeker, employer, guest] }
+        decision: { oneOf: [{ $ref: "#/components/schemas/ReportDecision" }, { type: "null" }] }
+        replyToReporters: { type: [string, "null"] }
+    AdminReportInput:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { $ref: "#/components/schemas/ReportDecision" }
+        replyToReporters: { type: [string, "null"], maxLength: 500 }
+    AdminThread:
+      type: object
+      required: [id, counterpart, subject, status, lastMessageAt, lastMessagePreview, messages]
+      properties:
+        id: { type: string }
+        counterpart:
+          type: object
+          required: [type, name, orgId, registerNumber, activeJobsCount]
+          properties:
+            type: { type: string, enum: [employer, seeker] }
+            name: { type: string }
+            orgId: { type: [string, "null"] }
+            registerNumber: { type: [string, "null"] }
+            activeJobsCount: { type: [integer, "null"], minimum: 0 }
+        subject: { type: string }
+        status: { type: string, enum: [unanswered, answered, resolved] }
+        lastMessageAt: { type: string, format: date-time }
+        lastMessagePreview: { type: string }
+        messages: { type: array, items: { $ref: "#/components/schemas/Message" } }
+    AdminThreadPage:
+      allOf:
+        - { $ref: "#/components/schemas/PageMeta" }
+        - type: object
+          required: [items, counts]
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/AdminThread" } }
+            counts:
+              type: object
+              required: [unanswered, all]
+              properties:
+                unanswered: { type: integer, minimum: 0 }
+                all: { type: integer, minimum: 0 }
+    AdminSpecialRequest:
+      type: object
+      required:
+        - id
+        - code
+        - requesterType
+        - requester
+        - profession
+        - industryGroup
+        - currentEmployer
+        - previousEmployers
+        - preferredContactTime
+        - stage
+        - status
+        - validUntil
+        - note
+        - assigneeId
+        - createdAt
+      properties:
+        id: { type: string }
+        code: { type: string }
+        requesterType: { type: string, enum: [seeker, employer] }
+        requester:
+          type: object
+          description: Зөвхөн зуучлалын ажилтанд харагдана
+          required: [name, phone, email]
+          properties:
+            name: { type: string }
+            phone: { type: string }
+            email: { type: [string, "null"] }
+        profession: { $ref: "#/components/schemas/TaxonomyItem" }
+        industryGroup: { $ref: "#/components/schemas/TaxonomyItem" }
+        currentEmployer: { type: [string, "null"] }
+        previousEmployers: { type: array, items: { type: string } }
+        preferredContactTime: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }] }
+        stage: { $ref: "#/components/schemas/SpecialRequestStage" }
+        status: { type: string, enum: [active, closed] }
+        validUntil: { type: string, format: date-time }
+        note: { type: [string, "null"] }
+        assigneeId: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+    AdminSpecialRequestInput:
+      type: object
+      additionalProperties: false
+      properties:
+        stage: { $ref: "#/components/schemas/SpecialRequestStage" }
+        status: { type: string, enum: [active, closed] }
+        note: { type: [string, "null"], maxLength: 2000 }
+        assigneeId: { type: [string, "null"] }
+        validUntil: { type: string, format: date-time }

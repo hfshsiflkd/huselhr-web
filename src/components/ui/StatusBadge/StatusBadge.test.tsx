@@ -6,6 +6,7 @@ import {
   OFFER_STATUSES,
   StatusBadge,
   getStatusBadge,
+  jobDisplayStatus,
   type ApplicationStatus,
   type JobStatus,
   type OfferStatus,
@@ -22,7 +23,7 @@ const applicationTable: Array<[ApplicationStatus, string, string, string | null]
 ];
 
 const jobTable: Array<[JobStatus, string, string | null]> = [
-  ["published", "Нийтлэгдсэн", "hr-tag--ok"],
+  ["open", "Нийтлэгдсэн", "hr-tag--ok"],
   ["pending", "Хянагдаж байна", "hr-tag--warn"],
   ["paused", "Түр зогссон", null],
   ["closed", "Хаагдсан", "hr-tag--outline"],
@@ -89,6 +90,14 @@ describe("StatusBadge: зар", () => {
   it.each(jobTable)("%s → «%s»", (status, label, toneClass) => {
     render(<StatusBadge kind="job" status={status} />);
     expectTag(screen.getByText(label), toneClass);
+  });
+});
+
+describe("jobDisplayStatus", () => {
+  it("closed + expired → «Хугацаа дууссан», бусад нь хэвээр", () => {
+    expect(jobDisplayStatus({ status: "closed", closeReason: "expired" })).toBe("expired");
+    expect(jobDisplayStatus({ status: "closed", closeReason: "hired" })).toBe("closed");
+    expect(jobDisplayStatus({ status: "open", closeReason: null })).toBe("open");
   });
 });
 

@@ -1,0 +1,66 @@
+[
+  {
+    "companyId": "company-1",
+    "avgResponseDays": 1.5,
+    "dailyViews": [
+      {
+        "date": "2026-12-04",
+        "views": 12
+      },
+      {
+        "date": "2026-12-05",
+        "views": 18
+      },
+      {
+        "date": "2026-12-06",
+        "views": 15
+      },
+      {
+        "date": "2026-12-07",
+        "views": 22
+      },
+      {
+        "date": "2026-12-08",
+        "views": 27
+      },
+      {
+        "date": "2026-12-09",
+        "views": 19
+      },
+      {
+        "date": "2026-12-10",
+        "views": 24
+      },
+      {
+        "date": "2026-12-11",
+        "views": 31
+      },
+      {
+        "date": "2026-12-12",
+        "views": 28
+      },
+      {
+        "date": "2026-12-13",
+        "views": 35
+      },
+      {
+        "date": "2026-12-14",
+        "views": 30
+      },
+      {
+        "date": "2026-12-15",
+        "views": 38
+      },
+      {
+        "date": "2026-12-16",
+        "views": 41
+      },
+      {
+        "date": "2026-12-17",
+        "views": 44
+      }
+    ],
+    "hireCheckJobId": "1004",
+    "hireCheckDaysActive": 30
+  }
+]

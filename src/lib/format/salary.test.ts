@@ -116,13 +116,13 @@ describe("formatSalaryPeriod", () => {
   it.each<[SalaryPeriod, string]>([
     ["month", "/ сар"],
     ["day", "/ өдөр"],
-    ["hour", "/ цаг"],
   ])("%s → «%s»", (period, expected) => {
     expect(formatSalaryPeriod(period)).toBe(expected);
   });
 
   it("үл мэдэгдэх утга → «/ сар» (README: бусдад «/ сар»)", () => {
     expect(formatSalaryPeriod("year" as SalaryPeriod)).toBe("/ сар");
+    expect(formatSalaryPeriod("hour" as SalaryPeriod)).toBe("/ сар");
   });
 });
 
