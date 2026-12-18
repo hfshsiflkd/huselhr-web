@@ -53,7 +53,7 @@
 }
 
 .wm :global(.wordmark) span {
-  color: var(--cta);
+  color: var(--warn);
 }
 
 .tag {

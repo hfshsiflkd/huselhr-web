@@ -1,5 +1,5 @@
 .note {
-  margin: 0;
+  margin: var(--space-16) 0 0;
   color: var(--muted);
 }
 .otp {
@@ -9,7 +9,7 @@
 }
 .contact {
   color: var(--ink-3);
-  margin: 0;
+  margin: var(--space-16) 0 0;
 }
 .session {
   color: var(--ink-2);
