@@ -1,4 +1,5 @@
 "use client";
+import { Download, FileText, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ToggleControl } from "@/components/ui/Toggle";
@@ -76,10 +77,10 @@ export function Settings() {
               <dd>{p.poolConsent && p.status === "active" ? "Харагдана" : "Харагдахгүй"}</dd>
             </dl>
             <div className={s.actions}>
-              <Button size="sm" variant="sec" onClick={() => download(p)}>
+              <Button icon={Download} size="sm" variant="sec" onClick={() => download(p)}>
                 Мэдээллээ татаж авах
               </Button>
-              <ButtonLink size="sm" variant="ghost" href="/contracts#seeker">
+              <ButtonLink icon={FileText} size="sm" variant="ghost" href="/contracts#seeker">
                 Гэрээг үзэх
               </ButtonLink>
             </div>
@@ -149,7 +150,9 @@ function DeleteAccount() {
   return (
     <Dialog.Root open={open} onOpenChange={(value) => (value ? setOpen(true) : close())}>
       <Dialog.Trigger asChild>
-        <Button variant="danger">Бүртгэлээ устгах</Button>
+        <Button icon={Trash2} variant="danger">
+          Бүртгэлээ устгах
+        </Button>
       </Dialog.Trigger>
       <Dialog.Content title={remove.isSuccess ? "Бүртгэл устгагдлаа" : "Бүртгэл устгах"}>
         {remove.isSuccess ? (

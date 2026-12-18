@@ -64,6 +64,7 @@ export function CvField({ file, disabled }: { file: CvFile | null; disabled: boo
     <FileUpload
       {...props}
       state="done"
+      attached={!upload.isSuccess}
       fileName={file.fileName}
       fileMeta={Math.ceil(file.sizeBytes / 1024) + " KB · " + formatDate(file.uploadedAt) + "-нд хавсаргасан"}
       onRemove={detach}

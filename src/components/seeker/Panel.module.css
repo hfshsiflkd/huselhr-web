@@ -36,7 +36,7 @@
   background: var(--brand-tint-2);
   color: var(--brand);
   border-radius: var(--radius-full);
-  width: var(--control-lg);
+  width: calc(2 * var(--space-24));
   aspect-ratio: 1;
   font-weight: 700;
   flex: none;
@@ -277,10 +277,12 @@
 }
 .details summary {
   cursor: pointer;
-  display: list-item;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   min-height: var(--control-md);
   height: auto;
-  line-height: var(--control-md);
+  line-height: normal;
 }
 .details[open] summary {
   margin-bottom: var(--space-8);
@@ -294,4 +296,16 @@
 }
 .preference + .preference {
   border-top: 1px solid var(--line);
+}
+.details summary::after {
+  content: "";
+  width: var(--space-8);
+  height: var(--space-8);
+  border-right: 2px solid var(--ink-3);
+  border-bottom: 2px solid var(--ink-3);
+  transform: rotate(45deg);
+  flex: none;
+}
+.details[open] summary::after {
+  transform: rotate(225deg);
 }

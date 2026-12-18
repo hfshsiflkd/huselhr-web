@@ -52,7 +52,8 @@
   color: var(--brand);
 }
 
-.wm :global(.wordmark) span {
+.wm :global(.wordmark) svg {
+  vertical-align: bottom;
   color: var(--cta);
 }
 

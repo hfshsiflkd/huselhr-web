@@ -46,7 +46,12 @@ function Logo() {
       <Image className={styles.logoImg} src="/brand/logo-huselhr.png" alt="" width={40} height={40} priority />
       <span className={styles.wm}>
         <span className="wordmark" role="img" aria-label="ХҮСЭЛ HR">
-          ХҮСЭЛ <span>HR</span>
+          ХҮСЭЛ{" "}
+          <svg aria-hidden="true" width="28" height="22" viewBox="0 0 28 22">
+            <text y="17" fill="currentColor">
+              HR
+            </text>
+          </svg>
         </span>
         <span className={styles.tag}>Борлуулалт, түгээлтийн хөдөлмөр зуучлал</span>
       </span>

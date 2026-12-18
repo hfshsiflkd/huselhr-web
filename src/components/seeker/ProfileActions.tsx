@@ -1,3 +1,4 @@
+import { Pause, Play, CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useUpdateProfileStatus } from "@/lib/api/queries/seeker";
@@ -21,11 +22,12 @@ export function ProfileActions({ profile, extend = false }: { profile: Profile; 
   return (
     <div className={s.actions}>
       {extend && active && (
-        <Button size="sm" disabled={mutation.isPending} onClick={() => act("extend")}>
+        <Button icon={CalendarPlus} size="sm" disabled={mutation.isPending} onClick={() => act("extend")}>
           30 хоногоор сунгах
         </Button>
       )}
       <Button
+        icon={active ? Pause : Play}
         variant="sec"
         size={extend ? "sm" : "md"}
         disabled={mutation.isPending}
