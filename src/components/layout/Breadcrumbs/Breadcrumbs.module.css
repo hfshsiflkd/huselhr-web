@@ -1,0 +1,31 @@
+/* prototype-layout.css `.s-crumbs`. */
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.crumbs a {
+  color: var(--ink-3);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.crumbs a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+.crumbs a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.crumbs svg {
+  flex: 0 0 auto;
+}

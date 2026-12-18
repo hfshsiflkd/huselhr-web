@@ -14,6 +14,7 @@ import {
   Plus,
   User,
 } from "lucide-react";
+import { association } from "@/config/site";
 
 /**
  * Сайтын навигацийн холбоосууд. Хаяг нь design/screens.json-ийн route-ууд.
@@ -80,7 +81,7 @@ export const footerColumns: FooterColumn[] = [
       { label: "[ИМЭЙЛ]", href: "mailto:[ИМЭЙЛ]" },
       { label: "[УТАС]", text: true },
       { label: "[FACEBOOK ХАЯГ]", href: "#" },
-      { label: "Холбооны сайт", href: "#", external: true },
+      { label: "Холбооны сайт", href: association.url, external: true },
     ],
   },
 ];

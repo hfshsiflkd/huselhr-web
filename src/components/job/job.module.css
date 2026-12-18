@@ -1,0 +1,366 @@
+/*
+ * Зарын дэлгэрэнгүй (Pub-Job-D/T/M, Pub-Job-Closed, Pub-Job-Cookie-M) ба байгууллагын хуудас (Pub-Company).
+ * prototype-layout.css-ийн `.s-page`, `.s-detail`, `.s-facts`, `.s-dsec`, `.s-dnum`, `.s-bul`, `.s-kv`-ийг токеноор.
+ */
+
+.page {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-32) var(--space-32);
+  box-sizing: border-box;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: var(--space-24);
+}
+
+.article,
+.clip {
+  overflow: hidden;
+}
+
+.coRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.pad {
+  padding: var(--space-24);
+}
+
+.statusNotice {
+  margin-bottom: var(--space-16);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.title {
+  margin: 0;
+}
+
+.mt4 {
+  margin-top: var(--space-4);
+}
+
+.mt12 {
+  margin-top: var(--space-12);
+}
+
+.mt16 {
+  margin-top: var(--space-16);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.m0 {
+  margin: 0;
+}
+
+.m0b {
+  margin-bottom: 0;
+}
+
+.ink3 {
+  color: var(--ink-3);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-16);
+  margin: var(--space-16) 0 0;
+  padding: var(--space-16) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dsec {
+  padding: var(--space-24);
+  border-top: 1px solid var(--line);
+}
+
+.dsec h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin: 0;
+}
+
+.dnum {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--brand-tint-2);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.bul {
+  margin: var(--space-12) 0 0;
+  padding: 0 0 0 20px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-2);
+}
+
+.bul li + li {
+  margin-top: var(--space-4);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--space-8) var(--space-16);
+  margin: var(--space-12) 0 0;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.kv dt {
+  color: var(--muted);
+}
+
+.kv dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.kvCompact {
+  grid-template-columns: 120px minmax(0, 1fr);
+}
+
+.kvAbout {
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+
+.chiprow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.selfStart {
+  align-self: flex-start;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-16);
+}
+
+.cardHead h2 {
+  margin: 0;
+}
+
+.similar {
+  display: block;
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.similar:hover {
+  background: var(--surface-2);
+}
+
+.similar:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.similarTitle {
+  display: block;
+}
+
+.similar :global(.hr-salary) {
+  display: flex;
+  margin-top: var(--space-4);
+}
+
+.companyLink {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.companyLink:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Байгууллага ---------- */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-16);
+  margin: var(--space-24) 0 0;
+}
+
+.stats dt {
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+}
+
+.cstat {
+  font-size: 20px;
+  line-height: 34px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.listhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+  border-bottom: 1px solid var(--line);
+}
+
+.listhead h2 {
+  margin: 0;
+}
+
+.about {
+  margin: var(--space-8) 0 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-2);
+}
+
+.headActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+@media (max-width: 1099px) {
+  .page {
+    padding-right: var(--space-24);
+    padding-left: var(--space-24);
+  }
+
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: var(--space-16) var(--space-16) var(--space-24);
+  }
+
+  .pad {
+    padding: var(--space-16);
+  }
+
+  .title {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .head :global(.hr-logo--64) {
+    width: 48px;
+    height: 48px;
+    font-size: 15px;
+  }
+
+  .dsec {
+    padding: var(--space-16);
+  }
+
+  .kv,
+  .kvCompact,
+  .kvAbout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .kv dd {
+    margin-bottom: var(--space-8);
+  }
+
+  .hideMobile {
+    display: none;
+  }
+
+  .cstat {
+    font-size: 16px;
+    line-height: 28px;
+  }
+
+  .listhead {
+    padding: var(--space-12) var(--space-16);
+  }
+
+  .listhead h2 {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

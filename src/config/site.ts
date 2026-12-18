@@ -9,3 +9,22 @@ export const siteConfig = {
    */
   mobileMenuInTabBar: true,
 } as const;
+
+/**
+ * Монголын Борлуулагчдын Холбоо (Gateway, хөл). `[..]` орлуулагчийг бодит утгаар солихгүй:
+ * хаяг, он, имэйлийг Холбоо өгсний дараа энд л солино.
+ */
+export const association = {
+  name: "Монголын Борлуулагчдын Холбоо",
+  /** Gateway-ийн «Холбооны сайт руу орох», хөлийн «Холбооны сайт» (шинэ цонхонд). */
+  url: "[ХОЛБООНЫ САЙТЫН ХАЯГ]",
+  foundedYear: "[ҮҮСГЭСЭН ОН]",
+  email: "[ИМЭЙЛ]",
+  city: "Улаанбаатар хот",
+} as const;
+
+/** Күүкины мэдэгдлийг хаасныг санах cookie (хувийн мэдээлэлгүй, зөвхөн «1»). */
+export const cookieNotice = {
+  name: "hr_cookie_notice",
+  maxAgeSeconds: 365 * 24 * 60 * 60,
+} as const;

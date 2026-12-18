@@ -1,0 +1,25 @@
+/*
+ * prototype-layout.css `.s-bottomstack`: доод давхаргууд нэг баганад. Хуудасны төгсгөлд `sticky`:
+ * гүйлгэх үед viewport-ийн доод хэсэгт наалдаж, хөлийн доор өөрийн байраа эзэлнэ (хөлийг далдлахгүй).
+ * Dialog (`--z-dialog`)-оос доор, toast-ийг `fixed`-ээр тусад нь (ToastRegion).
+ */
+
+.stack {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-banner);
+  display: flex;
+  flex-direction: column;
+}
+
+.stickySlot {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* hr-sticky-apply: padding 8 + товч 44 + 8, дээд хүрээ 1px (bundle.css). */
+  :global(body:has(.hr-sticky-apply)) .stickySlot {
+    display: block;
+    height: calc(var(--space-8) * 2 + var(--target-min) + 1px);
+  }
+}

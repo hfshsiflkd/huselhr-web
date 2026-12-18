@@ -54,8 +54,8 @@ export interface paths {
         };
         /**
          * Зарын дэлгэрэнгүй
-         * @description `open`, `closed` нь бүх хүнд. `pending`, `paused`, `rejected` нь зөвхөн эзэн байгууллагад (бусдад 404).
-         *     Session байвал `viewer` (хадгалсан, илгээсэн) ирнэ.
+         * @description `open`, `closed`, `paused` нь бүх хүнд (`paused`: «Энэ зар түр зогссон», өргөдөл хүлээн авахгүй, D-006).
+         *     `pending`, `rejected` нь зөвхөн эзэн байгууллагад (бусдад 404). Session байвал `viewer` (хадгалсан, илгээсэн) ирнэ.
          */
         get: operations["getJob"];
         put?: never;
