@@ -358,8 +358,8 @@ export const adminRoutes: MockRoutes = {
     const requesterType = form.oneOf("requesterType", ["seeker", "employer"] as const, "Хүсэлтийн төрлөө сонгоно уу.");
     const profession = form.tax("professionId", tx.professions, "Мэргэжлээ сонгоно уу.");
     const industryGroup = form.tax("industryGroupId", tx.industries, "Салбараа сонгоно уу.");
-    const currentEmployer = form.text("currentEmployer", { max: 200 });
-    const previousEmployers = form.stringList("previousEmployers", { maxItems: 5, maxLength: 200 });
+    const currentEmployer = form.text("currentEmployer", { max: 120 });
+    const previousEmployers = form.stringList("previousEmployers", { maxItems: 10, maxLength: 120 });
     const preferredContactTime = form.tax("preferredContactTimeId", tx.contactTimes, false);
     form.done();
     const profile = db.profiles.find((p) => p.userId === user.id);

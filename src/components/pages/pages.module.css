@@ -1,0 +1,336 @@
+/*
+ * Нийтийн мэдээллийн хуудсууд (Pub-Employers, Pub-Services, Pub-Special, Pub-About, Pub-Contracts, Pub-Privacy):
+ * prototype-layout.css-ийн `.s-wrap.s-page`, `.s-grid2/3`, `.s-fgrid`, `.s-list`, `.s-ic`, `.s-num`, `.s-kv`.
+ */
+
+.page {
+  width: 100%;
+  max-width: var(--content-max);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-32) var(--space-32);
+}
+
+.narrow {
+  max-width: 960px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.g16 {
+  gap: var(--space-16);
+}
+
+.g24 {
+  gap: var(--space-24);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.wrapx {
+  flex-wrap: wrap;
+}
+
+.between {
+  justify-content: space-between;
+}
+
+.gap8 {
+  gap: var(--space-8);
+}
+
+.gap12 {
+  gap: var(--space-12);
+}
+
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.grid2,
+.grid3 {
+  display: grid;
+  gap: var(--space-24);
+}
+
+.grid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.alignStart {
+  align-items: start;
+}
+
+/* Pub-Special «Үйлчилгээний явц»: 5 алхам, өргөнөөс хамаарч мөр шилжинэ. */
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-12);
+}
+
+.fgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.span2 {
+  grid-column: 1 / -1;
+}
+
+.pad {
+  padding: var(--space-24);
+}
+
+.padSm {
+  padding: var(--space-16);
+}
+
+.clip {
+  overflow: hidden;
+}
+
+/* Маягт + хажуугийн карт (artboard: flex 999 1 560px / 1 1 320px). */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-24);
+}
+
+.splitMain {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.splitAside {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.ic {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint-2);
+  color: var(--brand);
+}
+
+.num {
+  color: var(--cta);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.m0 {
+  margin: 0;
+}
+
+.mt4 {
+  margin-top: var(--space-4);
+}
+
+.mt8 {
+  margin-top: var(--space-8);
+}
+
+.mt12 {
+  margin-top: var(--space-12);
+}
+
+.mt16 {
+  margin-top: var(--space-16);
+}
+
+.mt24 {
+  margin-top: var(--space-24);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.ink2 {
+  color: var(--ink-2);
+}
+
+.ink3 {
+  color: var(--ink-3);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--line);
+}
+
+.list > li:first-child {
+  border-top: 0;
+}
+
+.checkIcon {
+  display: block;
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--ok);
+}
+
+/* «Гэрээг бүтнээр унших →» */
+.moreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--target-min);
+}
+
+.btnTop {
+  margin-top: var(--space-12);
+}
+
+.asideHeading {
+  margin: var(--space-24) 0 0;
+}
+
+/* Pub-Services: картын толгой ба үйлчилгээний мөр. */
+.cardHead {
+  padding: var(--space-24);
+  border-bottom: 1px solid var(--line);
+}
+
+.cardOverline {
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.serviceList > li {
+  padding: var(--space-16) var(--space-24);
+}
+
+.serviceAction {
+  flex: 0 0 auto;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--space-8) var(--space-16);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.kv dt {
+  color: var(--muted);
+}
+
+.kv dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Pub-Privacy «Агуулга». */
+.toc {
+  flex: 0 0 256px;
+}
+
+/* Artboard 36px; төслийн дүрмээр товших талбай ≥44px (D-007). */
+.tocLink {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.tocLink:hover {
+  color: var(--brand);
+}
+
+.docBody {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.docBody section {
+  scroll-margin-top: calc(var(--header-h) + var(--space-16));
+}
+
+.contractCard {
+  scroll-margin-top: calc(var(--header-h) + var(--space-16));
+}
+
+.optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+@media (max-width: 1099px) {
+  .page {
+    padding-right: var(--space-24);
+    padding-left: var(--space-24);
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: var(--space-16) var(--space-16) var(--space-24);
+  }
+
+  .grid2,
+  .grid3,
+  .fgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+
+  .pad,
+  .cardHead {
+    padding: var(--space-16);
+  }
+
+  .kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .kv dd {
+    margin-bottom: var(--space-8);
+  }
+
+  .hideMobile {
+    display: none;
+  }
+}
+
+/* Илгээсний дараах мэдэгдэл (programmatic focus, удирдлага биш). */
+.focusTarget:focus {
+  outline: none;
+}

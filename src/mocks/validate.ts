@@ -4,22 +4,13 @@
  * «Гүйцэтгэх үүргийг бичнэ үү.», «Шалтгаанаа сонгоно уу.». Бусад нь энэ загвараар.
  */
 import type { TaxonomyItem } from "@/lib/api/schema";
+import { EMAIL_PATTERN, FORM_MSG } from "@/lib/forms/messages";
 import { validationFailed } from "./http";
 
-export const MSG = {
-  required: "Энэ талбарыг бөглөнө үү.",
-  choose: "Сонгоно уу.",
-  invalidChoice: "Сонголт буруу байна.",
-  phone: "Утасны дугаар 8 оронтой байна.",
-  orgRegister: "Регистрийн дугаар 7 оронтой байна.",
-  personRegister: "Регистрийн дугаар 2 үсэг, 8 цифрээс бүрдэнэ.",
-  email: "Имэйл хаягаа зөв бичнэ үү.",
-  consent: "Нөхцөлийг зөвшөөрнө үү.",
-  tooLong: (max: number) => `${max} тэмдэгтээс ихгүй бичнэ үү.`,
-  dateTime: "Огноо, цагаа зөв оруулна уу.",
-} as const;
+/** Client-ийн Zod схемтэй ижил текст (`src/lib/forms/messages.ts`). */
+export const MSG = FORM_MSG;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = EMAIL_PATTERN;
 
 type Body = Record<string, unknown>;
 
