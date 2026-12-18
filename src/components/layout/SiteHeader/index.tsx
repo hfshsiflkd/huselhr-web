@@ -173,7 +173,7 @@ export function SiteHeader({ variant = "guest", account }: SiteHeaderProps) {
               </ButtonLink>
             </span>
           )}
-          {auth && <AccountActions variant={variant} account={account} />}
+          {variant !== "guest" && account && <AccountActions variant={variant} account={account} />}
           <MenuButton />
         </div>
       </div>
