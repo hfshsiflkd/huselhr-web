@@ -9,11 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { Field, type FieldProps } from "@/components/ui/Field";
-
-/*
- * Кодын урт, хүчинтэй хугацаа, дахин илгээх тоолуур, оролдлогын тоо нь backend-ийн тохиргоо
- * (src/config/auth.ts). Энд тоо бичихгүй: props-оор авна.
- */
+import { authConfig } from "@/config/auth";
 
 export interface OtpInputProps
   extends Omit<FieldProps, "busy" | "label">,
@@ -32,7 +28,7 @@ export interface OtpInputProps
     > {
   /** Харагдах шошго. */
   label?: ReactNode;
-  /** Кодын орон (`maxlength`). auth тохиргооноос дамжуулна. */
+  /** Сервер кодын урт буцаавал тохиргооны анхдагч утгыг орлоно. */
   length?: number;
 }
 
@@ -57,7 +53,7 @@ export function OtpInput({
   error,
   optional,
   required,
-  length = 6,
+  length = authConfig.otp.codeLength,
   onChange,
   onPaste,
   ...inputProps
