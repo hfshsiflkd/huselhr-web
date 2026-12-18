@@ -1,1 +1,1 @@
-export { SessionLanding as default } from "@/components/auth/SessionLanding";
+export { Overview as default } from "@/components/seeker/Overview";
