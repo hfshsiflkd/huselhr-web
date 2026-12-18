@@ -1,10 +1,10 @@
 # API гэрээ (v0)
 
-`openapi.yaml`: OpenAPI 3.1, 65 үйлдэл:
+`openapi.yaml`: OpenAPI 3.1, 68 үйлдэл:
 
 - 59 нь `design/API-ENDPOINTS.md`-ээс;
 - 1 нь нэмэлт: `GET /employer/jobs/{id}` (зар засах маягтыг бөглөхөд хэрэгтэй);
-- 5 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
+- 8 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
 
 Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрчлөгдөж болно.
 
@@ -93,6 +93,9 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
 
 | Үйлдэл | Artboard | Тайлбар |
 | --- | --- | --- |
+| `PATCH /me/profile` | Seeker-Anket | Анкетын нэг хэсгийг шинэчлэх |
+| `POST /me/profile/deletion-code` | Seeker-Settings | Устгах код илгээх |
+| `POST /me/offers/{id}/propose` | Seeker-Offers | Өөр цаг санал болгоно. `candidateSlot` хадгалагдана, ажил олгогчид мэдэгдэнэ. |
 | `GET /me/matches` | Seeker-Match | «Танд тохирох зар», хуудаслалттай. `basis` = анкетын мэргэжил, байршил |
 | `POST /me/profile/cv` | Seeker-Profile, Dlg-Apply | `multipart/form-data`, `file`. PDF, DOC, DOCX · 5MB |
 | `DELETE /me/profile/cv` | Seeker-Profile | CV-г анкетаас хасна |
