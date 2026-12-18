@@ -40,6 +40,8 @@ type FileUploadStateProps =
     }
   | {
       state: "done";
+      /** Өмнө хавсаргасан CV-г сонгох үед. */
+      attached?: boolean;
       fileName: string;
       /** Хэмжээ, огноо: «248 KB · 2026.12.15 хавсаргасан» (content.md-ийн дүрмээр форматлана). */
       fileMeta?: ReactNode;
@@ -193,8 +195,8 @@ export function FileUpload(props: FileUploadProps) {
       </Button>
     );
   } else if (props.state === "done") {
-    modifier = "is-done";
-    icon = CircleCheck;
+    modifier = props.attached ? undefined : "is-done";
+    icon = props.attached ? FileText : CircleCheck;
     body = (
       <>
         {titleNode(props.fileName, false)}
@@ -208,9 +210,11 @@ export function FileUpload(props: FileUploadProps) {
     actions = (
       <>
         {attachButton(props.replaceText ?? "Солих", null, props.fileMeta != null ? `${titleId} ${metaId}` : titleId)}
-        <Button variant="ghost" size="sm" icon={Trash2} onClick={props.onRemove}>
-          {props.removeText ?? "Устгах"}
-        </Button>
+        {props.onRemove && (
+          <Button variant="ghost" size="sm" icon={Trash2} onClick={props.onRemove}>
+            {props.removeText ?? "Устгах"}
+          </Button>
+        )}
       </>
     );
   } else if (props.state === "error") {

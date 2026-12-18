@@ -19,7 +19,7 @@ interface Pending {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { data: user = null } = useSession();
+  const { data: user = null, isPending } = useSession();
   const logout = useLogout();
   const client = useQueryClient();
   const toast = useToast();
@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
   }
   return (
-    <AuthContext.Provider value={{ user, active: !!dialog, login: ask, logout: signOut }}>
+    <AuthContext.Provider value={{ user, ready: !isPending, active: !!dialog, login: ask, logout: signOut }}>
       {children}
       {dialog && (
         <LoginDialog audience={dialog.audience} expired={dialog.expired} origin={dialog.origin} finish={finish} />

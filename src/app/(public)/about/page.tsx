@@ -1,8 +1,9 @@
+import { HelpButton } from "@/components/dialogs/Actions";
 import type { Metadata } from "next";
-import { FileText, MessageCircle, Shield } from "lucide-react";
+import { FileText, Shield } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import styles from "@/components/pages/pages.module.css";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { contactInfo } from "@/config/legal";
 import { cx } from "@/lib/cx";
 import { pageMetadata } from "@/lib/seo/site";
@@ -108,10 +109,7 @@ export default function AboutPage() {
               <dd>{contactInfo.address}</dd>
             </dl>
             <div className={styles.mt16}>
-              {/* TODO(4): Dlg-Help «Тусламж, санал хүсэлт» цонх. */}
-              <Button variant="sec" icon={MessageCircle}>
-                Санал хүсэлт илгээх
-              </Button>
+              <HelpButton/>
             </div>
           </section>
           <section className={cx("hr-card", styles.pad)}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { openDialog } from "@/components/dialogs/Actions";
 import { Bell, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Tag";
@@ -12,11 +13,11 @@ import type { FilterOptions, JobFacets } from "./types";
 import styles from "./home.module.css";
 
 /**
- * «Зарын мэдэгдэл» (Dlg-Alert). TODO(4-р үе шат): Зарын мэдэгдэл авах цонхыг нээнэ (docs/PLAN.md).
+ * «Зарын мэдэгдэл» (Dlg-Alert).
  */
 export function AlertButton() {
   return (
-    <button type="button" className="hr-btn hr-btn--sec" aria-label="Зарын мэдэгдэл авах">
+    <button type="button" className="hr-btn hr-btn--sec" aria-label="Зарын мэдэгдэл авах" onClick={openDialog("alert")}>
       <Icon icon={Bell} />
       <span className={styles.hideSm}>Зарын мэдэгдэл</span>
     </button>

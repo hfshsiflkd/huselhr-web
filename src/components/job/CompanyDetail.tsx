@@ -1,12 +1,13 @@
+import {Save,Follow} from "@/components/dialogs/SaveFollow";
+import {ShareButton} from "@/components/dialogs/Actions";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { BriefcaseBusiness, Share2, ShieldCheck } from "lucide-react";
+import { BriefcaseBusiness, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
-import { FollowButton, SupporterTag } from "@/components/ui/CompanyCard";
+import { SupporterTag } from "@/components/ui/CompanyCard";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconButton } from "@/components/ui/IconButton";
-import { JobCard, JobSaveButton } from "@/components/ui/JobCard";
+import { JobCard } from "@/components/ui/JobCard";
 import { Notice } from "@/components/ui/Notice";
 import { cx } from "@/lib/cx";
 import type { CompanyDetail, WithTime } from "@/lib/data/public";
@@ -30,7 +31,6 @@ function websiteHref(value: string): string | null {
 
 /**
  * Байгууллагын хуудас (Pub-Company): толгой (лого 64, «Дагах»), 3 үзүүлэлт, нээлттэй зар, танилцуулга.
- * TODO(4): «Дагах» нэвтрэлт, «Хуваалцах», зар хадгалах.
  */
 export function CompanyDetailView({ company }: { company: WithTime<CompanyDetail> }) {
   const meta = [
@@ -76,8 +76,8 @@ export function CompanyDetailView({ company }: { company: WithTime<CompanyDetail
             {meta && <p className={cx("body", styles.ink3, styles.mt4, styles.m0b)}>{meta}</p>}
           </div>
           <div className={styles.headActions}>
-            <FollowButton following={company.viewer?.following ?? false} withIcon size="md" />
-            <IconButton icon={Share2} label="Хуваалцах" />
+            <Follow id={company.id} withIcon size="md" />
+            <ShareButton/>
           </div>
         </div>
         <dl className={styles.stats}>
@@ -111,8 +111,8 @@ export function CompanyDetailView({ company }: { company: WithTime<CompanyDetail
                 <JobCard
                   key={job.id}
                   {...toJobCardProps(job, company.fetchedAt)}
-                  applyHref={jobPath(job)}
-                  save={<JobSaveButton saved={job.viewer?.saved ?? false} />}
+                  applyHref={jobPath(job)+"?apply=1"}
+                  save={<Save id={job.id} />}
                 />
               ))}
             </div>

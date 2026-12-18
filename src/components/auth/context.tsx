@@ -2,12 +2,14 @@
 import { createContext, useContext } from "react";
 import { ButtonLink, type ButtonLinkProps } from "@/components/ui/Button";
 import type { Me, OtpRequest } from "@/lib/api/schema";
+import { changeDialog, selectedDialog } from "@/components/dialogs/navigation";
 import { loginHref } from "@/config/nav";
 
 export type Audience = OtpRequest["audience"];
 interface Auth {
   user: Me | null;
   active: boolean;
+  ready?: boolean;
   login: (audience?: Audience) => Promise<Me | null>;
   logout: () => void;
 }
@@ -30,7 +32,11 @@ export function LoginLink({
         onClick?.(e);
         if (!auth || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        void auth.login(audience);
+        const trigger = e.currentTarget;
+        void auth.login(audience).then((me) => {
+          if (me?.role === "seeker" && !me.profileKind && !selectedDialog(new URLSearchParams(location.search)))
+            changeDialog("register", trigger);
+        });
       }}
     >
       Нэвтрэх
