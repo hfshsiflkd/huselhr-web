@@ -25,7 +25,7 @@ async function incomingCookie(): Promise<string | null> {
   return all.length ? all.map(({ name, value }) => `${name}=${encodeURIComponent(value)}`).join("; ") : null;
 }
 
-function createServerFetch(withSession: boolean) {
+function createServerFetch(withSession: boolean, cookieHeader?: string) {
   return async function serverFetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const apiPath = url.pathname.replace(/^\/v1/, "") || "/";
@@ -35,7 +35,7 @@ function createServerFetch(withSession: boolean) {
     const headers = new Headers(request.headers);
     headers.delete("cookie");
     if (withSession && match.operation.access === "session") {
-      const cookie = await incomingCookie();
+      const cookie = cookieHeader ?? await incomingCookie();
       if (cookie) headers.set("cookie", cookie);
     }
     const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.text();
@@ -58,3 +58,13 @@ export const serverApi = createClient<paths>({ baseUrl: INTERNAL_BASE, fetch: cr
 export const publicServerApi = createClient<paths>({ baseUrl: INTERNAL_BASE, fetch: createServerFetch(false) });
 
 export { unwrap };
+
+/** Proxy-д хүсэлтийн cookie-г шууд дамжуулна. RSC-д cookies() хэрэглэнэ. */
+export async function getSession(cookieHeader?: string) {
+  const client = cookieHeader === undefined ? serverApi : createClient<paths>({
+    baseUrl: INTERNAL_BASE, fetch: createServerFetch(true, cookieHeader),
+  });
+  const result = await client.GET("/me");
+  if (result.response.status === 401) return null;
+  return unwrap(Promise.resolve(result));
+}
