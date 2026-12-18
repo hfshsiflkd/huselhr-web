@@ -19,6 +19,7 @@ export const qk = {
   },
   me: {
     all: ["me"] as const,
+    removal: (kind: "saved" | "alerts") => ["me", kind, "remove"] as const,
     session: () => ["me", "session"] as const,
     profile: () => ["me", "profile"] as const,
     matches: (query: QueryOf<"/me/matches"> = {}) => ["me", "matches", query] as const,

@@ -145,10 +145,15 @@ export function Alert({ user }: { user: Me }) {
   const toast = useToast();
   const [frequency, setFrequency] = useState<AlertFrequency>("daily");
   const [channels, setChannels] = useState<AlertChannel[]>(["sms"]);
+  const [profession, setProfession] = useState("");
+  const [location, setLocation] = useState("");
   const criteria = toJobsQuery(filters);
   delete criteria.sort;
   delete criteria.tab;
   delete criteria.page;
+  const choose = Object.keys(criteria).length === 0;
+  if (profession) criteria.profession = [profession];
+  if (location) criteria.location = [location];
   const empty = Object.keys(criteria).length === 0;
   const chips = tx
     ? filterChips(filters, {
@@ -191,6 +196,26 @@ export function Alert({ user }: { user: Me }) {
             {c.label}
           </Tag>
         ))}
+        {choose && (
+          <>
+            <Select label="Хайж буй ажил" value={profession} onChange={(e) => setProfession(e.target.value)}>
+              <option value="">Бүх ажил</option>
+              {tx?.professions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </Select>
+            <Select label="Байршил" value={location} onChange={(e) => setLocation(e.target.value)}>
+              <option value="">Бүх байршил</option>
+              {tx?.locations.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </Select>
+          </>
+        )}
         {empty && <Notice>Хайлтын нөхцөл сонгоно уу.</Notice>}
       </div>
       <div className={s.stack}>
