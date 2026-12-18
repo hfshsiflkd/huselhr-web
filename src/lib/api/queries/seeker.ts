@@ -140,6 +140,15 @@ export function useAcceptOffer() {
   });
 }
 
+export function useProposeTime() {
+  const invalidate = useInvalidateMe();
+  return useMutation({
+    mutationFn: ({ id, slot }: { id: string } & BodyOf<"/me/offers/{id}/propose", "post">) =>
+      unwrap(api.POST("/me/offers/{id}/propose", { params: { path: { id } }, body: { slot } })),
+    onSuccess: invalidate,
+  });
+}
+
 export function useDeclineOffer() {
   const invalidate = useInvalidateMe();
   return useMutation({

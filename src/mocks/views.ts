@@ -300,6 +300,7 @@ export function toOffer(db: MockDb, offer: MockOffer): Offer {
     proposedSlots: offer.proposedSlots,
     respondBy: offer.respondBy,
     acceptedSlot: offer.acceptedSlot,
+    candidateSlot: offer.candidateSlot,
     declineReason: offer.declineReason,
     createdAt: offer.createdAt,
     respondedAt: offer.respondedAt,

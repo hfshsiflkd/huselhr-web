@@ -233,6 +233,10 @@ describe("горилогч", () => {
   it("санал", async () => {
     const offers = await call<{ items: { id: string; proposedSlots: string[] }[] }>("GET", "/me/offers", { cookie: seeker });
     expect(offers.data.items).toHaveLength(2);
+    const slot = future(4);
+    const proposed = await call("POST", "/me/offers/offer-1/propose", {body:{slot},cookie:seeker});
+    expect(proposed.data).toMatchObject({candidateSlot:slot,status:"new"});
+    expect((await call("POST", "/me/offers/offer-1/propose", {body:{slot:future(-1)},cookie:seeker})).status).toBe(400);
     const offer = offers.data.items.find((item) => item.id === "offer-1")!;
     expect((await call("POST", "/me/offers/offer-1/accept", { body: { slot: future(30) }, cookie: seeker })).status).toBe(400);
     expect((await call("POST", "/me/offers/offer-1/accept", { body: { slot: offer.proposedSlots[0] }, cookie: seeker })).status).toBe(200);

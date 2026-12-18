@@ -88,6 +88,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
 
   op("GET", "/me/offers", "offers"),
   op("POST", "/me/offers/{id}/accept", "offers"),
+  op("POST", "/me/offers/{id}/propose", "offers"),
   op("POST", "/me/offers/{id}/decline", "offers"),
 
   op("POST", "/employers", "employer"),
