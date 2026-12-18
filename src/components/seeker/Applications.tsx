@@ -94,7 +94,7 @@ function Application({ item, now }: { item: SeekerApplication; now: number }) {
         <p className={"small " + s.muted + " " + s.mt8}>
           Ажил олгогч өөр горилогч сонгосон.{" "}
           <Link className="hr-link" href="/me/matches">
-            Төстэй зарыг үзнэ үү.
+            Төстэй зарыг доороос үзнэ үү.
           </Link>
         </p>
       )}

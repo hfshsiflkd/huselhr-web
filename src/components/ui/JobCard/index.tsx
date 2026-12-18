@@ -47,6 +47,7 @@ export interface JobCardCompany {
 export type JobCardState = "open" | "applied" | "closed";
 
 export interface JobCardProps {
+  headingLevel?: 2 | 3;
   title: string;
   /** Зарын дэлгэрэнгүй. */
   href: string;
@@ -108,6 +109,7 @@ function JobAction({ state, applyAction, applyHref }: Pick<JobCardProps, "state"
  * нь `save`, `applyAction` слотоор client талаас ирнэ.
  */
 export function JobCard({
+  headingLevel = 3,
   title,
   href,
   company,
@@ -123,13 +125,14 @@ export function JobCard({
   applyHref,
   save,
 }: JobCardProps) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const closed = state === "closed";
   return (
     <article className={cx("hr-job", viewed && "is-viewed", closed && "is-closed")}>
       <CompanyLogo name={company.name} src={company.logoSrc} decorative />
       <div className="hr-job__body">
         <div className="hr-job__top">
-          <h3 className="hr-job__title">
+          <Heading className="hr-job__title">
             {viewed && <span className="hr-job__seen">{"Үзсэн · "}</span>}
             <Link href={href}>{title}</Link>
             <span className="hr-job__flags">
@@ -150,7 +153,7 @@ export function JobCard({
                 </>
               )}
             </span>
-          </h3>
+          </Heading>
           {save}
         </div>
         <div className="hr-job__co">

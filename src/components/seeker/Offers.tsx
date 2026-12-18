@@ -1,4 +1,5 @@
 "use client";
+import { Check, Calendar } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Radio, RadioGroup } from "@/components/ui/Radio";
@@ -110,6 +111,7 @@ function ChooseTime({ item }: { item: Offer }) {
   return (
     <>
       <Button
+        icon={Check}
         onClick={() => {
           setMode("accept");
           setSlot(item.proposedSlots[0]);
@@ -119,6 +121,7 @@ function ChooseTime({ item }: { item: Offer }) {
         Хүлээн авах
       </Button>
       <Button
+        icon={Calendar}
         variant="sec"
         onClick={() => {
           setMode("propose");

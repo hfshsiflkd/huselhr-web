@@ -1,4 +1,5 @@
 "use client";
+import { Pencil } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { useMatchingJobs } from "@/lib/api/queries/seeker";
 import { Jobs, PanelState, missingProfile } from "./shared";
@@ -25,7 +26,7 @@ export function Matches() {
         </>
       }
       actions={
-        <ButtonLink href="/me/anket" variant="sec" size="sm">
+        <ButtonLink icon={Pencil} href="/me/anket" variant="sec" size="sm">
           Анкет засах
         </ButtonLink>
       }

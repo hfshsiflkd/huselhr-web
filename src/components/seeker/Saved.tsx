@@ -49,7 +49,7 @@ export function Saved() {
                 </Link>
                 <div className="hr-company__meta">{company.openJobsCount} нээлттэй зар · Шинэ зар гарвал мэдэгдэнэ</div>
               </div>
-              <Follow id={company.id} />
+              <Follow withIcon id={company.id} />
             </div>
           ))
         ) : (
