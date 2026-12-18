@@ -98,9 +98,6 @@ fieldset > legend.legend {
 .faq li + li {
   border-top: 1px solid var(--line);
 }
-.faq button {
-  padding-block: var(--space-12);
-}
 .consent {
   margin-top: var(--space-32);
 }
@@ -118,7 +115,7 @@ fieldset > legend.legend {
 }
 .faq button {
   border: 0;
-  padding: 0;
+  padding: var(--space-12) 0;
   font: inherit;
   text-decoration: underline;
   background: none;

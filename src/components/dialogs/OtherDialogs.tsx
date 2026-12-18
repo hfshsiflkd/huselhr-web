@@ -85,6 +85,7 @@ export function Help() {
       >
         <Select
           label="Сэдэв"
+          // Ачаалж байх үеийн option-ыг маягтын анхны утга болгохгүй.
           {...(tx.data ? register("topicId") : {})}
           busy={tx.isPending}
           error={errors.topicId?.message}

@@ -10,10 +10,7 @@
   z-index: var(--z-banner);
   display: flex;
   flex-direction: column;
-}
-
-/* Нөөц зай нь доор байгаа fixed товчнуудын товшилтыг хаахгүй. */
-.stack {
+  /* Нөөц зай нь доор байгаа fixed товчнуудын товшилтыг хаахгүй. */
   pointer-events: none;
 }
 .stack > :not(.stickySlot) {
