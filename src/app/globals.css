@@ -12,3 +12,16 @@ body {
   margin: 0;
   background: var(--bg);
 }
+
+/* Текст доторх энгийн холбоос (prototype-layout.css). `:where` тул аль ч анги давж болно. */
+:where(a) {
+  color: var(--brand);
+}
+:where(a:hover) {
+  color: var(--brand-hover);
+}
+
+/* «Үндсэн агуулга руу»-аас фокус авна. Удирдлага биш тул хүрээгүй. */
+#main:focus {
+  outline: none;
+}

@@ -28,6 +28,8 @@ npm run dev      # http://localhost:3000
 | `npm run lint` | ESLint + stylelint |
 | `npm run typecheck` | TypeScript шалгалт |
 | `npm test` | Vitest компонент тест |
+| `npm run e2e:build` | E2E-д зориулсан build (staging, тогтмол огноо) |
+| `npm run e2e` | Playwright: урсгал (3 хөтөч × 3 өргөн), axe, дэлгэцийн зураг. Анх `npx playwright install` |
 
 ## Орчны хувьсагчид
 

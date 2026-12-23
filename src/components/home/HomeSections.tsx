@@ -3,6 +3,7 @@ import {Save,Follow} from "@/components/dialogs/SaveFollow";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Award, Plus, SearchX } from "lucide-react";
+import { OfflineFallback } from "@/components/layout/Offline";
 import { ButtonLink } from "@/components/ui/Button";
 import { CompanyCard } from "@/components/ui/CompanyCard";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -58,7 +59,8 @@ export async function HomeBand() {
 function ListHead({ title, tools }: { title: string; tools: ReactNode }) {
   return (
     <div className={styles.listhead}>
-      <h2 className="section-title" id="job-list-title">
+      {/* Шүүлт transition-оор солигдож энэ элемент үлддэг тул шинэ тоог дэлгэц уншигч уншина. */}
+      <h2 className="section-title" id="job-list-title" aria-live="polite" aria-atomic="true">
         {title}
       </h2>
       {tools}
@@ -206,7 +208,9 @@ export async function HomeResultsFallback() {
   return (
     <>
       <FilterAsideFallback options={options} facets={overview.facets} />
-      <ListLoadingCard options={options} facets={overview.facets} />
+      <OfflineFallback section>
+        <ListLoadingCard options={options} facets={overview.facets} />
+      </OfflineFallback>
     </>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * Mock нэвтрэлт: OTP (src/config/auth.ts-ийн тохиргоо) ба `hr_session` cookie.
- * Код dev консолд хэвлэгдэнэ (SMS илгээхгүй).
+ * Код dev консолд хэвлэгдэнэ (SMS илгээхгүй). `next start`-д хэвлэхгүй: E2E нь MOCK_OTP_CODE-оор тогтмол код өгнө.
  *
  * Туршилтын дугаар (зөвхөн mock):
  * - Горилогч: `00000000` → админ, `11111111` → анкетгүй шинэ горилогч, бусад 8 оронтой → демо горилогч.
@@ -104,7 +104,7 @@ export function issueCode({db,now}:MockContext,key:string,maskedPhone:string){
       throw fail(429, "OTP_RESEND_TOO_SOON", `Шинэ код ${resendIn} секундын дараа авах боломжтой.`, { resendIn });
     }
     const { codeLength, ttlSeconds, resendSeconds, maxAttempts } = authConfig.otp;
-    const code = Array.from({ length: codeLength }, () => Math.floor(Math.random() * 10)).join("");
+    const code = process.env.MOCK_OTP_CODE || Array.from({ length: codeLength }, () => Math.floor(Math.random() * 10)).join("");
     const entry: MockOtp = { code, expiresAt: now + ttlSeconds * 1000, resendAt: now + resendSeconds * 1000, attemptsLeft: maxAttempts, lockedUntil: null, maskedPhone };
     db.otp.set(key, entry);
     if (process.env.NODE_ENV !== "production") console.info(`[mock] Нэг удаагийн код: ${code}`);

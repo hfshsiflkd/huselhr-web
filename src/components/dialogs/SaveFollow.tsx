@@ -6,7 +6,7 @@ import { usePendingRemovals } from "@/lib/api/queries/removal";
 import { useMembership } from "@/lib/api/queries/membership";
 import { Button } from "@/components/ui/Button";
 import { JobSaveButton } from "@/components/ui/JobCard";
-import { FollowButton } from "@/components/ui/CompanyCard";
+import { FollowButton, type FollowButtonProps } from "@/components/ui/CompanyCard";
 import { IconButton } from "@/components/ui/IconButton";
 import { useToast } from "@/components/ui/Toast";
 
@@ -49,7 +49,7 @@ export function Save({ id, view }: { id: string; view?: "detail" | "sticky" }) {
   if (view === "sticky") return <IconButton icon={Bookmark} label="Хадгалах" pressed={active} {...props} />;
   return <JobSaveButton saved={active} {...props} />;
 }
-export function Follow({ id, withIcon, size }: { id: string; withIcon?: boolean; size?: "md" }) {
+export function Follow({ id, ...view }: { id: string } & Pick<FollowButtonProps, "withIcon" | "primary" | "size">) {
   const { active, ...props } = useToggle("follows", id);
-  return <FollowButton following={active} withIcon={withIcon} size={size} {...props} />;
+  return <FollowButton following={active} {...view} {...props} />;
 }

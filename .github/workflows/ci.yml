@@ -1,4 +1,4 @@
-# CI: PR бүрт API гэрээ (Redocly lint, төрөл шинэ эсэх) → lint → typecheck → test → build. 8-р үе шатанд e2e, a11y-аар өргөтгөнө.
+# CI: PR бүрт API гэрээ (Redocly lint, төрөл шинэ эсэх) → lint → typecheck → test → build, зэрэг нь E2E build → E2E (3 хөтөч) + axe + дэлгэцийн зураг.
 name: CI
 
 on:
@@ -39,3 +39,70 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Staging тохиргоо, тогтмол огноотой build-ийг нэг удаа хийж, E2E job-ууд хуваалцана.
+  e2e-build:
+    name: E2E build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run e2e:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-build
+          path: |
+            .next
+            !.next/cache
+          include-hidden-files: true
+          retention-days: 1
+
+  e2e:
+    name: E2E · ${{ matrix.name }}
+    needs: e2e-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: chromium, browser: chromium, projects: "--project=chromium-*" }
+          - { name: firefox, browser: firefox, projects: "--project=firefox-*" }
+          - { name: webkit, browser: webkit, projects: "--project=webkit-*" }
+          - { name: axe, browser: chromium, projects: "--project=a11y" }
+          - { name: visual, browser: chromium, projects: "--project=visual" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: e2e-build
+          path: .next
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test ${{ matrix.projects }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ matrix.name }}
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
+      # Шинэ эсвэл өөрчлөгдсөн дэлгэцийн зураг: artboard-той тулгаад tests/e2e/__screenshots__-д хуулна.
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && matrix.name == 'visual' }}
+        with:
+          name: screenshots
+          path: tests/e2e/__screenshots__
+          if-no-files-found: ignore
+          retention-days: 7

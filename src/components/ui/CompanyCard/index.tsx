@@ -28,15 +28,17 @@ export interface FollowButtonProps
   following: boolean;
   /** Дүрстэй (`plus` / `check`): байгууллагын хуудасны толгой, «Хадгалсан» хуудас. */
   withIcon?: boolean;
+  /** Байгууллагын хуудасны толгойд гол үйлдэл (`hr-btn--pri`). Дагасны дараа `sec`. */
+  primary?: boolean;
 }
 
 /**
  * Дагах товч (`hr-btn--sec`, анхдагч sm). Server/client аль алинд нь ажиллана: дарах үйлдэл (`onClick`)-ийг
  * client талын эх компонент өгнө. Дүрсийг children-ээр зурдаг тул server-ээс дамжуулахад аюулгүй.
  */
-export function FollowButton({ following, withIcon = false, size = "sm", ...rest }: FollowButtonProps) {
+export function FollowButton({ following, withIcon = false, primary = false, size = "sm", ...rest }: FollowButtonProps) {
   return (
-    <Button {...rest} variant="sec" size={size} pressed={following}>
+    <Button {...rest} variant={primary && !following ? "pri" : "sec"} size={size} pressed={following}>
       {withIcon && <Icon icon={following ? Check : Plus} />}
       {following ? "Дагаж байна" : "Дагах"}
     </Button>

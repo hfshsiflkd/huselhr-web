@@ -1,5 +1,6 @@
 import { HomeBand, HomeRail, HomeResultsFallback } from "@/components/home/HomeSections";
 import { JobFiltersProvider } from "@/components/home/JobFiltersContext";
+import { OfflineFallback } from "@/components/layout/Offline";
 import styles from "@/components/home/home.module.css";
 import { cx } from "@/lib/cx";
 
@@ -9,12 +10,14 @@ import { cx } from "@/lib/cx";
  */
 export default function HomeLoading() {
   return (
-    <JobFiltersProvider>
-      <HomeBand />
-      <div className={cx(styles.wrap, styles.home)}>
-        <HomeResultsFallback />
-        <HomeRail />
-      </div>
-    </JobFiltersProvider>
+    <OfflineFallback>
+      <JobFiltersProvider>
+        <HomeBand />
+        <div className={cx(styles.wrap, styles.home)}>
+          <HomeResultsFallback />
+          <HomeRail />
+        </div>
+      </JobFiltersProvider>
+    </OfflineFallback>
   );
 }

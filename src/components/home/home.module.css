@@ -478,3 +478,10 @@
     display: inline;
   }
 }
+
+/* 320px (WCAG 1.4.10 Reflow, 200% томруулалт): түргэн шүүлтүүр нэг мөрөнд багтахгүй. */
+@media (max-width: 359px) {
+  .quick {
+    flex-wrap: wrap;
+  }
+}

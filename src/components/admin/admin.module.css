@@ -5,10 +5,11 @@
   min-height: 100vh;
   background: var(--surface-page);
 }
-.header {
+/* SiteHeader, Panel, Chat-ийн module-тэй хамт хэрэглэдэг анги: production-д файлын дараалал баталгаагүй тул .app-аар давуу болгоно. */
+.app .header {
   border-bottom: 3px solid var(--cta);
 }
-.wide {
+.app .wide {
   max-width: none;
 }
 .role {
@@ -123,7 +124,7 @@
   white-space: nowrap;
 }
 .late,
-.statBad {
+.app .statBad {
   color: var(--bad);
 }
 .stats {
@@ -381,7 +382,7 @@ a.stat:hover {
   padding: var(--space-16) var(--space-24);
   border-bottom: 1px solid var(--line);
 }
-.log {
+.app .log {
   flex: 1 1 auto;
 }
 .reply {

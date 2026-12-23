@@ -351,17 +351,12 @@
 .preference + .preference {
   border-top: 1px solid var(--line);
 }
-.details summary::after {
-  content: "";
-  width: var(--space-8);
-  height: var(--space-8);
-  border-right: 2px solid var(--ink-3);
-  border-bottom: 2px solid var(--ink-3);
-  transform: rotate(45deg);
+.details summary svg {
   flex: none;
+  color: var(--muted);
 }
-.details[open] summary::after {
-  transform: rotate(225deg);
+.details[open] summary svg {
+  transform: rotate(180deg);
 }
 
 .entry + .entry {

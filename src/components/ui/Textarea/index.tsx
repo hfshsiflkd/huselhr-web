@@ -54,13 +54,13 @@ export function Textarea({
   let message: ReactNode = hint;
   if (saveStatus === "saving") {
     message = (
-      <span className="hr-x-hint-busy">
+      <span className="hr-x-hint-busy hr-x-save">
         <Spinner />
         {savingText}
       </span>
     );
   } else if (saveStatus === "saved") {
-    message = savedText;
+    message = <span className="hr-x-save">{savedText}</span>;
   } else if (maxLength !== undefined) {
     const counter = `${length} / ${maxLength}`;
     message = isPresent(hint) ? (

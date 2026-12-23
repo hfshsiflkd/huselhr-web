@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Circle, CircleCheck, Search } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Search } from "lucide-react";
 import { useAuth } from "@/components/auth/context";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -34,9 +34,7 @@ export function Overview() {
         <h1 className="page-title-sm">Сайн байна уу, {name?.endsWith("]") ? "[НЭР]" : name || "Ажил горилогч"}</h1>
         <p className={"body " + s.ink + " " + s.mt4}>
           Хайж буй ажил:{" "}
-          <b>
-            {p.desiredJob.label} · {p.location.label}
-          </b>
+          <b>{p.desiredJob.label}</b> · {p.location.label}
         </p>
         <ol className={"caption " + s.steps}>
           {["Анкетаа бөглөнө", "Зар сонгоно", "Анкетаа илгээнэ", "Ажил олгогч холбогдоно"].map((label, i) => (
@@ -77,7 +75,7 @@ export function Overview() {
             {p.completenessItems.map((item) => (
               <li key={item.key}>
                 <span className={item.done ? s.done : s.muted}>
-                  <Icon icon={item.done ? CircleCheck : Circle} size={20} />
+                  <Icon icon={item.done ? CircleCheck : CircleAlert} />
                 </span>
                 <span className={"body " + s.grow + (item.done ? " " + s.dim : "")}>
                   {item.label}
