@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useUpdateProfileStatus } from "@/lib/api/queries/seeker";
 import type { Profile } from "@/lib/api/schema";
-import s from "./Panel.module.css";
+import s from "@/components/dashboard/Panel.module.css";
 export const statusLabel = (p: Profile) => (p.status === "active" ? "Идэвхтэй" : "Идэвхгүй");
 export function ProfileActions({ profile, extend = false }: { profile: Profile; extend?: boolean }) {
   const mutation = useUpdateProfileStatus();

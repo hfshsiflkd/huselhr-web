@@ -36,10 +36,16 @@ export function uploadHint(kind: UploadKind): string {
   return `${limit.formats.map((f) => f.toUpperCase()).join(", ")} · ${formatMegabytes(limit.maxBytes)} хүртэл`;
 }
 
-export function cvValidationError(file: Pick<File, "name" | "size" | "type">) {
-  const limit = uploadLimits.cv;
-  const ext = limit.formats.findIndex((value) => file.name.toLowerCase().endsWith("." + value));
-  if (ext < 0 || (file.type && file.type !== limit.mimeTypes[ext]))
-    return "Файлын төрөл тохирохгүй байна. " + uploadHint("cv");
-  if (!file.size || file.size > limit.maxBytes) return "Файлын хэмжээ тохирохгүй байна. " + uploadHint("cv");
+/** Сонгосон файлын өргөтгөл, төрөл, хэмжээ. Зөв бол undefined. */
+export function uploadError(kind: UploadKind, file: Pick<File, "name" | "size" | "type">): string | undefined {
+  const limit = uploadLimits[kind];
+  const formats: readonly string[] = limit.formats;
+  const ext = formats.findIndex((value) => file.name.toLowerCase().endsWith("." + value));
+  if (ext < 0 || (file.type && file.type !== limit.mimeTypes[ext])) return "Файлын төрөл тохирохгүй байна. " + uploadHint(kind);
+  if (!file.size || file.size > limit.maxBytes) return "Файлын хэмжээ тохирохгүй байна. " + uploadHint(kind);
+}
+
+/** `input[type=file]`-ийн `accept`: «.png,.jpg,.svg». */
+export function uploadAccept(kind: UploadKind): string {
+  return uploadLimits[kind].formats.map((format) => "." + format).join(",");
 }

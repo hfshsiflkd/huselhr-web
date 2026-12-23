@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Sheet } from "@/components/ui/Sheet";
+import { employerSections } from "@/components/employer/nav";
 import { sections } from "@/components/seeker/nav";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -19,13 +20,19 @@ export interface MenuSheetProps {
   trigger: ReactNode;
 }
 
-/** Цэсний Sheet (Dlg-Menu-M · Зочин). Холбоос дарахад хаагдана. */
+/** Цэсний Sheet (Dlg-Menu-M · Зочин; нэвтэрсэн хэрэглэгчид самбарын хэсгүүд нэмэгдэнэ, D-009, D-011). Холбоос дарахад хаагдана. */
 export function MenuSheet({ trigger }: MenuSheetProps) {
   const auth = useAuth();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const seeker = auth?.user?.role === "seeker" ? auth.user : null;
+  const user = auth?.user;
+  const dashboard =
+    user?.role === "seeker"
+      ? { label: "Миний самбар", items: sections(user.counts) }
+      : user?.role === "employer"
+        ? { label: "Ажил олгогчийн самбар", items: employerSections(user.counts) }
+        : null;
   const hrefs = menuSheetLinks.map((link) => link.href);
 
   return (
@@ -33,9 +40,9 @@ export function MenuSheet({ trigger }: MenuSheetProps) {
       <Sheet.Trigger asChild>{trigger}</Sheet.Trigger>
       <Sheet.Content title="Цэс">
         <Sheet.Body>
-          {seeker && (
-            <nav className={`hr-menu ${styles.nav}`} aria-label="Миний самбар">
-              {sections(seeker.counts).map(({ href, label, badge }) => (
+          {dashboard && (
+            <nav className={`hr-menu ${styles.nav}`} aria-label={dashboard.label}>
+              {dashboard.items.map(({ href, label, badge }) => (
                 <Link
                   key={href}
                   href={href}
@@ -64,7 +71,7 @@ export function MenuSheet({ trigger }: MenuSheetProps) {
             ))}
           </nav>
           <div className={styles.actions}>
-            {seeker ? (
+            {dashboard ? (
               <Button
                 variant="sec"
                 block
@@ -75,8 +82,8 @@ export function MenuSheet({ trigger }: MenuSheetProps) {
               >
                 Гарах
               </Button>
-            ) : auth?.user ? (
-              <ButtonLink href={dashboards[auth.user.role]} variant="sec" block onClick={close}>
+            ) : user ? (
+              <ButtonLink href={dashboards[user.role]} variant="sec" block onClick={close}>
                 Самбар
               </ButtonLink>
             ) : (
@@ -88,7 +95,7 @@ export function MenuSheet({ trigger }: MenuSheetProps) {
               </>
             )}
           </div>
-          {!seeker && (
+          {!dashboard && (
             <p className={`caption ${styles.note}`}>
               Ажил олгогч уу?{" "}
               <Link href={postJobHref} onClick={close}>

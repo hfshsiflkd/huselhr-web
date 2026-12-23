@@ -13,7 +13,7 @@ import { ApiError } from "@/lib/api/errors";
 import type { Profile } from "@/lib/api/schema";
 import { PanelState, missingProfile } from "./shared";
 import { ProfileActions, statusLabel } from "./ProfileActions";
-import s from "./Panel.module.css";
+import s from "@/components/dashboard/Panel.module.css";
 
 const preferences = [
   ["sms", "SMS мэдэгдэл", "Ярилцлагын санал, өргөдлийн хариу"],

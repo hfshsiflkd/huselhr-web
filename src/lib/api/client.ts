@@ -4,7 +4,7 @@
  */
 import createClient from "openapi-fetch";
 import { networkError, toApiError, unwrap } from "./errors";
-import type { CvFile, paths } from "./schema";
+import type { CvFile, LogoFile, paths } from "./schema";
 
 export const API_PREFIX = "/api/v1";
 
@@ -51,11 +51,15 @@ export const api = createClient<paths>({
 
 export { unwrap };
 
-/** Fetch илгээсэн байтын явцыг мэдээлдэггүй тул CV-д XHR хэрэглэнэ. */
-export function uploadCv(file: File, progress: (percent: number) => void, retry = true): Promise<CvFile> {
+interface Uploads {
+  "/me/profile/cv": CvFile;
+  "/employer/org/logo": LogoFile;
+}
+
+/** Fetch илгээсэн байтын явцыг мэдээлдэггүй тул файлд XHR хэрэглэнэ. */
+export function uploadFile<P extends keyof Uploads & keyof paths>(path: P, file: File, progress: (percent: number) => void, retry = true): Promise<Uploads[P]> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    const path = "/me/profile/cv" satisfies keyof paths;
     xhr.open("POST", API_PREFIX + path);
     xhr.responseType = "json";
     xhr.upload.onprogress = (e) => {
@@ -69,11 +73,23 @@ export function uploadCv(file: File, progress: (percent: number) => void, retry 
       }
       const error = toApiError(xhr.status, xhr.response);
       if (xhr.status === 401 && retry && recover) {
-        recover(false).then((ok) => (ok ? resolve(uploadCv(file, progress, false)) : reject(error)), reject);
+        recover(false).then((ok) => (ok ? resolve(uploadFile(path, file, progress, false)) : reject(error)), reject);
       } else reject(error);
     };
     const body = new FormData();
     body.append("file", file);
     xhr.send(body);
   });
+}
+
+export type DownloadPath = "/employer/org/contract";
+
+/** Файл татах. Алдаа гарвал JSON биеийг файл болгож хадгалахгүй, ApiError шиднэ. */
+export async function downloadFile(path: DownloadPath, fileName: string): Promise<void> {
+  const blob = await unwrap(api.GET(path, { parseAs: "blob" }));
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob as Blob);
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 0);
 }

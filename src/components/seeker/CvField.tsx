@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FileUpload } from "@/components/ui/FileUpload";
 import { useToast } from "@/components/ui/Toast";
-import { cvValidationError, uploadHint, uploadLimits } from "@/config/uploads";
+import { uploadAccept, uploadError, uploadHint } from "@/config/uploads";
 import { useDeleteCv, useUploadCv } from "@/lib/api/queries/seeker";
 import { formatDate } from "@/lib/format/date";
 import type { CvFile } from "@/lib/api/schema";
@@ -15,7 +15,7 @@ export function CvField({ file, disabled }: { file: CvFile | null; disabled: boo
   const [error, setError] = useState<string>();
   const [removing, setRemoving] = useState(false);
   function select(f: File) {
-    const problem = cvValidationError(f);
+    const problem = uploadError("cv", f);
     setError(problem);
     if (problem || upload.isPending) return;
     setProgress(0);
@@ -46,7 +46,7 @@ export function CvField({ file, disabled }: { file: CvFile | null; disabled: boo
   if (upload.isPending) return <FileUpload state="uploading" fileName={upload.variables.name} progress={progress} />;
   const props = {
     onFileSelect: select,
-    accept: uploadLimits.cv.formats.map((f) => "." + f).join(","),
+    accept: uploadAccept("cv"),
     meta: uploadHint("cv"),
   };
   if (error)

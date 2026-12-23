@@ -36,7 +36,7 @@ function resolvePointer(pointer: string): unknown {
 }
 
 /** Гэрээнд бичигдсэн хариуны JSON Pointer (status → `4XX` → `default`). */
-function responsePointer(method: string, templatePath: string, status: number): { pointer: string; json: boolean } | null {
+function responsePointer(method: string, templatePath: string, status: number): { pointer: string; json: boolean; types: string[] } | null {
   const base = `/paths/${escape(templatePath)}/${method.toLowerCase()}/responses`;
   const responses = resolvePointer(base) as Json | undefined;
   if (!responses) return null;
@@ -47,7 +47,7 @@ function responsePointer(method: string, templatePath: string, status: number): 
   if (typeof ref === "string") pointer = ref.slice(1);
   const response = resolvePointer(pointer) as Json;
   const content = response.content as Json | undefined;
-  return content?.["application/json"] ? { pointer: `${pointer}/content/application~1json/schema`, json: true } : { pointer, json: false };
+  return content?.["application/json"] ? { pointer: `${pointer}/content/application~1json/schema`, json: true, types: [] } : { pointer, json: false, types: Object.keys(content ?? {}) };
 }
 
 export class ContractError extends Error {}
@@ -81,7 +81,8 @@ export async function call<T = Json>(method: HttpMethod, pathAndQuery: string, o
   const apiPath = url.pathname.replace(/^\/api\/v1/, "");
   const response = await handleMock(request, apiPath, { dev: true, delay: false });
   const text = await response.text();
-  const data = (text ? JSON.parse(text) : undefined) as T;
+  const type = response.headers.get("content-type")?.split(";")[0] ?? "";
+  const data = (text && type === "application/json" ? JSON.parse(text) : text || undefined) as T;
   const match = matchOperation(method, apiPath);
   const operation = match ? `${match.operation.method} ${match.operation.path}` : `${method} ${apiPath}`;
   if (!options.skipContract) {
@@ -94,8 +95,8 @@ export async function call<T = Json>(method: HttpMethod, pathAndQuery: string, o
       if (!validate(data)) {
         throw new ContractError(`${operation} ${response.status}: гэрээнд таарахгүй\n${ajv.errorsText(validate.errors, { separator: "\n" })}\n${text.slice(0, 500)}`);
       }
-    } else if (text) {
-      throw new ContractError(`${operation} ${response.status}: бие хоосон байх ёстой`);
+    } else if (text && !spec.types.includes(type)) {
+      throw new ContractError(`${operation} ${response.status}: бие хоосон эсвэл ${spec.types.join(", ") || "—"} байх ёстой (${type})`);
     }
     if (!covered.has(operation)) covered.set(operation, new Set());
     covered.get(operation)!.add(response.status);

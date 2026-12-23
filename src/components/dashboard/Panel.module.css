@@ -41,6 +41,9 @@
   font-weight: 700;
   flex: none;
 }
+.square {
+  border-radius: var(--radius-md);
+}
 .compact {
   display: none;
 }
@@ -133,6 +136,43 @@
 }
 .formGrid {
   gap: var(--space-16);
+}
+.four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  margin-top: var(--space-16);
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint-2);
+  color: var(--brand);
+}
+.overline {
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+/* 44px товших талбай, картын өндөр artboard-ын 32px мөртэй ижил. */
+.statLink {
+  margin-block: calc(var(--space-8) * -1) calc(var(--space-4) * -1);
+}
+.noticeHead {
+  padding: var(--space-16) var(--space-24);
 }
 .wide {
   grid-column: 1/-1;
@@ -234,6 +274,9 @@
     gap: var(--space-16);
     padding-inline: var(--space-24);
   }
+  .four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .sidebar {
     display: none;
   }
@@ -243,6 +286,10 @@
   .compact :global(.hr-tabs) {
     gap: var(--space-24);
   }
+  /* 5 таб + «Бусад»: нарийн таблетад тоотой нь хуудаснаас халихгүйн тулд зай багасна. */
+  .tight :global(.hr-tabs) {
+    gap: clamp(0px, calc((100vw - 760px) / 5), var(--space-24));
+  }
 }
 @media (max-width: 767px) {
   .layout {
@@ -250,10 +297,14 @@
   }
   .two,
   .three,
+  .cards,
   .formGrid,
   .kv {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-16);
+  }
+  .four {
+    gap: var(--space-12);
   }
   .kv {
     gap: 0;

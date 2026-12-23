@@ -15,8 +15,8 @@ import { formatDateTime, formatRelativeDate, formatDeadline } from "@/lib/format
 import { ApiError } from "@/lib/api/errors";
 import type { Offer, OfferDeclineReason } from "@/lib/api/schema";
 import { PanelState } from "./shared";
-import { List, Empty, Pager, usePaging } from "./List";
-import s from "./Panel.module.css";
+import { List, Empty, Pager, usePaging } from "@/components/dashboard/List";
+import s from "@/components/dashboard/Panel.module.css";
 
 export function Offers() {
   const { params, setPage } = usePaging();

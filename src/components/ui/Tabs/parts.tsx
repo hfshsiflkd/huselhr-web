@@ -187,7 +187,7 @@ export function TabsNav({
                     <span className="hr-sr">Бусад:</span> {currentInOverflow.label}
                   </>
                 ) : (
-                  "Бусад"
+                  `Бусад (${overflow.length})`
                 )}
                 <Icon icon={ChevronDown} />
               </Menu.Trigger>

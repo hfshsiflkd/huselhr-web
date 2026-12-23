@@ -1,6 +1,6 @@
 /** Ажил олгогч: бүртгэл, байгууллага, зар, өргөдөл, горилогчийн сан, статистик, мессеж, тусгай хүсэлт, санал хүсэлт. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, unwrap } from "../client";
+import { api, downloadFile, unwrap, uploadFile, type DownloadPath } from "../client";
 import { qk } from "./keys";
 import type { BodyOf, QueryOf } from "./types";
 
@@ -18,8 +18,29 @@ export function useEmployerOrg() {
 }
 
 export function useUpdateEmployerOrg() {
-  const invalidate = useInvalidateEmployer();
-  return useMutation({ mutationFn: (body: BodyOf<"/employer/org", "put">) => unwrap(api.PUT("/employer/org", { body })), onSuccess: invalidate });
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: BodyOf<"/employer/org", "put">) => unwrap(api.PUT("/employer/org", { body })),
+    onSuccess: (org) => client.setQueryData(qk.employer.org(), org),
+  });
+}
+
+/** Лого шууд солигдоно: байгууллага ба толгойн session-ийг шинэчилнэ. */
+export function useUploadLogo(progress: (percent: number) => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => uploadFile("/employer/org/logo", file, progress),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: qk.employer.org() });
+      void client.invalidateQueries({ queryKey: qk.me.session() });
+      void client.invalidateQueries({ queryKey: qk.companies.all });
+    },
+  });
+}
+
+/** Файлыг татаж хадгална. `fileName`-д хувийн мэдээлэл оруулахгүй. */
+export function useDownload() {
+  return useMutation({ mutationFn: ({ path, fileName }: { path: DownloadPath; fileName: string }) => downloadFile(path, fileName) });
 }
 
 export function useEmployerJobs(query: QueryOf<"/employer/jobs"> = {}) {

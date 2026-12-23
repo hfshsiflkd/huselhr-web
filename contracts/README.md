@@ -1,10 +1,10 @@
 # API гэрээ (v0)
 
-`openapi.yaml`: OpenAPI 3.1, 68 үйлдэл:
+`openapi.yaml`: OpenAPI 3.1, 70 үйлдэл:
 
 - 59 нь `design/API-ENDPOINTS.md`-ээс;
 - 1 нь нэмэлт: `GET /employer/jobs/{id}` (зар засах маягтыг бөглөхөд хэрэгтэй);
-- 8 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
+- 10 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
 
 Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрчлөгдөж болно.
 
@@ -101,18 +101,19 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
 | `POST /me/profile/cv` | Seeker-Profile, Dlg-Apply | `multipart/form-data`, `file`. PDF, DOC, DOCX · 5MB |
 | `DELETE /me/profile/cv` | Seeker-Profile | CV-г анкетаас хасна |
 | `PATCH /me/alerts/{id}` | Seeker-Alerts | Асаах/унтраах (`enabled`), давтамж, суваг |
+| `POST /employer/org/logo` | Emp-Org | `multipart/form-data`, `file`. PNG, JPG, SVG · 2MB. Шууд солигдоно |
+| `GET /employer/org/contract` | Emp-Contract | Зөвшөөрсөн гэрээний PDF (`application/pdf`) |
 | `POST /admin/messages/{id}/replies` | Adm-Messages | Хариулт → харилцаа `answered`, нөгөө талд мэдэгдэл |
 
 ## Backend-ээс асуух
 
-- Дээрх 8 санал болгосон endpoint-ыг батлах эсвэл өөр хэлбэр санал болгох.
+- Дээрх 10 санал болгосон endpoint-ыг батлах эсвэл өөр хэлбэр санал болгох.
 - **Өдрийн цалин**: `salaryMin/salaryMax` шүүлт, `sort=salary` эрэмбэд өдрийн цалинг (`period: day`) сард хэрхэн
   шилжүүлэх вэ? Mock одоогоор ×22 (сард 22 ажлын өдөр) гэж таамагласан. Artboard-д энэ дүрэм бичигдээгүй.
 - **Түр зогссон зар** (D-006): `GET /jobs/{id}` нь `paused` зарыг бүх хүнд «Энэ зар түр зогссон» мэдэгдэлтэй буцаана
   (mock, гэрээ). 404 буцаах уу? Хуучин линк, хадгалсан зар эвдрэхгүйн тулд харуулахыг санал болгож байна.
 - Ноорог зарыг тусад нь (`EmployerJobDraft`) хадгалах уу, нэг хүснэгтэд `status: draft`-аар уу (гэрээнд ялгаа гарахгүй).
 - `GET /employer/applications/{id}` (нэг өргөдлийн дэлгэрэнгүй) хэрэгтэй эсэх.
-- Байгууллагын лого байршуулах endpoint (Emp-Org): `EmployerOrg.logoUrl` бий, upload endpoint байхгүй.
 - `design/API-ENDPOINTS.md`-д цалингийн `period`-д `hour` хэвээр байна (D-002-оор хассан). Тэр файлыг бид засахгүй
   (design/ зөвхөн унших), backend-д мэдэгдэнэ.
 
@@ -124,3 +125,9 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
   DELETE хүсэлтийн биеийг backend ба дамжуулагч дэмжих эсэхийг батлуулна.
 - `POST /me/offers/{id}/propose` («Өөр цаг санал болгох»): санал `new` төлөвтэй хэвээр, `candidateSlot` хадгалагдана. Ажил олгогч
   энэ цагийг хэрхэн батлах (шинэ санал илгээх үү, тусдаа «зөвшөөрөх» үйлдэл үү), `respondBy` сунгагдах эсэхийг тохирно.
+
+### 6-р үе шатны гэрээний санал
+
+- `POST /employer/org/logo`: SVG доторх скриптийг backend цэвэрлэх үү? Frontend логог зөвхөн `<img>`-ээр харуулна. `PUT /employer/org`-д
+  `logoUrl` орхивол одоогийн лого хэвээр.
+- `GET /employer/org/contract`: зөвшөөрсөн хувилбарыг (код, огноо, хэн) PDF болгож өгөх үү, эсвэл бүх байгууллагад ижил загвар файл уу?

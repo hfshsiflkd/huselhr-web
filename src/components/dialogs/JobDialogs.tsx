@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useApplyToJob, useJob, useReportJob } from "@/lib/api/queries/public";
 import { useProfile, useUploadCv } from "@/lib/api/queries/seeker";
 import type { JobReportInput } from "@/lib/api/schema";
-import { cvValidationError, uploadHint, uploadLimits } from "@/config/uploads";
+import { uploadAccept, uploadError, uploadHint } from "@/config/uploads";
 import { closeDialog } from "./navigation";
 import { Window } from "./Window";
 import s from "./dialogs.module.css";
@@ -32,7 +32,7 @@ export function Apply({ id }: { id: string }) {
   const title = "Анкет илгээх";
   function select(file: File) {
     if (busy) return;
-    const problem = cvValidationError(file);
+    const problem = uploadError("cv", file);
     if (problem) {
       setFileError(problem);
       return;
@@ -109,7 +109,7 @@ export function Apply({ id }: { id: string }) {
             </Link>
           </div>
           <FileUpload
-            accept={uploadLimits.cv.formats.map((x) => "." + x).join(",")}
+            accept={uploadAccept("cv")}
             onFileSelect={select}
             {...(fileError
               ? { state: "error" as const, error: fileError }

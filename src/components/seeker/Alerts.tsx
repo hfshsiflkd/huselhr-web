@@ -9,9 +9,9 @@ import { useUndoRemoval } from "@/components/dialogs/useUndoRemoval";
 import { useAlerts, useUpdateAlert } from "@/lib/api/queries/seeker";
 import { usePendingRemovals } from "@/lib/api/queries/removal";
 import type { Alert } from "@/lib/api/schema";
-import { List, Empty, Pager, usePaging } from "./List";
+import { List, Empty, Pager, usePaging } from "@/components/dashboard/List";
 import { PanelState } from "./shared";
-import s from "./Panel.module.css";
+import s from "@/components/dashboard/Panel.module.css";
 const frequency = { daily: "Өдөр бүр", weekly: "7 хоног бүр", instant: "Шууд" };
 export function Alerts() {
   const { params, setPage } = usePaging();

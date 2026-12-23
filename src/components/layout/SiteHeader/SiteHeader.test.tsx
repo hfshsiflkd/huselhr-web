@@ -1,8 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteHeader } from "./index";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/employers" }));
+const path = vi.hoisted(() => ({ current: "" }));
+vi.mock("next/navigation", () => ({ usePathname: () => path.current }));
+beforeEach(() => {
+  path.current = "/employers";
+});
 
 describe("SiteHeader", () => {
   it("лого, үндсэн цэс, нэвтрэх ба зар оруулах холбоостой", () => {
@@ -25,5 +29,15 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: "Ажил олгогчид" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Ажлын зар" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("button", { name: "Цэс" })).toHaveAttribute("aria-haspopup", "dialog");
+  });
+
+  it.each([
+    ["/employer/org", "Ажил олгогчид"],
+    ["/me/offers", "Ажлын зар"],
+  ])("самбарт (%s) «%s» хэсэг идэвхтэй, хуудас өөрөө биш тул aria-current=true", (pathname, section) => {
+    path.current = pathname;
+    render(<SiteHeader />);
+    const current = screen.getAllByRole("link").filter((link) => link.hasAttribute("aria-current"));
+    expect(current.map((link) => [link.textContent, link.getAttribute("aria-current")])).toEqual([[section, "true"]]);
   });
 });

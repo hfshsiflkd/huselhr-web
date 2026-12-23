@@ -11,7 +11,7 @@ import { useProfile, useMatchingJobs } from "@/lib/api/queries/seeker";
 import { formatDeadline } from "@/lib/format/date";
 import { Jobs, PanelState, Progress, missingProfile } from "./shared";
 import { ProfileActions, statusLabel } from "./ProfileActions";
-import s from "./Panel.module.css";
+import s from "@/components/dashboard/Panel.module.css";
 
 export function Overview() {
   const profile = useProfile();

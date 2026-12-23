@@ -1,7 +1,7 @@
 /** Горилогчийн endpoint: profile, applications, saved, alerts, notifications, offers. */
 import type { Alert, CompletenessItem, CvFile, MatchingJobPage, Profile, ProfileStatus, SeekerApplicationPage } from "@/lib/api/schema";
 import { consumeCode, issueCode, sessionCookie } from "./auth";
-import { formatMegabytes, uploadLimits } from "@/config/uploads";
+import { readUpload } from "../files";
 import { nextId, toUbIso, type MockApplication, type MockCandidate, type MockDb, type MockProfile, type MockUser } from "../db";
 import { conflict, fail, forbidden, json, noContent, notFound, pageParams, paginate, assertNoFieldErrors, queryEnum, requireUser, type MockContext } from "../http";
 import { asObject, FormCheck, MSG } from "../validate";
@@ -227,21 +227,8 @@ function criteriaFromBody(db: MockDb, form: FormCheck): Alert["criteria"] | null
 
 /** multipart `file` → CvFile (формат, хэмжээг src/config/uploads.ts-ээр шалгана). */
 async function readCvUpload(ctx: MockContext): Promise<CvFile> {
-  const limit = uploadLimits.cv;
-  let file: FormDataEntryValue | null = null;
-  try {
-    file = (await ctx.request.formData()).get("file");
-  } catch {
-    file = null;
-  }
-  if (!file || typeof file === "string") throw fail(400, "VALIDATION_FAILED", "Мэдээллээ шалгана уу.", { fields: { file: "Файлаа сонгоно уу." } });
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  const format = (limit.formats as readonly string[]).includes(extension) ? (extension as CvFile["format"]) : null;
-  const fields: Record<string, string> = {};
-  if (!format) fields.file = `Зөвхөн ${limit.formats.map((f) => f.toUpperCase()).join(", ")} файл байршуулна.`;
-  else if (file.size > limit.maxBytes) fields.file = `Файлын хэмжээ ${formatMegabytes(limit.maxBytes)}-аас ихгүй байна (${formatMegabytes(file.size)}).`;
-  assertNoFieldErrors(fields);
-  return { id: nextId(ctx.db, "cv"), fileName: file.name.slice(0, 200), format: format!, sizeBytes: file.size, uploadedAt: iso(ctx.now), url: null };
+  const { file, format } = await readUpload(ctx, "cv");
+  return { id: nextId(ctx.db, "cv"), fileName: file.name.slice(0, 200), format: format as CvFile["format"], sizeBytes: file.size, uploadedAt: iso(ctx.now), url: null };
 }
 
 export const seekerRoutes: MockRoutes = {

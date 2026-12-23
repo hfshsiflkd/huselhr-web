@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Гэрээний тест: mock-ийн бүх 67 үйлдлийн хариу (амжилт ба алдаа) contracts/openapi.yaml-ийн схемд таарна.
+ * Гэрээний тест: mock-ийн бүх үйлдлийн хариу (амжилт ба алдаа) contracts/openapi.yaml-ийн схемд таарна.
  * `call()` хариу бүрийг гэрээгээр шалгадаг тул энд зөвхөн статус ба гол утгыг шалгана.
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -262,6 +262,21 @@ describe("ажил олгогч", () => {
     expect((await call("GET", "/employer/org", { cookie: seeker })).status).toBe(403);
     expect((await call("PUT", "/employer/org", { body: ORG, cookie: employer })).status).toBe(200);
     expect((await call("PUT", "/employer/org", { body: { ...ORG, email: "буруу" }, cookie: employer })).status).toBe(400);
+  });
+
+  it("лого, гэрээний файл", async () => {
+    const before = await call<{ logoUrl: string }>("GET", "/employer/org", { cookie: employer });
+    expect((await call<{ logoUrl: string }>("PUT", "/employer/org", { body: ORG, cookie: employer })).data.logoUrl).toBe(before.data.logoUrl);
+    const uploaded = await call<{ logoUrl: string }>("POST", "/employer/org/logo", { body: cvForm("logo.png", 10, "image/png"), cookie: employer });
+    expect(uploaded.status).toBe(201);
+    expect(uploaded.data.logoUrl).toMatch(/^data:image\/png;base64,/);
+    expect((await call("GET", "/employer/org", { cookie: employer })).data).toMatchObject({ logoUrl: uploaded.data.logoUrl });
+    expect((await call("POST", "/employer/org/logo", { body: cvForm("logo.gif", 10, "image/gif"), cookie: employer })).status).toBe(400);
+    expect((await call("POST", "/employer/org/logo", { body: cvForm("logo.svg", uploadLimits.logo.maxBytes + 1, "image/svg+xml"), cookie: employer })).status).toBe(400);
+    const pdf = await call<string>("GET", "/employer/org/contract", { cookie: employer });
+    expect(pdf.data).toMatch(/^%PDF-/);
+    expect(pdf.headers.get("content-disposition")).toBe('attachment; filename="geree.pdf"');
+    expect((await call("GET", "/employer/org/contract", { cookie: seeker })).status).toBe(403);
   });
 
   it("зар", async () => {

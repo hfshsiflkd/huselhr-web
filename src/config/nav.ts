@@ -122,7 +122,7 @@ export interface MenuSheetLink extends NavLink {
   icon: LucideIcon;
 }
 
-/** Цэсний Sheet (Dlg-Menu-M · Зочин). Нэвтэрсэн хэрэглэгчийн агуулга 5, 6-р үе шатанд (D-001 «Нээлттэй»). */
+/** Цэсний Sheet-ийн нийтийн холбоосууд (Dlg-Menu-M). Нэвтэрсэн хэрэглэгчийн хэсгүүдийг MenuSheet нэмнэ (D-009, D-011). */
 export const menuSheetLinks: MenuSheetLink[] = [
   { label: "Ажлын зар", href: "/", icon: Briefcase },
   { label: "Ажил олгогчид", href: "/employers", icon: Building2 },
