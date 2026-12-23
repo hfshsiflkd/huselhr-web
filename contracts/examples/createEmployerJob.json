@@ -23,7 +23,8 @@
         "Харилцагчдаар үйлчлэх",
         "Захиалга авах"
       ],
-      "termsAccepted": true
+      "termsAccepted": true,
+      "draft": false
     }
   },
   "response": {

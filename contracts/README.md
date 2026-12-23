@@ -13,10 +13,16 @@ Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрч
 | `npm run api:lint` | Redocly lint (`redocly.yaml`, telemetry унтраалттай) |
 | `npm run api:types` | `src/lib/api/schema.d.ts`-ийг дахин үүсгэнэ (openapi-typescript) |
 | `npm run api:check` | `schema.d.ts` гэрээтэй таарч байгаа эсэх (CI-д ажиллана) |
+| `npm run api:usage` | Код дахь дуудлага бүр гэрээнд байгаа эсэх. Хэрэглэгдээгүй үйлдэл `x-unused: true` байх ёстой (CI-д ажиллана) |
+| `npm run api:examples` | `contracts/examples/*.json`-ийг mock-оос дахин үүсгэнэ. `npm test` зөрүүг алдаа гэж үзнэ |
+| `npm run api:docs` | `docs/api.html` (Redocly). Build-ийн хэсэг биш |
 | `npm run api:prism` | Prism mock сервер, порт 4010 (суулгалгүй, `npm exec`-ээр, хувилбар 5.16.0 тогтмол) |
 
 Гэрээ өөрчлөгдвөл: `openapi.yaml` засна → `npm run api:types` → `npx vitest run src/mocks src/lib/api` (mock хариу бүр
-гэрээний schema-тай таарч байгааг шалгана).
+гэрээний schema-тай таарч байгааг шалгана) → `npm run api:examples` → `npm run api:docs`.
+
+`examples/` дахь хүсэлт, хариу бүр mock fixture-ээс гарсан бөгөөд `openapi.yaml`-д `$ref`-ээр холбогдсон. Redocly lint жишээ
+бүрийг схемтэй нь тулгаж, гэрээнд бичээгүй талбарыг ч алдаа гэж үзнэ.
 
 ## Frontend хэрхэн холбогддог
 

@@ -40,6 +40,8 @@ jobs:
         run: npm run api:lint
       - name: API төрөл гэрээтэй таарч байгаа эсэх
         run: npm run api:check
+      - name: API дуудлага бүр гэрээнд байгаа эсэх
+        run: npm run api:usage
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

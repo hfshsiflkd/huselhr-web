@@ -55,8 +55,10 @@ const JOB = {
   workModeId: "field",
   duties: ["Харилцагчдаар үйлчлэх", "Захиалга авах"],
   termsAccepted: true,
+  draft: false,
 };
-const ORG = { industryId: "food", employeeCountId: "10-49", contactName: "[ОВОГ НЭР]", contactPosition: "Захирал", phone: "99112233", email: "info@example.com" };
+const CONTACT = { industryId: "food", contactName: "[ОВОГ НЭР]", contactPosition: "Захирал", phone: "99112233", email: "info@example.com" };
+const ORG = { ...CONTACT, employeeCountId: "10-49" };
 const PHONE = { audience: "seeker", phone: "99112233" };
 const seeker = (body?: unknown): Sample => ({ as: "seeker-1", body });
 const employer = (body?: unknown): Sample => ({ as: "employer-1", body });
@@ -105,7 +107,7 @@ const SAMPLES: Record<string, Sample> = {
   "POST /me/offers/offer-1/decline": seeker({ reason: "location" }),
 
   "POST /employers": {
-    body: { ...ORG, name: "[БАЙГУУЛЛАГЫН НЭР]", registerNumber: "7654321", contractAccepted: true },
+    body: { ...CONTACT, name: "[БАЙГУУЛЛАГЫН НЭР]", registerNumber: "7654321", contractAccepted: true },
   },
   "GET /employer/org": employer(),
   "PUT /employer/org": employer(ORG),

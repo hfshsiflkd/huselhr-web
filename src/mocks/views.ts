@@ -319,7 +319,7 @@ export function toOffer(db: MockDb, offer: MockOffer): Offer {
 }
 
 export function toProfile(profile: MockProfile): Profile {
-  const { userId: _userId, ...rest } = profile;
+  const { userId: _userId, matchJobIds: _matchJobIds, ...rest } = profile;
   return rest;
 }
 
