@@ -26,7 +26,7 @@ export function PublicShell({ children, role = "guest", account }: PublicShellPr
   return (
     <div className={styles.app}>
       <SiteHeader variant={role} account={account} />
-      <main id="main" className={styles.main}>
+      <main id="main" tabIndex={-1} className={styles.main}>
         {children}
       </main>
       <SiteFooter />

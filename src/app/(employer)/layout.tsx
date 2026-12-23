@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { OfflineFallback } from "@/components/layout/Offline";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { SkeletonItem } from "@/components/ui/Skeleton";
 export const metadata = { title: "Ажил олгогчийн самбар", robots: { index: false, follow: false } };
@@ -7,7 +8,15 @@ export const metadata = { title: "Ажил олгогчийн самбар", rob
 export default function EmployerLayout({ children }: { children: ReactNode }) {
   return (
     <PublicShell role="employer">
-      <Suspense fallback={<SkeletonItem />}>{children}</Suspense>
+      <Suspense
+        fallback={
+          <OfflineFallback>
+            <SkeletonItem />
+          </OfflineFallback>
+        }
+      >
+        {children}
+      </Suspense>
     </PublicShell>
   );
 }

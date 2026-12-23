@@ -1,0 +1,6 @@
+/* Гүйлгэсэн үед ч харагдана. Хоосон үед өндөргүй. */
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+}

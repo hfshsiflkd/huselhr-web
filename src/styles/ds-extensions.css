@@ -74,6 +74,19 @@
   gap: var(--space-8);
 }
 
+/*
+ * Автоматаар хадгалсан төлөв талбарын доорх зайд гарч, доорх агуулгыг түлхэхгүй. Үгүй бол талбараас шууд
+ * товч дарахад товч доош шилжиж, дарсан нь бүртгэгдэхгүй (D-016).
+ */
+.hr-field:has(> .hr-hint > .hr-x-save) {
+  position: relative;
+}
+.hr-field > .hr-hint:has(> .hr-x-save) {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+
 /* Toggle мөрийн гарчиг (preview inline font-weight:600). */
 .hr-x-toggle-label {
   font-weight: 600;
@@ -223,4 +236,18 @@
     bottom: var(--tabbar-h);
     left: 0;
   }
+}
+
+/* --- Гарын удирдлага --- */
+
+/* «Үндсэн агуулга руу» (WCAG 2.4.1). Зөвхөн Tab-аар фокус авахад харагдана. Artboard-д байхгүй (D-016). */
+.hr-x-skip {
+  position: fixed;
+  top: var(--space-8);
+  left: var(--space-8);
+  z-index: var(--z-toast);
+}
+.hr-x-skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }

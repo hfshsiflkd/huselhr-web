@@ -12,3 +12,8 @@ body {
   margin: 0;
   background: var(--bg);
 }
+
+/* «Үндсэн агуулга руу»-аас фокус авна. Удирдлага биш тул хүрээгүй. */
+#main:focus {
+  outline: none;
+}

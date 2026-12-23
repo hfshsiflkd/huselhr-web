@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { DialogHost } from "@/components/dialogs/DialogHost";
+import { OfflineBanner } from "@/components/layout/Offline";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import type { Metadata } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
@@ -23,9 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="mn" className={golos.variable}>
       <body className="hr-root">
+        <a className="hr-btn hr-btn--pri hr-x-skip" href="#main">
+          Үндсэн агуулга руу
+        </a>
         <NuqsAdapter>
           <QueryProvider>
             <ToastProvider>
+              <OfflineBanner />
               <AuthProvider>
                 {children}
                 <Suspense>

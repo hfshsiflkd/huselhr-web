@@ -39,7 +39,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="main" className={a.main}>
+      <main id="main" tabIndex={-1} className={a.main}>
         <section className={"hr-card " + a.narrow}>
           <EmptyState headingLevel={1} icon={Monitor} title="Админ самбарыг компьютерээс ашиглана уу" text="Дэлгэцийн өргөн 1024px-ээс багагүй байх шаардлагатай." />
         </section>

@@ -24,7 +24,7 @@ export default function GatewayPage() {
       <header className={styles.head}>
         <h1 className={cx("body-strong", styles.headTitle)}>Орох хэсгээ сонгоно уу</h1>
       </header>
-      <main id="main" className={styles.main}>
+      <main id="main" tabIndex={-1} className={styles.main}>
         <section className={cx(styles.section, styles.dark, "hr-on-dark")} aria-labelledby="gw-a">
           <div className={styles.inner}>
             <div className={cx(styles.logo, styles.logoBox)}>
