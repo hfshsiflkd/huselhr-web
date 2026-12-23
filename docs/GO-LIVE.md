@@ -81,6 +81,8 @@ Backend байхгүй ч live горимын бүх код зам (proxy, cooki
 ### Vercel, домэйн (төслийн эзэн)
 
 - [ ] **Vercel Pro.** Hobby багц арилжааны хэрэглээнд зөвшөөрөгдөхгүй.
+- [ ] **CV-ийн хэмжээ.** Vercel 4.5MB-аас том хүсэлтийг 413-аар буцаана, сайт 5MB зөвшөөрдөг. Аргыг сонгоно (BACKEND-HANDOFF, В1),
+      дараа нь 4.9MB файлаар staging дээр шалгана.
 - [ ] Домэйн холбосон, SSL ажиллаж байна. `NEXT_PUBLIC_SITE_URL=https://<домэйн>` (canonical, sitemap, OG).
 - [ ] `NEXT_PUBLIC_ENV=production` зөвхөн Production орчинд. Ингэснээр noindex арилж, `robots.txt`, sitemap нээгдэнэ.
       Preview, staging noindex хэвээр.
