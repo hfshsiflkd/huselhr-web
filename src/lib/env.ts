@@ -27,8 +27,28 @@ function parseGroups(value: string, ctx: z.RefinementCtx): ApiGroup[] {
   return [...new Set(names)] as ApiGroup[];
 }
 
+/** «2026-12-20T02:00:00+08:00/2026-12-20T04:00:00+08:00» → { start, end }. */
+function parseWindow(value: string | undefined, ctx: z.RefinementCtx): MaintenanceWindow | null {
+  if (!value) return null;
+  const [start, end, ...rest] = value.split("/");
+  const valid = [start, end].every((date) => z.iso.datetime({ offset: true }).safeParse(date).success);
+  if (!valid || rest.length > 0 || Date.parse(start) >= Date.parse(end)) {
+    ctx.addIssue({ code: "custom", message: "MAINTENANCE_WINDOW: «эхлэх/дуусах» ISO огноо (+08:00-тэй), эхлэх нь өмнө байна." });
+    return null;
+  }
+  return { start, end };
+}
+
+/** Засварын цаг. */
+export interface MaintenanceWindow {
+  start: string;
+  end: string;
+}
+
 const envSchema = z
   .object({
+    MAINTENANCE_MODE: z.enum(["0", "1", "false", "true"]).default("0").transform((value) => value === "1" || value === "true"),
+    MAINTENANCE_WINDOW: z.string().optional().transform(parseWindow),
     NEXT_PUBLIC_ENV: z.enum(APP_ENVIRONMENTS).default("development"),
     API_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
     API_LIVE_ENDPOINTS: z.string().default("").transform(parseGroups),
@@ -60,6 +80,8 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
       API_BASE_URL: source.API_BASE_URL,
       API_LIVE_ENDPOINTS: source.API_LIVE_ENDPOINTS ?? "",
       NEXT_PUBLIC_SITE_URL: source.NEXT_PUBLIC_SITE_URL,
+      MAINTENANCE_MODE: source.MAINTENANCE_MODE,
+      MAINTENANCE_WINDOW: source.MAINTENANCE_WINDOW,
     }),
   );
   if (!result.success) {
@@ -79,6 +101,8 @@ export function getEnv(): AppEnv {
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     API_BASE_URL: process.env.API_BASE_URL,
     API_LIVE_ENDPOINTS: process.env.API_LIVE_ENDPOINTS,
+    MAINTENANCE_MODE: process.env.MAINTENANCE_MODE,
+    MAINTENANCE_WINDOW: process.env.MAINTENANCE_WINDOW,
   });
   return cached;
 }

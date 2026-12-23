@@ -17,6 +17,7 @@ export const API_ERROR_CODES = [
   "OTP_RESEND_TOO_SOON",
   "UPSTREAM_TIMEOUT",
   "UPSTREAM_UNAVAILABLE",
+  "MAINTENANCE",
   "NETWORK",
   "INTERNAL",
 ] as const;
@@ -45,6 +46,7 @@ export const DEFAULT_MESSAGES: Record<ApiErrorCode, string> = {
   OTP_RESEND_TOO_SOON: "Код дахин авах хугацаа болоогүй байна.",
   UPSTREAM_TIMEOUT: "Сервер хариу өгөхгүй байна. Дахин оролдоно уу.",
   UPSTREAM_UNAVAILABLE: "Систем түр саатлаа. Дахин оролдоно уу.",
+  MAINTENANCE: "Засвар үйлчилгээ хийгдэж байна. Түр хүлээгээд дахин оролдоно уу.",
   NETWORK: "Интернэт холболтоо шалгаад дахин оролдоно уу.",
   INTERNAL: "Систем түр саатлаа. Дахин оролдоно уу.",
 };

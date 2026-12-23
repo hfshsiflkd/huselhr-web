@@ -40,8 +40,8 @@ export const ROLE_LABEL: Record<Exclude<HeaderVariant, "guest">, string> = {
   employer: "Ажил олгогч",
 };
 
-/** Лого, нэр (админы толгойд мөн). */
-export function Logo() {
+/** Лого, нэр (админы толгой, засварын хуудсанд мөн). */
+export function Logo({ tagline = true }: { tagline?: boolean }) {
   return (
     <Link className={styles.logo} href="/">
       <Image className={styles.logoImg} src="/brand/logo-huselhr.png" alt="" width={40} height={40} priority />
@@ -54,7 +54,7 @@ export function Logo() {
             </text>
           </svg>
         </span>
-        <span className={styles.tag}>Борлуулалт, түгээлтийн хөдөлмөр зуучлал</span>
+        {tagline && <span className={styles.tag}>Борлуулалт, түгээлтийн хөдөлмөр зуучлал</span>}
       </span>
     </Link>
   );

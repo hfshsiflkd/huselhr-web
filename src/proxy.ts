@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authConfig } from "@/config/auth";
 import { getSession } from "@/lib/api/server";
+import { MAINTENANCE_PATH, maintenanceResponse } from "@/lib/maintenance";
 import { dashboards, routeRole, safeNext } from "@/lib/auth/redirect";
 
 /** Ямар ч route-д таарахгүй зам: `not-found.tsx`, HTTP 404. */
 const HIDDEN = "/not-found";
 
 export async function proxy(request: NextRequest) {
+  const maintenance = await maintenanceResponse(request);
+  if (maintenance) return maintenance;
   const { pathname, search } = request.nextUrl;
+  if (pathname === MAINTENANCE_PATH) return NextResponse.rewrite(new URL(HIDDEN, request.url));
   const required = routeRole(pathname);
   if (!required) return NextResponse.next();
   const token = request.cookies.get(authConfig.session.cookieName)?.value;
@@ -23,4 +27,5 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/me/:path*", "/employer/:path*", "/admin/:path*"] };
+/** Статик файл, robots.txt, sitemap.xml-ээс бусад бүх хаяг: засварын горим сайтыг бүхэлд нь хаана. */
+export const config = { matcher: ["/((?!_next/|brand/|icon\\.png|robots\\.txt|sitemap\\.xml).*)"] };
