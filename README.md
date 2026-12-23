@@ -30,6 +30,8 @@ npm run dev      # http://localhost:3000
 | `npm test` | Vitest компонент тест |
 | `npm run e2e:build` | E2E-д зориулсан build (staging, тогтмол огноо) |
 | `npm run e2e` | Playwright: урсгал (3 хөтөч × 3 өргөн), axe, дэлгэцийн зураг. Анх `npx playwright install` |
+| `npm run lighthouse` | Lighthouse, утасны горим, 6 хуудас (`e2e:build`-ийн дараа). Chrome эсвэл `CHROME_PATH` хэрэгтэй |
+| `npm run analyze` | Хуудас бүрийн JS-ийн бүрдэл (`next analyze`) |
 
 ## Орчны хувьсагчид
 

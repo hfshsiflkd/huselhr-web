@@ -107,6 +107,7 @@ export function issueCode({db,now}:MockContext,key:string,maskedPhone:string){
     const code = process.env.MOCK_OTP_CODE || Array.from({ length: codeLength }, () => Math.floor(Math.random() * 10)).join("");
     const entry: MockOtp = { code, expiresAt: now + ttlSeconds * 1000, resendAt: now + resendSeconds * 1000, attemptsLeft: maxAttempts, lockedUntil: null, maskedPhone };
     db.otp.set(key, entry);
+    // eslint-disable-next-line no-console -- локал хөгжүүлэлтэд SMS байхгүй тул mock кодыг терминалд харуулна.
     if (process.env.NODE_ENV !== "production") console.info(`[mock] Нэг удаагийн код: ${code}`);
     const challenge: OtpChallenge = { maskedPhone, codeLength, expiresIn: ttlSeconds, resendIn: resendSeconds, attemptsLeft: maxAttempts, lockedUntil: null };
     return json(challenge);

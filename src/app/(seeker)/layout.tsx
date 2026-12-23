@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { ServerSession } from "@/components/auth/ServerSession";
 import { OfflineFallback } from "@/components/layout/Offline";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { SkeletonItem } from "@/components/ui/Skeleton";
@@ -13,7 +14,7 @@ export default function SeekerLayout({ children }: { children: ReactNode }) {
           </OfflineFallback>
         }
       >
-        {children}
+        <ServerSession>{children}</ServerSession>
       </Suspense>
     </PublicShell>
   );

@@ -46,6 +46,7 @@ export async function handleMock(request: Request, apiPath: string, options: Moc
     return withSource(await route(ctx));
   } catch (error) {
     if (error instanceof HttpError) return withSource(error.response);
+    // eslint-disable-next-line no-console -- mock handler-ийн алдаа, серверийн log-д л гарна.
     console.error("[mock] Алдаа:", error);
     return withSource(Response.json({ code: "INTERNAL", message: DEFAULT_MESSAGES.INTERNAL }, { status: 500 }));
   }

@@ -7,8 +7,13 @@ test("анкет засах, CV оруулах", async ({ page }) => {
   await open(page, "/me/anket");
   const name = page.getByRole("textbox", { name: "Овог, нэр" });
   const email = page.getByRole("textbox", { name: "Имэйл" });
-  await email.fill(PERSONAL.email);
-  await page.getByRole("region", { name: "Хувийн мэдээлэл" }).or(page.locator("section", { has: email })).last().getByRole("button", { name: "Хадгалах" }).click();
+  // Хэсэг бүр өөрийн «Хадгалах» товчтой.
+  for (const [field, value] of [[name, PERSONAL.name], [email, PERSONAL.email]] as const) {
+    await field.fill(value);
+    const saved = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith("/me/profile"));
+    await page.locator("section", { has: field }).last().getByRole("button", { name: "Хадгалах" }).click();
+    expect((await saved).ok()).toBe(true);
+  }
   await expect(toast(page, "Мэдээллийг хадгаллаа")).toBeVisible();
 
   await page.locator("input[type=file]").setInputFiles(path.join(__dirname, "fixtures/cv.pdf"));
@@ -17,7 +22,7 @@ test("анкет засах, CV оруулах", async ({ page }) => {
   await page.reload();
   await settled(page);
   await expect(email).toHaveValue(PERSONAL.email);
-  await expect(name).not.toHaveValue("");
+  await expect(name).toHaveValue(PERSONAL.name);
   await expect(page.getByText("cv.pdf")).toBeVisible();
 });
 

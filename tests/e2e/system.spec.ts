@@ -31,6 +31,28 @@ test("404", async ({ page }) => {
   await expect(page.getByText("Алдааны код: 404")).toBeVisible();
 });
 
+test("самбарын эхний өгөгдөл серверээс, кэшлэгдэхгүй", async ({ page, login }) => {
+  expect((await page.request.get("/api/v1/me")).status(), "зочин").toBe(204);
+  for (const [role, url] of [["seeker", "/me"], ["employer", "/employer"]] as const) {
+    await login(role);
+    const response = await page.request.get(url);
+    expect(await response.text(), url).toMatch(/<h1[^>]*>Сайн байна уу/);
+    expect(response.headers()["cache-control"], url).toContain("no-store");
+  }
+});
+
+test("аюулгүй байдлын header", async ({ request }) => {
+  for (const url of ["/", "/me", "/baihgui-huudas", "/api/v1/jobs", "/robots.txt"]) {
+    const headers = (await request.get(url)).headers();
+    expect(headers["content-security-policy"], url).toContain("frame-ancestors 'none'");
+    expect(headers["content-security-policy"], url).not.toContain("unsafe-eval");
+    expect(headers["x-content-type-options"], url).toBe("nosniff");
+    expect(headers["referrer-policy"], url).toBe("strict-origin-when-cross-origin");
+    expect(headers["permissions-policy"], url).toContain("camera=()");
+    expect(headers["x-powered-by"], url).toBeUndefined();
+  }
+});
+
 test.describe("backend ажиллахгүй үед", () => {
   test.use({ serverEnv: { API_LIVE_ENDPOINTS: "jobs", API_BASE_URL: "http://127.0.0.1:9/v1" } });
 

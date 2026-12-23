@@ -1,4 +1,7 @@
-# CI: PR бүрт API гэрээ (Redocly lint, төрөл шинэ эсэх) → lint → typecheck → test → build, зэрэг нь E2E build → E2E (3 хөтөч) + axe + дэлгэцийн зураг.
+# CI: PR бүрт зэрэг ажиллана.
+# - check: API гэрээ, dependency-ийн эмзэг байдал, lint, typecheck, test, build
+# - secrets: gitleaks, бүх commit
+# - e2e-build → e2e (3 хөтөч, axe, дэлгэцийн зураг), lighthouse
 name: CI
 
 on:
@@ -31,6 +34,8 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - name: Dependency-ийн эмзэг байдал (production)
+        run: npm audit --omit=dev --audit-level=high
       - name: API гэрээ (Redocly lint)
         run: npm run api:lint
       - name: API төрөл гэрээтэй таарч байгаа эсэх
@@ -39,6 +44,16 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  secrets:
+    name: Нууц түлхүүр хайх (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner --verbose
 
   # Staging тохиргоо, тогтмол огноотой build-ийг нэг удаа хийж, E2E job-ууд хуваалцана.
   e2e-build:
@@ -104,5 +119,32 @@ jobs:
         with:
           name: screenshots
           path: tests/e2e/__screenshots__
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Утасны горим, 6 хуудас, 3 хэмжилтийн медиан (tests/lighthouse/run.mjs). Оноо job-ийн summary-д.
+  lighthouse:
+    name: Lighthouse
+    needs: e2e-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: e2e-build
+          path: .next
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lighthouse
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/report
           if-no-files-found: ignore
           retention-days: 7

@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // Үлдсэн console.log хувийн мэдээлэл алдаж болно (AGENTS.md). Зөвхөн mock-ийн хоёр мөр тодорхой зөвшөөрөлтэй.
+    files: ["src/**"],
+    ignores: ["src/**/*.test.*"],
+    rules: { "no-console": "error" },
+  },
+  {
     // Playwright fixture-ийн `use` нь React hook биш.
     files: ["tests/e2e/**"],
     rules: { "react-hooks/rules-of-hooks": "off" },

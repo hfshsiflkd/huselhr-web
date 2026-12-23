@@ -72,7 +72,10 @@ JSON mock-оор ажиллаж, дараа нь `API_LIVE_ENDPOINTS`-оор б�
   Хуудас, цонх нэмбэл `tests/e2e/pages.a11y.ts`-д нэмнэ. Кодыг өөрчилбөл дахин `e2e:build` хийнэ.
 - `npm run api:lint`, `npm run api:types`, `npm run api:check`: API гэрээ (`contracts/README.md`)
 - `/dev/api`: API бүлэг бүр live эсвэл mock эсэхийг харуулна (зөвхөн dev)
-- CI (`.github/workflows/ci.yml`): PR бүрт api:lint → api:check → lint → typecheck → test → build. Зэрэг нь `e2e:build` → E2E 3 хөтөч, axe, дэлгэцийн зураг.
+- `npm run lighthouse` (`e2e:build`-ийн дараа): 6 хуудас утасны горимд. Доод хязгаар Performance 90, Accessibility 95, Best Practices 95.
+- `npm run analyze`: хуудас бүрийн JS-ийн бүрдэл (`.next/diagnostics/analyze`).
+- CI (`.github/workflows/ci.yml`): PR бүрт api:lint → api:check → lint → typecheck → test → npm audit → build, gitleaks. Зэрэг нь `e2e:build` → E2E 3 хөтөч, axe, дэлгэцийн зураг, Lighthouse.
+- `console.*` `src/`-д хориотой. Самбарын шинэ хуудасны эхний өгөгдлийг `queries/prefetch.tsx`-ээр серверээс өгч болно (D-018).
 
 ## Хавтасны бүтэц
 

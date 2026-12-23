@@ -5,13 +5,13 @@ import { ApiError } from "../errors";
 import { qk } from "./keys";
 import type { BodyOf } from "./types";
 
-/** Нэвтрээгүй бол `null` (401-ийг алдаа гэж үзэхгүй). */
+/** Нэвтрээгүй бол `null`: cookie байхгүй үед BFF 204, хугацаа дууссан бол backend 401 өгнө. */
 export function useSession() {
   return useQuery({
     queryKey: qk.me.session(),
     queryFn: async () => {
       try {
-        return await unwrap(api.GET("/me"));
+        return (await unwrap(api.GET("/me"))) ?? null;
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) return null;
         throw error;

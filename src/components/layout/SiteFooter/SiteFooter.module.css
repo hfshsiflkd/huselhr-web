@@ -88,10 +88,13 @@
   line-height: 19px;
 }
 
+/* Дарах талбар 27px (WCAG 2.5.8), мөр хоорондын зай хэвээр. */
 .col a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
+  padding-block: var(--space-4);
+  margin-block: calc(-1 * var(--space-4));
 }
 
 .bot {

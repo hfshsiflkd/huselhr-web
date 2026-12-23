@@ -4,7 +4,8 @@ import { createServer } from "node:net";
 import path from "node:path";
 
 export const OTP_CODE = "135790";
-const root = path.resolve(__dirname, "../../..");
+/** Playwright, `npm run lighthouse` хоёул төслийн үндсэн хавтаснаас ажиллана. */
+const root = process.cwd();
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {

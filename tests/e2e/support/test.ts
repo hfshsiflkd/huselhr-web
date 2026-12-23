@@ -9,6 +9,7 @@ export const PERSONAL = {
   phone: "88105523",
   register: "6120457",
   email: "e2e-person@example.test",
+  name: "Туршилтын Овог Нэр",
   text: "Туршилтын хувийн тэмдэглэл",
 } as const;
 
@@ -49,7 +50,7 @@ export const test = base.extend<Fixtures>({
       expect(verified.status(), await verified.text()).toBe(200);
     });
   },
-  /** Тест бүрийн төгсгөлд: хувийн мэдээлэл storage, URL, cookie, console-д үлдээгүй, console-д алдаа гараагүй. */
+  /** Тест бүрийн төгсгөлд: хувийн мэдээлэл storage, URL, cookie, console-д үлдээгүй, CSP юуг ч хориглоогүй. */
   clean: [
     async ({ context, page }, use) => {
       const urls: string[] = [];
@@ -64,6 +65,7 @@ export const test = base.extend<Fixtures>({
       const places = { url: decodeURIComponent(urls.join("\n").replace(/%(?![0-9a-f]{2})/gi, "")), console: logs.join("\n"), storage, cookie: JSON.stringify(cookies) };
       for (const [place, content] of Object.entries(places))
         for (const [name, value] of Object.entries(PERSONAL)) expect(content, `${place}-д ${name} орсон`).not.toContain(value);
+      expect(logs.filter((text) => /content[- ]security[- ]policy/i.test(text)), "CSP зөрчил").toEqual([]);
       expect(cookies.map(({ name }) => name)).toEqual(["hr_cookie_notice"]);
       expect(JSON.parse(storage).slice(0, 2), "storage хоосон").toEqual([{}, {}]);
     },

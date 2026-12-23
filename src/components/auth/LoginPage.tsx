@@ -1,6 +1,7 @@
 "use client";
 import { Lock } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { SystemPage } from "@/components/layout/SystemPage";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -8,10 +9,16 @@ import { openDialog } from "@/components/dialogs/Actions";
 import { landing, routeRole, safeNext } from "@/lib/auth/redirect";
 import { useAuth } from "./context";
 
+interface Target {
+  next: string | null;
+  employer: boolean;
+}
+
+/**
+ * Sys-Auth. Агуулга нь статик HTML-д орно: query-г тусдаа Suspense-д уншдаг тул хуудас дахин зурагдахгүй (LCP, D-018).
+ */
 export function LoginPage() {
-  const params = useSearchParams();
-  const next = safeNext(params.get("next"));
-  const employer = (next && routeRole(next) === "employer") || params.get("role") === "employer";
+  const [{ next, employer }, setTarget] = useState<Target>({ next: null, employer: false });
   const router = useRouter();
   const auth = useAuth();
   async function enter() {
@@ -22,6 +29,9 @@ export function LoginPage() {
   }
   return (
     <SystemPage>
+      <Suspense>
+        <LoginQuery onRead={setTarget} />
+      </Suspense>
       <EmptyState
         icon={Lock}
         headingLevel={1}
@@ -41,4 +51,13 @@ export function LoginPage() {
       </EmptyState>
     </SystemPage>
   );
+}
+
+/** `?next`, `?role` → аль талын хэрэглэгч, хаашаа буцах. */
+function LoginQuery({ onRead }: { onRead: (target: Target) => void }) {
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const employer = (next && routeRole(next) === "employer") || params.get("role") === "employer";
+  useEffect(() => onRead({ next, employer }), [next, employer, onRead]);
+  return null;
 }
