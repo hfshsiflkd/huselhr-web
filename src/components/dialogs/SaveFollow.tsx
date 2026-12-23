@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Bookmark } from "lucide-react";
 import { useAuth } from "@/components/auth/context";
 import { useUndoRemoval } from "./useUndoRemoval";
@@ -13,12 +14,15 @@ import { useToast } from "@/components/ui/Toast";
 function useToggle(kind: "saved" | "follows", id: string) {
   const auth = useAuth();
   const toast = useToast();
-  const { active, busy, toggle } = useMembership(kind, id, auth?.user?.role === "seeker");
+  const { active, busy, waiting, toggle } = useMembership(kind, id, auth?.user?.role === "seeker");
   const undoRemove = useUndoRemoval("saved");
   const removing = usePendingRemovals("saved").includes(id) && kind === "saved";
+  const [asking, setAsking] = useState(false);
   async function click() {
-    if (busy || removing) return;
+    if (busy || removing || asking) return;
+    setAsking(true);
     const me = auth?.user ?? (await auth?.login());
+    setAsking(false);
     if (!me) return;
     if (me.role !== "seeker") {
       toast.show({ tone: "error", text: "Ажил горилогчоор нэвтэрнэ үү." });
@@ -36,13 +40,14 @@ function useToggle(kind: "saved" | "follows", id: string) {
       onError: () => toast.show({ tone: "error", text: "Өөрчлөлт хадгалагдсангүй. Дахин оролдоно уу." }),
     });
   }
-  return { active: active && !removing, onClick: click, "aria-busy": busy || removing };
+  // Session эсвэл жагсаалтыг хүлээж байхад spinner. Нэвтрэх цонх нээгдвэл spinner хэрэггүй.
+  return { active: active && !removing, onClick: click, loading: waiting || (asking && !auth?.active), "aria-busy": busy || removing };
 }
 export function Save({ id, view }: { id: string; view?: "detail" | "sticky" }) {
   const { active, ...props } = useToggle("saved", id);
   if (view === "detail")
     return (
-      <Button variant="sec" size="lg" icon={Bookmark} pressed={active} {...props}>
+      <Button variant="sec" size="lg" icon={Bookmark} pressed={active} loadingText="Хадгалж байна…" {...props}>
         {active ? "Хадгалсан" : "Хадгалах"}
       </Button>
     );

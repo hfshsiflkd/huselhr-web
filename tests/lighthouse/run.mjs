@@ -1,5 +1,6 @@
 /**
- * Lighthouse CI (`npm run e2e:build && npm run lighthouse`): утасны горим, хуудас бүрийг 3 удаа хэмжиж медианаар шалгана.
+ * Lighthouse CI (`npm run e2e:build && npm run lighthouse`): утасны горим. Хэмжилтийн тоо, доод хязгаар `lighthouserc.json`-д:
+ * хуудас бүрийг 3 удаа хэмжиж, төлөөлөх (median-run) хэмжилтээр шалгана.
  * Нэвтэрсэн хуудсанд session cookie-г `extraHeaders`-ээр өгнө. Тайлан `.lighthouseci/`-д.
  *
  * SEO хэмжихгүй: production биш орчин `noindex` толгойтой (next.config.ts) тул оноо зориуд бага гарна.
@@ -9,8 +10,6 @@ import { appendFileSync, readFileSync, rmSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { assertE2eBuild, OTP_CODE, startServer } from "../e2e/support/server.ts";
 
-const RUNS = 3;
-const MINIMUM = { performance: 0.9, accessibility: 0.95, "best-practices": 0.95 };
 const LABEL = { performance: "Performance", accessibility: "Accessibility", "best-practices": "Best Practices" };
 const GUEST = ["/", "/jobs/1001", "/companies/baiguullaga-1", "/login"];
 const SIGNED_IN = {
@@ -22,7 +21,10 @@ const SIGNED_IN = {
 const env = { ...process.env, CHROME_PATH: chromium.executablePath() };
 const lhci = (...args) => {
   const { status } = spawnSync(process.execPath, ["node_modules/@lhci/cli/src/cli.js", ...args], { stdio: "inherit", env });
-  if (status !== 0) throw new Error(`lhci ${args[0]}: ${status}`);
+  return status === 0;
+};
+const must = (...args) => {
+  if (!lhci(...args)) throw new Error(`lhci ${args[0]} амжилтгүй`);
 };
 
 async function session(base, login) {
@@ -45,10 +47,8 @@ rmSync(".lighthouseci", { recursive: true, force: true });
 const server = await startServer();
 try {
   const collect = (paths, ...extra) =>
-    lhci(
+    must(
       "collect",
-      `--numberOfRuns=${RUNS}`,
-      `--settings.onlyCategories=${Object.keys(MINIMUM).join(",")}`,
       // CI-ийн Ubuntu хэрэглэгчийн namespace-ийг хориглодог тул Chrome sandbox-той асдаггүй. Playwright-ын анхдагчтай ижил.
       `--settings.chromeFlags=--headless=new${process.env.CI ? " --no-sandbox" : ""}`,
       ...extra,
@@ -66,25 +66,17 @@ try {
 } finally {
   await server.stop();
 }
-lhci("upload", "--target=filesystem", "--outputDir=.lighthouseci/report");
+must("upload");
 
-const runs = JSON.parse(readFileSync(".lighthouseci/report/manifest.json", "utf8"));
-const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
-const pages = Map.groupBy(runs, ({ url }) => decodeURIComponent(new URL(url).pathname));
-const failures = [];
-const rows = [...pages].map(([page, list]) => {
-  const scores = Object.entries(MINIMUM).map(([category, minimum]) => {
-    const score = median(list.map(({ summary }) => summary[category]));
-    if (!(score >= minimum)) failures.push(`${page}: ${LABEL[category]} ${Math.round(score * 100)} < ${minimum * 100}`);
-    return Math.round(score * 100);
-  });
-  return `| ${page} | ${scores.join(" | ")} |`;
+const pages = JSON.parse(readFileSync(".lighthouseci/report/manifest.json", "utf8")).filter((run) => run.isRepresentativeRun);
+const rows = pages.map(({ url, summary }) => {
+  const scores = Object.keys(LABEL).map((category) => Math.round(summary[category] * 100));
+  return `| ${decodeURIComponent(new URL(url).pathname)} | ${scores.join(" | ")} |`;
 });
 const table = [`| Хуудас | ${Object.values(LABEL).join(" | ")} |`, "| --- | --- | --- | --- |", ...rows].join("\n");
 console.log(table);
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Lighthouse (утас, ${RUNS} хэмжилтийн медиан)\n\n${table}\n`);
-if (pages.size !== GUEST.length + Object.keys(SIGNED_IN).length) failures.push(`Хуудасны тоо зөрсөн: ${pages.size}`);
-if (failures.length > 0) {
-  console.error("\n" + failures.join("\n"));
-  process.exit(1);
-}
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Lighthouse (утас, 3 хэмжилтийн median-run)\n\n${table}\n`);
+
+const expected = GUEST.length + Object.keys(SIGNED_IN).length;
+if (pages.length !== expected) throw new Error(`Хуудасны тоо зөрсөн: ${pages.length} / ${expected}`);
+if (!lhci("assert")) process.exit(1);

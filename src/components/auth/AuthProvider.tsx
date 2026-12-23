@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useSession, useLogout } from "@/lib/api/queries/auth";
+import { sessionQuery, useSession, useLogout } from "@/lib/api/queries/auth";
 import { qk } from "@/lib/api/queries/keys";
 import { onUnauthorized } from "@/lib/api/client";
 import type { Me } from "@/lib/api/schema";
@@ -43,6 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return promise;
   }, []);
 
+  /** Session ирээгүй байхад дарсан бол эхлээд түүнийг хүлээнэ: нэвтэрсэн хүнээс дахин нэвтрэхийг асуухгүй. */
+  const login = useCallback(
+    async (audience?: Audience) => (await client.ensureQueryData(sessionQuery).catch(() => null)) ?? ask(audience),
+    [client, ask],
+  );
+
   useEffect(
     () =>
       onUnauthorized(async (probe) => {
@@ -79,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logout, toast]);
 
   const [session] = useState(createSessionStore);
-  const auth = useMemo(() => ({ login: ask, logout: signOut, session }), [ask, signOut, session]);
+  const auth = useMemo(() => ({ login, logout: signOut, session }), [login, signOut, session]);
   const active = !!dialog;
   useLayoutEffect(() => session.set({ user, ready: !isPending, active }), [session, user, isPending, active]);
 

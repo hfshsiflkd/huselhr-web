@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { HomeBand, HomeRail, HomeResults, HomeResultsFallback } from "@/components/home/HomeSections";
+import { HomeBand, HomeRail, HomeResults, HomeResultsFallback, loadHomeResults } from "@/components/home/HomeSections";
 import { JobFiltersProvider } from "@/components/home/JobFiltersContext";
+import { ResultsBoundary } from "@/components/home/ResultsBoundary";
 import styles from "@/components/home/home.module.css";
+import { withinBudget } from "@/lib/api/budget";
 import { cx } from "@/lib/cx";
 import { pageMetadata } from "@/lib/seo/site";
 
@@ -13,18 +14,20 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-/**
- * Нүүр (Pub-Home). Статик shell: hero (тоо, ангилал кэштэй), баруун багана. Шүүлтээс хамаарах хэсэг
- * (шүүлтүүр, жагсаалт) Suspense дотор URL-аас уншина (Cache Components).
- */
-export default function HomePage({ searchParams }: PageProps<"/">) {
+/** Хүрээ, зарын жагсаалт нэг дор: Suspense солилтгүй (D-018). */
+export const instant = false;
+
+/** Нүүр (Pub-Home). Өгөгдөл бүгд кэштэй. Шүүлтийг URL-аас уншина. */
+export default async function HomePage({ searchParams }: PageProps<"/">) {
+  const results = loadHomeResults(await searchParams);
+  const ready = await withinBudget(results);
   return (
     <JobFiltersProvider>
       <HomeBand />
       <div className={cx(styles.wrap, styles.home)}>
-        <Suspense fallback={<HomeResultsFallback />}>
-          <HomeResults searchParams={searchParams} />
-        </Suspense>
+        <ResultsBoundary fallback={ready ? null : <HomeResultsFallback />}>
+          <HomeResults results={results} />
+        </ResultsBoundary>
         <HomeRail />
       </div>
     </JobFiltersProvider>

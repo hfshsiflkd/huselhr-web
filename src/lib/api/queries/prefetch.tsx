@@ -2,18 +2,31 @@ import "server-only";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
-import { serverApi, unwrap } from "../server";
+import { SessionSeed } from "@/components/auth/SessionSeed";
+import { withinBudget } from "../budget";
+import type { Me } from "../schema";
+import { getSession, serverApi, unwrap } from "../server";
 import { qk } from "./keys";
 
 /**
- * Самбарын эхний өгөгдлийг серверээс HTML-тэй хамт өгнө: browser JS ачаалаад дахин хүсэлт илгээхийг хүлээхгүй (D-018).
- * Алдаатай хүсэлтийг алгасна, тэр хэсэг browser-оос дахин ачаалж алдаагаа өөрөө харуулна.
+ * Самбарын хэрэглэгч, эхний өгөгдлийг серверээс HTML-тэй хамт өгнө: browser JS ачаалаад дахин хүсэлт илгээхийг хүлээхгүй
+ * (D-018). Алдаатай эсвэл хугацаандаа амжаагүй хүсэлтийг алгасна, тэр хэсэг browser-оос дахин ачаалж skeleton, алдаагаа
+ * өөрөө харуулна. Эрхийг proxy.ts шалгасан байна.
  */
 async function Prefetched({ load, children }: { load: (client: QueryClient) => Promise<void>[]; children: ReactNode }) {
   await cookies(); // Хэрэглэгч бүрт өөр: статик shell-д орохгүй.
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  await Promise.all(load(client));
-  return <HydrationBoundary state={dehydrate(client)}>{children}</HydrationBoundary>;
+  let user: Me | null = null;
+  const session = getSession().then(
+    (me) => void (user = me),
+    () => {},
+  );
+  await withinBudget(Promise.all([session, ...load(client)]));
+  return (
+    <HydrationBoundary state={dehydrate(client)}>
+      {user ? <SessionSeed user={user}>{children}</SessionSeed> : children}
+    </HydrationBoundary>
+  );
 }
 
 /** Горилогчийн тойм: анкет, тохирох зар. */

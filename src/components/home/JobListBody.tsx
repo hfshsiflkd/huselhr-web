@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { JobCard, JobSaveButton } from "@/components/ui/JobCard";
+import { Save } from "@/components/dialogs/SaveFollow";
+import { JobCard } from "@/components/ui/JobCard";
 import { LoadMore } from "@/components/ui/LoadMore";
 import { Pagination } from "@/components/ui/Pagination";
 import { api, unwrap } from "@/lib/api/client";
@@ -56,8 +57,8 @@ export function JobListBody({ filters, query, page, pageSize, total, initialCoun
           <JobCard
             key={job.id}
             {...toJobCardProps(job, loadedAt)}
-            applyHref={jobPath(job)}
-            save={<JobSaveButton saved={false} />}
+            applyHref={jobPath(job) + "?apply=1"}
+            save={<Save id={job.id} />}
           />
         ))}
       </div>

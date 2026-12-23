@@ -49,6 +49,51 @@ test("зар хадгалах, хасах, буцаах", async ({ page }) => {
   await expect(row).toHaveCount(0);
 });
 
+test("удаан сүлжээнд дарсан «Зар хадгалах» алдагдахгүй", async ({ page }) => {
+  const session = Promise.withResolvers<void>();
+  const list = Promise.withResolvers<void>();
+  await page.route(/\/api\/v1\/me$/, async (route) => session.promise.then(() => route.continue()));
+  await page.route(/\/api\/v1\/me\/saved\?/, async (route) => list.promise.then(() => route.continue()));
+  const writes: string[] = [];
+  page.on("request", (request) => request.method() === "PUT" && writes.push(request.url()));
+
+  const asked = page.waitForRequest(/\/api\/v1\/me$/);
+  await page.goto("/");
+  await asked;
+  const save = page.locator(".hr-job", { has: page.locator('a[href^="/jobs/1002-"]') }).getByRole("button", { name: "Зар хадгалах" });
+  await save.click();
+  await expect(save).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByRole("dialog"), "нэвтэрсэн хүнээс нэвтрэхийг асуухгүй").toHaveCount(0);
+
+  const listed = page.waitForRequest(/\/api\/v1\/me\/saved\?/);
+  session.resolve();
+  await listed;
+  await expect(save).toHaveAttribute("aria-busy", "true");
+  await save.click();
+  expect(writes, "жагсаалт ирэхээс өмнө хадгалахгүй").toEqual([]);
+
+  list.resolve();
+  await expect(toast(page, "Зарыг хадгаллаа")).toBeVisible();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await expect(save).not.toHaveAttribute("aria-busy", "true");
+  expect(writes).toHaveLength(1);
+  await page.reload();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+});
+
+test("«Цааш үзэх»-ээр гарсан зарыг хадгална", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "утасны жагсаалт");
+  await open(page, "/");
+  const jobs = page.locator("main .hr-job");
+  const before = await jobs.count();
+  await page.getByRole("button", { name: /Цааш үзэх/ }).click();
+  await expect(jobs).not.toHaveCount(before);
+  const save = jobs.nth(before).getByRole("button", { name: "Зар хадгалах" });
+  await save.click();
+  await expect(toast(page, "Зарыг хадгаллаа")).toBeVisible();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+});
+
 test("саналаас татгалзах", async ({ page }) => {
   await open(page, "/me/offers");
   const offer = page.getByRole("article").filter({ has: page.getByRole("button", { name: "Татгалзах" }) }).first();

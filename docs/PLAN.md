@@ -117,7 +117,7 @@ Artboard файлууд: `design/artboards/<угтвар>-D.html` (1440), `-T.ht
 | 16 | 3 | `Pub-Privacy` | Нийтийн / Нууцлалын бодлого / Default | `/privacy` | — | 1440 · 390 |
 | 17 | 3 | `Dlg-Filters` | Цонх / Шүүлтүүр / Sheet | `Цонх (Dialog/Sheet) — route биш` | — | 834 · 390 |
 | 18 | 3 | `Dlg-Menu` | Цонх / Цэс / Зочин | `Цонх (Dialog/Sheet) — route биш` | — | 390 |
-| 19 | 3 | `State-Home-Loading` | Төлөв / Нүүр / Ачаалж буй | `/ (loading.tsx, Skeleton)` | — | 1440 · 390 |
+| 19 | 3 | `State-Home-Loading` | Төлөв / Нүүр / Ачаалж буй | `/ (Skeleton, сервер 1 секундээс удаан үед)` | — | 1440 · 390 |
 | 20 | 3 | `State-Home-Error` | Төлөв / Нүүр / Ачаалж чадсангүй | `/ (жагсаалт ачаалж чадаагүй)` | — | 1440 · 390 |
 | 21 | 4 | `Dlg-Login` | Цонх / Нэвтрэх / Ажил горилогч | `Цонх (Dialog/Sheet) — route биш` | — | 1440 · 390 |
 | 22 | 4 | `Dlg-Login-Emp` | Цонх / Нэвтрэх / Ажил олгогч | `Цонх (Dialog/Sheet) — route биш` | — | 1440 · 390 |

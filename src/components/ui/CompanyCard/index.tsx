@@ -23,7 +23,7 @@ export function SupporterTag({ since }: { since: number | string }) {
 }
 
 export interface FollowButtonProps
-  extends Omit<ButtonProps, "variant" | "pressed" | "icon" | "children" | "loading" | "loadingText" | "block"> {
+  extends Omit<ButtonProps, "variant" | "pressed" | "icon" | "children" | "loadingText" | "block"> {
   /** «Дагах» ↔ «Дагаж байна» + `aria-pressed`. */
   following: boolean;
   /** Дүрстэй (`plus` / `check`): байгууллагын хуудасны толгой, «Хадгалсан» хуудас. */
@@ -38,7 +38,7 @@ export interface FollowButtonProps
  */
 export function FollowButton({ following, withIcon = false, primary = false, size = "sm", ...rest }: FollowButtonProps) {
   return (
-    <Button {...rest} variant={primary && !following ? "pri" : "sec"} size={size} pressed={following}>
+    <Button {...rest} variant={primary && !following ? "pri" : "sec"} size={size} pressed={following} loadingText="Дагах">
       {withIcon && <Icon icon={following ? Check : Plus} />}
       {following ? "Дагаж байна" : "Дагах"}
     </Button>

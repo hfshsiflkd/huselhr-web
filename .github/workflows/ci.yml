@@ -122,7 +122,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Утасны горим, 6 хуудас, 3 хэмжилтийн медиан (tests/lighthouse/run.mjs). Оноо job-ийн summary-д.
+  # Утасны горим, 6 хуудас, 3 хэмжилтийн median-run (lighthouserc.json, tests/lighthouse/run.mjs). Оноо job-ийн summary-д.
   lighthouse:
     name: Lighthouse
     needs: e2e-build
