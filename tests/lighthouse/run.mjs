@@ -49,7 +49,8 @@ try {
       "collect",
       `--numberOfRuns=${RUNS}`,
       `--settings.onlyCategories=${Object.keys(MINIMUM).join(",")}`,
-      "--settings.chromeFlags=--headless=new",
+      // CI-ийн Ubuntu хэрэглэгчийн namespace-ийг хориглодог тул Chrome sandbox-той асдаггүй. Playwright-ын анхдагчтай ижил.
+      `--settings.chromeFlags=--headless=new${process.env.CI ? " --no-sandbox" : ""}`,
       ...extra,
       ...paths.map((path) => "--url=" + server.url + path),
     );
