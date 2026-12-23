@@ -4,6 +4,8 @@ import { TabBar } from "./index";
 import { TabBarMenuButton } from "./TabBarMenuButton";
 
 const pathname = vi.hoisted(() => ({ current: "/" }));
+const session = vi.hoisted(() => ({ user: null as null | { role: string; counts: { notificationsUnread: number } } }));
+vi.mock("@/components/auth/context", () => ({ useAuth: () => (session.user ? { user: session.user } : null) }));
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
 
 describe("TabBar", () => {
@@ -24,6 +26,17 @@ describe("TabBar", () => {
     render(<TabBar role="seeker" badges={{ "/me/alerts": 3 }} />);
     expect(screen.getByRole("link", { name: "Мэдэгдэл, 3 уншаагүй" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Нүүр" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("горилогчийн session-ий уншаагүй тоо «Мэдэгдэл» дээр, ажил олгогчид гарахгүй", () => {
+    session.user = { role: "seeker", counts: { notificationsUnread: 2 } };
+    const { unmount } = render(<TabBar role="seeker" />);
+    expect(screen.getByRole("link", { name: "Мэдэгдэл, 2 уншаагүй" })).toBeInTheDocument();
+    unmount();
+    session.user = { role: "employer", counts: { notificationsUnread: 2 } };
+    render(<TabBar role="employer" />);
+    expect(screen.queryByRole("link", { name: /уншаагүй/ })).toBeNull();
+    session.user = null;
   });
 
   it("ажил олгогчийн самбар дэд хуудсанд «Зарууд» идэвхтэй", () => {

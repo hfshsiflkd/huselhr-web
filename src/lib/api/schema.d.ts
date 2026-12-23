@@ -567,6 +567,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/offers/{id}/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Горилогч өөр цаг санал болгох (хүлээн авсанд тооцохгүй) */
+        post: operations["proposeInterviewTime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/offers/{id}/decline": {
         parameters: {
             query?: never;
@@ -1579,7 +1598,7 @@ export interface components {
             items: components["schemas"]["Alert"][];
         };
         /** @enum {string} */
-        NotificationType: "application_received" | "application_seen" | "application_interview" | "application_selected" | "application_rejected" | "offer_received" | "offer_accepted" | "offer_declined" | "job_published" | "job_rejected" | "job_expiring" | "alert_new_jobs" | "followed_company_new_job" | "message_received" | "org_verified";
+        NotificationType: "application_received" | "application_seen" | "application_interview" | "application_selected" | "application_rejected" | "offer_received" | "offer_accepted" | "offer_declined" | "offer_reschedule_requested" | "job_published" | "job_rejected" | "job_expiring" | "alert_new_jobs" | "followed_company_new_job" | "message_received" | "org_verified";
         Notification: {
             id: string;
             type: components["schemas"]["NotificationType"];
@@ -1624,6 +1643,11 @@ export interface components {
             respondBy: string;
             /** Format: date-time */
             acceptedSlot: string | null;
+            /**
+             * Format: date-time
+             * @description Горилогчийн санал болгосон цаг
+             */
+            candidateSlot?: string | null;
             declineReason: components["schemas"]["OfferDeclineReason"] | null;
             /** Format: date-time */
             createdAt: string;
@@ -3379,6 +3403,39 @@ export interface operations {
         };
         responses: {
             /** @description Хүлээн авлаа */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    proposeInterviewTime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    slot: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Санал болгосон цагийг бүртгэлээ */
             200: {
                 headers: {
                     [name: string]: unknown;

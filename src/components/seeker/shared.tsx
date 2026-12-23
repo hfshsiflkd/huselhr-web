@@ -44,12 +44,13 @@ export function PanelState({
     </section>
   );
 }
-export function Jobs({ items, now }: { items: Job[]; now: number }) {
+export function Jobs({ items, now, headingLevel = 2 }: { items: Job[]; now: number; headingLevel?: 2 | 3 }) {
   return (
     <div className="hr-joblist">
       {items.map((job) => (
         <JobCard
           key={job.id}
+          headingLevel={headingLevel}
           {...toJobCardProps(job, now)}
           applyHref={jobPath(job) + "?apply=1"}
           save={<Save id={job.id} />}

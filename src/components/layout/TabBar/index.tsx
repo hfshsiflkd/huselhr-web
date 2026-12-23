@@ -16,7 +16,7 @@ export interface TabBarProps {
    * Server Component-оос дамжуулах боломжгүй.
    */
   role: TabBarRole;
-  /** Уншаагүйн тоо, href-ээр («/me/alerts»: 3). 0 бол тэмдэг гарахгүй. */
+  /** Уншаагүйн тоо, href-ээр («/me/alerts»: 3). 0 бол тэмдэг гарахгүй. Анхдагч нь session-ий тоолуур. */
   badges?: Readonly<Record<string, number>>;
   /** D-001: 5 дахь «Цэс» (TabBarMenuButton-ийг Sheet.Trigger болгон өгнө). */
   menu?: ReactNode;
@@ -27,12 +27,14 @@ export function TabBar({ role, badges, menu }: TabBarProps) {
   const pathname = usePathname();
   const auth = useAuth();
   const current = auth?.user?.role;
+  // Seeker-*-M: «Мэдэгдэл» дээр толгойн хонхтой ижил тоо. Ажил олгогчийн доод цэсэнд тоо байхгүй (Emp-*-M).
+  const counts = badges ?? (current === "seeker" ? { "/me/alerts": auth!.user!.counts.notificationsUnread } : undefined);
   const items = tabBars[current === "employer" || current === "seeker" ? current : role];
   const hrefs = items.map((item) => item.href);
   return (
     <nav className={styles.bar} aria-label="Доод цэс">
       {items.map(({ label, href, icon }) => {
-        const badge = badges?.[href] ?? 0;
+        const badge = counts?.[href] ?? 0;
         return (
           <Link
             key={href}

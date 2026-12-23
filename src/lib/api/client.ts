@@ -19,11 +19,26 @@ export function onUnauthorized(handler: Recover) {
   };
 }
 
+/**
+ * Зөвхөн dev: хуудасны `?mockEmpty=1`, `?mockError=1`-ийг унших хүсэлтэд дамжуулна (хоосон, алдааны төлөвийг харах).
+ * Session (`/me`) болон ангилал хэвийн ажиллаж, хүрээ, маягт эвдрэхгүй.
+ */
+function withMockFlags(request: Request, path: string): Request {
+  if (process.env.NODE_ENV !== "development" || request.method !== "GET" || path === "/me" || path === "/taxonomies") return request;
+  const page = new URLSearchParams(window.location.search);
+  const flags = ["mockEmpty", "mockError"].filter((name) => page.get(name) === "1");
+  if (!flags.length) return request;
+  const url = new URL(request.url);
+  flags.forEach((name) => url.searchParams.set(name, "1"));
+  return new Request(url, request);
+}
+
 export const api = createClient<paths>({
   baseUrl: API_PREFIX,
   credentials: "same-origin",
-  fetch: async (request) => {
-    const path = new URL(request.url).pathname.slice(API_PREFIX.length);
+  fetch: async (original) => {
+    const path = new URL(original.url).pathname.slice(API_PREFIX.length);
+    const request = withMockFlags(original, path);
     if (!recover || path.startsWith("/auth/")) return fetch(request);
     const retry = request.clone();
     const response = await fetch(request);

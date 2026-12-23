@@ -552,6 +552,22 @@ export const seekerRoutes: MockRoutes = {
     return json({ ...page, items: page.items.map((o) => toOffer(ctx.db, o)) });
   },
 
+  "POST /me/offers/{id}/propose": async (ctx) => {
+    const user = seeker(ctx);
+    const { db, now } = ctx;
+    expireOffers(db, now);
+    const offer = db.offers.find((o) => o.id === ctx.params.id && o.candidateId === user.candidateId);
+    if (!offer) throw notFound("Санал олдсонгүй.");
+    if (offer.status !== "new") throw conflict("Санал хаагдсан байна.");
+    const form = new FormCheck(asObject(await ctx.body()));
+    const slot = form.dateTime("slot", "Ярилцлагын цагаа сонгоно уу.");
+    if (slot && Date.parse(slot) <= now) form.error("slot", "Ирээдүйн цаг сонгоно уу.");
+    form.done();
+    offer.candidateSlot = slot;
+    notify(db, employerUserIds(db, offer.companyId), "offer_reschedule_requested", "Горилогч ярилцлагын өөр цаг санал болголоо.", "/employer/candidates", now);
+    return json(toOffer(db, offer));
+  },
+
   "POST /me/offers/{id}/accept": async (ctx) => {
     const user = seeker(ctx);
     const { db, now } = ctx;

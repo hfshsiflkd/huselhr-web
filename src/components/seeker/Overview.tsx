@@ -135,7 +135,7 @@ function Recommendations() {
       ) : query.isError ? (
         <ErrorState title="Зар ачаалж чадсангүй" onRetry={() => query.refetch()} />
       ) : query.data.items.length ? (
-        <Jobs items={query.data.items.slice(0, 3)} now={query.dataUpdatedAt} />
+        <Jobs headingLevel={3} items={query.data.items.slice(0, 3)} now={query.dataUpdatedAt} />
       ) : (
         <EmptyState icon={Search} title="Танд тохирох зар алга" />
       )}
