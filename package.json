@@ -12,6 +12,8 @@
     "test:watch": "vitest",
     "e2e:build": "node tests/e2e/support/build.mjs",
     "e2e": "playwright test",
+    "lighthouse": "node tests/lighthouse/run.mjs",
+    "analyze": "next analyze --output",
     "lint:css": "stylelint \"src/**/*.css\"",
     "api:lint": "redocly lint --format=stylish",
     "api:types": "node scripts/api-types.mjs",
@@ -38,6 +40,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.66.0",
     "@redocly/cli": "^2.95.1",
     "@testing-library/dom": "^10.4.2",

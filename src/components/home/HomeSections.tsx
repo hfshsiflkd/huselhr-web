@@ -1,7 +1,7 @@
 import {RegisterButton,AlertPrimaryButton} from "@/components/dialogs/Actions";
 import {Save,Follow} from "@/components/dialogs/SaveFollow";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Award, Plus, SearchX } from "lucide-react";
 import { OfflineFallback } from "@/components/layout/Offline";
 import { ButtonLink } from "@/components/ui/Button";
@@ -27,7 +27,7 @@ import {
 import { loadJobFilters, normalizeJobFilters, toJobsQuery, type JobFilters } from "@/lib/jobs/filters";
 import { companyPath, jobPath, toJobCardProps } from "@/lib/jobs/view";
 import { FilterAside, FilterAsideFallback } from "./FilterAside";
-import { HeroControls, HeroControlsFallback } from "./HeroSearch";
+import { HeroControls } from "./HeroSearch";
 import { JobListBody } from "./JobListBody";
 import { JobTabs, StaticJobTabs } from "./JobTabs";
 import { ClearFiltersButton, ListTools, SelectedChips, StaticListTools } from "./ListTools";
@@ -48,9 +48,7 @@ export async function HomeBand() {
         <p className={cx("body-lg", styles.sub)}>
           {overview.stats.openJobs} нээлттэй ажлын байр · {overview.stats.companies} байгууллага
         </p>
-        <Suspense fallback={<HeroControlsFallback options={options} />}>
-          <HeroControls options={options} facets={overview.facets} />
-        </Suspense>
+        <HeroControls options={options} facets={overview.facets} />
       </div>
     </section>
   );
@@ -158,25 +156,30 @@ function mockFlags(raw: SearchParams): MockFlags | undefined {
   return { mockError: raw.mockError === "1", mockEmpty: raw.mockEmpty === "1" };
 }
 
-/**
- * Шүүлтээс хамаарах хэсэг (Suspense дотор): шүүлтүүрийн багана + жагсаалт. URL-аас уншаад кэштэй
- * `getJobList`-ийг дуудна. Хуудас хэтэрвэл сүүлийн хуудсыг харуулна.
- */
-export async function HomeResults({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const raw = await searchParams;
+/** Шүүлтээс хамаарах өгөгдөл: URL-аас уншаад кэштэй `getJobList`-ийг дуудна. Хуудас хэтэрвэл сүүлийн хуудас. */
+export async function loadHomeResults(raw: SearchParams) {
   const filters = normalizeJobFilters(loadJobFilters(raw));
   const flags = mockFlags(raw);
+  const load = async (current: JobFilters) => ({ filters: current, data: await getJobList(toJobsQuery(current), flags) });
+  const lastPage = async (first: Awaited<ReturnType<typeof load>>) => {
+    const { items, total, pageSize } = first.data;
+    const page = Math.max(1, Math.ceil(total / pageSize));
+    return items.length === 0 && total > 0 && filters.page > page ? load({ ...filters, page }) : first;
+  };
   const [taxonomies, overview, list] = await Promise.all([
     getTaxonomies(),
     getJobOverview(),
-    getJobList(toJobsQuery(filters), flags).then(
-      (data) => ({ ok: true as const, data }),
-      () => ({ ok: false as const }),
-    ),
+    load(filters)
+      .then(lastPage)
+      .catch(() => null),
   ]);
-  const options = pickFilterOptions(taxonomies);
+  return { options: pickFilterOptions(taxonomies), overview, list };
+}
 
-  if (!list.ok) {
+/** Шүүлтүүрийн багана + жагсаалт. */
+export async function HomeResults({ results }: { results: ReturnType<typeof loadHomeResults> }) {
+  const { options, overview, list } = await results;
+  if (!list) {
     return (
       <>
         <FilterAside options={options} facets={overview.facets} />
@@ -184,24 +187,16 @@ export async function HomeResults({ searchParams }: { searchParams: Promise<Sear
       </>
     );
   }
-
-  let { data } = list;
-  let current = filters;
-  const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize));
-  if (data.items.length === 0 && data.total > 0 && filters.page > lastPage) {
-    current = { ...filters, page: lastPage };
-    data = await getJobList(toJobsQuery(current), flags);
-  }
-
+  const { data, filters } = list;
   return (
     <>
       <FilterAside options={options} facets={data.facets} />
-      <JobListCard data={data} filters={current} options={options} />
+      <JobListCard data={data} filters={filters} options={options} />
     </>
   );
 }
 
-/** Suspense fallback ба loading.tsx: шүүлтгүй тоотой багана + skeleton жагсаалт. */
+/** State-Home-Loading (сервер хугацаандаа амжаагүй үед): шүүлтгүй тоотой багана + skeleton жагсаалт. */
 export async function HomeResultsFallback() {
   const [taxonomies, overview] = await Promise.all([getTaxonomies(), getJobOverview()]);
   const options = pickFilterOptions(taxonomies);

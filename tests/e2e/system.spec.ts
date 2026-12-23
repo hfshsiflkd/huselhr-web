@@ -1,3 +1,6 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { startServer } from "./support/server";
 import { expect, open, OTP_CODE, PERSONAL, test, toast } from "./support/test";
 
 test("сесс дууссан: дахин нэвтрэхэд үйлдэл үргэлжилнэ", async ({ page, context, login }) => {
@@ -29,6 +32,73 @@ test("404", async ({ page }) => {
     await expect(page.getByRole("contentinfo"), url).toHaveCount(1);
   }
   await expect(page.getByText("Алдааны код: 404")).toBeVisible();
+});
+
+test("самбарын эхний өгөгдөл серверээс, кэшлэгдэхгүй", async ({ page, login }) => {
+  expect((await page.request.get("/api/v1/me")).status(), "зочин").toBe(204);
+  for (const [role, url] of [["seeker", "/me"], ["employer", "/employer"]] as const) {
+    await login(role);
+    const response = await page.request.get(url);
+    expect(await response.text(), url).toMatch(/<h1[^>]*>Сайн байна уу/);
+    expect(response.headers()["cache-control"], url).toContain("no-store");
+  }
+});
+
+test("үндсэн агуулга хүрээтэйгээ нэг дор, browser дахин зурахгүй (D-018)", async ({ page, login }) => {
+  // Hydrate хийхээс өмнөх картуудыг барьж, дараа нь байрандаа эсэхийг харна.
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => Object.assign(window, { serverCards: [...document.querySelectorAll("main .hr-card")] }));
+  });
+  for (const [role, url] of [[null, "/"], ["seeker", "/me"], ["employer", "/employer"]] as const) {
+    if (role) await login(role);
+    const html = await (await page.request.get(url)).text();
+    // React хожуу ирсэн хэсгийг `<div hidden id="S:…">`-д илгээж, 300 мс хүртэл хойшлуулж харуулдаг.
+    expect(html, url).not.toMatch(/<div hidden id="S:/);
+    await open(page, url);
+    const cards = await page.evaluate(() => (window as unknown as { serverCards: Element[] }).serverCards.map((card) => card.isConnected));
+    expect(cards, url).not.toHaveLength(0);
+    expect(cards, url).not.toContain(false);
+  }
+});
+
+test.describe("backend удаан үед (D-018)", () => {
+  // Хоёр дахь сервер backend болно. Хайлт, анкетын хариуг 4 секунд саатуулна.
+  test.use({
+    serverEnv: async ({}, use) => {
+      const backend = await startServer();
+      const slow = createServer(async (request, response) => {
+        const url = new URL(request.url!, backend.url);
+        if (url.searchParams.has("q") || url.pathname.endsWith("/me/profile")) await new Promise((resolve) => setTimeout(resolve, 4_000));
+        const { cookie = "" } = request.headers;
+        const reply = await fetch(url, { headers: { cookie } });
+        response.writeHead(reply.status, { "content-type": "application/json" }).end(await reply.text());
+      });
+      await new Promise<void>((resolve) => slow.listen(0, "127.0.0.1", resolve));
+      const { port } = slow.address() as AddressInfo;
+      await use({ API_LIVE_ENDPOINTS: "jobs", API_BASE_URL: `http://127.0.0.1:${port}/api/v1` });
+      slow.closeAllConnections();
+      slow.close();
+      await backend.stop();
+    },
+  });
+
+  test("нүүр: State-Home-Loading, дараа нь жагсаалт", async ({ page }) => {
+    await page.goto("/?q=борлуулалт", { waitUntil: "commit" });
+    await expect(page.getByRole("heading", { level: 2, name: "Зар ачаалж байна…" })).toBeVisible({ timeout: 3_500 });
+    await expect(page.getByRole("heading", { level: 2, name: /^\d+ ажлын зар$/ })).toBeVisible();
+  });
+});
+
+test("аюулгүй байдлын header", async ({ request }) => {
+  for (const url of ["/", "/me", "/baihgui-huudas", "/api/v1/jobs", "/robots.txt"]) {
+    const headers = (await request.get(url)).headers();
+    expect(headers["content-security-policy"], url).toContain("frame-ancestors 'none'");
+    expect(headers["content-security-policy"], url).not.toContain("unsafe-eval");
+    expect(headers["x-content-type-options"], url).toBe("nosniff");
+    expect(headers["referrer-policy"], url).toBe("strict-origin-when-cross-origin");
+    expect(headers["permissions-policy"], url).toContain("camera=()");
+    expect(headers["x-powered-by"], url).toBeUndefined();
+  }
 });
 
 test.describe("backend ажиллахгүй үед", () => {

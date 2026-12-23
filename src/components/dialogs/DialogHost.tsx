@@ -1,13 +1,31 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/context";
 import { useToast } from "@/components/ui/Toast";
 import { parseIdSlug } from "@/lib/jobs/view";
 import { closeDialog, selectedDialog } from "./navigation";
-import { Register, Quick } from "./Registration";
-import { Apply, Report, Share } from "./JobDialogs";
-import { Help, Alert } from "./OtherDialogs";
+
+// Цонхнууд (маягт, Zod) хуудасны анхны JS-д орохгүй. Хуудас ачаалж дуусмагц урьдчилан татна: нээхэд хүлээлгэхгүй,
+// сүлжээ тасарсан ч нээгдэнэ.
+const registration = () => import("./Registration");
+const jobDialogs = () => import("./JobDialogs");
+const otherDialogs = () => import("./OtherDialogs");
+const Register = dynamic(() => registration().then((m) => m.Register), { ssr: false });
+const Quick = dynamic(() => registration().then((m) => m.Quick), { ssr: false });
+const Apply = dynamic(() => jobDialogs().then((m) => m.Apply), { ssr: false });
+const Report = dynamic(() => jobDialogs().then((m) => m.Report), { ssr: false });
+const Share = dynamic(() => jobDialogs().then((m) => m.Share), { ssr: false });
+const Help = dynamic(() => otherDialogs().then((m) => m.Help), { ssr: false });
+const Alert = dynamic(() => otherDialogs().then((m) => m.Alert), { ssr: false });
+
+function preload() {
+  // Татаж чадаагүй бол нээх үед дахин оролдоно.
+  for (const load of [registration, jobDialogs, otherDialogs]) load().catch(() => {});
+}
+
+const PRELOAD_MS = 2000;
 
 export function DialogHost() {
   const path = usePathname();
@@ -19,6 +37,10 @@ export function DialogHost() {
   useEffect(() => {
     if (dialog) toast.dismiss();
   }, [dialog, toast]);
+  useEffect(() => {
+    const timer = setTimeout(preload, PRELOAD_MS);
+    return () => clearTimeout(timer);
+  }, []);
   const needsSeeker = dialog === "apply" || dialog === "alert";
   const login = auth?.login;
   const ready = auth?.ready;

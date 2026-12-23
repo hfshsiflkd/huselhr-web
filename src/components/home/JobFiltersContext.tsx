@@ -19,8 +19,7 @@ const PendingContext = createContext<PendingState | null>(null);
 
 /**
  * Нүүрийн бүх шүүлтийн арлууд (хайлт, шуурхай шүүлт, багана, таб, эрэмбэ, chip) нэг transition хуваалцана:
- * URL солигдож server жагсаалт ирэх хүртэл жагсаалт `aria-busy` болно. Энэ provider URL уншдаггүй тул
- * статик shell-д байж болно (useSearchParams-ийг арал бүр Suspense дотор дуудна).
+ * URL солигдож server жагсаалт ирэх хүртэл жагсаалт `aria-busy` болно.
  */
 export function JobFiltersProvider({ children }: { children: ReactNode }) {
   const [isPending, startTransition] = useTransition();

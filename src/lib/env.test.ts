@@ -51,12 +51,17 @@ describe("assertProductionSafe", () => {
     vi.resetModules();
     vi.stubEnv("API_LIVE_ENDPOINTS", "*");
     const config = (await import("../../next.config")).default;
-    expect(await config.headers!()).toEqual([]);
+    const [{ source, headers }] = await config.headers!();
+    expect(source).toBe("/:path*");
+    expect(headers.map(({ key }) => key)).toContain("Content-Security-Policy");
+    expect(headers.map(({ key }) => key)).not.toContain("X-Robots-Tag");
   });
 
   it("production биш орчинд бүх хуудсанд X-Robots-Tag: noindex", async () => {
     vi.stubEnv("NEXT_PUBLIC_ENV", "staging");
     const config = (await import("../../next.config")).default;
-    expect(await config.headers!()).toEqual([{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]);
+    const [{ source, headers }] = await config.headers!();
+    expect(source).toBe("/:path*");
+    expect(headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow" });
   });
 });

@@ -1,4 +1,5 @@
 import { revalidateTag } from "next/cache";
+import { authConfig } from "@/config/auth";
 import { errorResponse } from "@/lib/api/errors";
 import { matchOperation, pathExists, type MatchedOperation } from "@/lib/api/groups";
 import { loadMockHandler } from "@/lib/api/mock-loader";
@@ -19,9 +20,18 @@ async function handle(request: Request): Promise<Response> {
     return pathExists(apiPath) ? errorResponse(405, "METHOD_NOT_ALLOWED") : errorResponse(404, "NOT_FOUND");
   }
 
+  // Зочин: backend-ээс асуух зүйлгүй. 401 биш 204 өгснөөр хуудас бүрт browser-ийн console-д алдаа бичигдэхгүй (D-018).
+  if (request.method === "GET" && apiPath === "/me" && !hasSession(request)) {
+    return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+  }
+
   const response = await respond(request, url, apiPath, match);
   if (response.ok) for (const tag of staleTags(match)) revalidateTag(tag, { expire: 0 });
   return response;
+}
+
+function hasSession(request: Request): boolean {
+  return (request.headers.get("cookie") ?? "").split(";").some((part) => part.trim().startsWith(`${authConfig.session.cookieName}=`));
 }
 
 async function respond(request: Request, url: URL, apiPath: string, match: MatchedOperation): Promise<Response> {

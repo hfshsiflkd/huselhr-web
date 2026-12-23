@@ -21,7 +21,7 @@ interface SearchValues {
 interface HeroSearchFormProps {
   options: Pick<FilterOptions, "locations">;
   values: SearchValues;
-  /** Байхгүй бол (JS ачаалагдахаас өмнө, Suspense fallback) энгийн GET маягт `/?q=&loc=` болж ажиллана. */
+  /** Байхгүй бол (JS ачаалагдахаас өмнө) энгийн GET маягт `/?q=&loc=` болж ажиллана. */
   onSearch?: (values: SearchValues & { locChanged: boolean }) => void;
 }
 
@@ -123,7 +123,7 @@ interface HeroControlsProps {
   facets: JobFacets;
 }
 
-/** URL-тай холбосон хайлт + шуурхай шүүлт (Suspense дотор: useSearchParams). */
+/** URL-тай холбосон хайлт + шуурхай шүүлт (useSearchParams). */
 export function HeroControls({ options, facets }: HeroControlsProps) {
   const { filters, update } = useJobFilters();
   const loc = filters.loc.length === 1 ? filters.loc[0] : ALL_LOCATIONS;
@@ -147,20 +147,6 @@ export function HeroControls({ options, facets }: HeroControlsProps) {
         allTrigger={
           <FilterSheet options={options} facets={facets} trigger={<QuickAllButton count={options.quickFilters.length} />} />
         }
-      />
-    </>
-  );
-}
-
-/** Suspense fallback: ижил бүтэц, утгагүй (CLS-гүй). */
-export function HeroControlsFallback({ options }: { options: FilterOptions }) {
-  return (
-    <>
-      <HeroSearchForm options={options} values={{ q: "", loc: ALL_LOCATIONS }} />
-      <QuickFilterRow
-        options={options}
-        selected={[]}
-        allTrigger={<QuickAllButton count={options.quickFilters.length} />}
       />
     </>
   );

@@ -17,8 +17,13 @@ async function ids(kind: Kind) {
   }
 }
 
-/** Карт ба наалттай товч нэг төлөвтэй. Хүлээгдэж буй өөрчлөлтийг зөвхөн хариу иртэл харуулна. */
-export function useMembership(kind: Kind, id: string, enabled: boolean) {
+/**
+ * Карт ба наалттай товч нэг төлөвтэй. Хүлээгдэж буй өөрчлөлтийг зөвхөн хариу иртэл харуулна.
+ * Жагсаалт ачаалж дуусаагүй байхад дарсан бол хүсэлт жагсаалтыг хүлээгээд явна (`waiting`), даралт алдагдахгүй.
+ * `known`: хуудасны өгөгдөлтэй хамт ирсэн төлөв (`viewer.saved`). Жагсаалт иртэл хүчинтэй, үгүй бол хадгалсан зарыг
+ * хасах гэсэн даралт дахин хадгалах байсан.
+ */
+export function useMembership(kind: Kind, id: string, enabled: boolean, known = false) {
   const client = useQueryClient();
   const queryKey = [...qk.me.all, kind, "ids"];
   const mutationKey = [...queryKey, id];
@@ -30,6 +35,8 @@ export function useMembership(kind: Kind, id: string, enabled: boolean) {
   const toggle = useMutation({
     mutationKey,
     mutationFn: async (on: boolean) => {
+      // Жагсаалт ачаалагдахгүй байсан ч өөрчлөлтийг өөрийг нь оролдоно.
+      await client.ensureQueryData({ queryKey, queryFn: () => ids(kind) }).catch(() => undefined);
       if (kind === "saved") {
         const params = { path: { jobId: id } };
         return on
@@ -54,9 +61,11 @@ export function useMembership(kind: Kind, id: string, enabled: boolean) {
       void client.invalidateQueries({ queryKey: kind === "saved" ? qk.jobs.detail(id) : qk.companies.all });
     },
   });
+  const waiting = pending.length > 0 && query.isLoading;
   return {
-    active: pending.at(-1) ?? query.data?.has(id) ?? false,
-    busy: pending.length > 0 || query.isLoading,
+    active: (waiting ? undefined : pending.at(-1)) ?? query.data?.has(id) ?? known,
+    busy: pending.length > 0,
+    waiting,
     toggle: toggle.mutate,
   };
 }
