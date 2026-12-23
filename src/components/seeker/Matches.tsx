@@ -3,7 +3,7 @@ import { Pencil } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { useMatchingJobs } from "@/lib/api/queries/seeker";
 import { Jobs, PanelState, missingProfile } from "./shared";
-import { List, Empty, Pager, usePaging } from "./List";
+import { List, Empty, Pager, usePaging } from "@/components/dashboard/List";
 export function Matches() {
   const { params, setPage } = usePaging();
   const query = useMatchingJobs(params);

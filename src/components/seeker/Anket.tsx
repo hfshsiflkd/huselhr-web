@@ -17,7 +17,7 @@ import { contractById } from "@/config/legal";
 import { defaults, groups, changedFields, valuesForSave } from "./profile";
 import { PanelState, missingProfile, Progress } from "./shared";
 import { CvField } from "./CvField";
-import s from "./Panel.module.css";
+import s from "@/components/dashboard/Panel.module.css";
 
 export function Anket() {
   const p = useProfile();

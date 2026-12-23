@@ -8,8 +8,8 @@ import { formatDateTime, formatRelativeDate } from "@/lib/format/date";
 import type { SeekerApplication, SeekerApplicationPage } from "@/lib/api/schema";
 import { jobPath } from "@/lib/jobs/view";
 import { PanelState } from "./shared";
-import { List, Empty, Pager, usePaging } from "./List";
-import s from "./Panel.module.css";
+import { List, Empty, Pager, usePaging } from "@/components/dashboard/List";
+import s from "@/components/dashboard/Panel.module.css";
 
 type Filter = keyof SeekerApplicationPage["counts"];
 const filters = [

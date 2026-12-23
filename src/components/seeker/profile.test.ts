@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cvValidationError, uploadLimits } from "@/config/uploads";
+import { uploadError, uploadLimits } from "@/config/uploads";
 import { defaults, valuesForSave } from "./profile";
 import { sections } from "./nav";
 describe("Анкетын хэсэгчилсэн хадгалалт", () => {
@@ -14,10 +14,10 @@ describe("Анкетын хэсэгчилсэн хадгалалт", () => {
   });
   it("CV хэмжээ болон төрлийг хамтад нь шалгана", () => {
     const file = { name: "cv.PDF", type: "application/pdf", size: uploadLimits.cv.maxBytes };
-    expect(cvValidationError(file)).toBeUndefined();
-    expect(cvValidationError({ ...file, size: file.size + 1 })).toBeTruthy();
-    expect(cvValidationError({ ...file, type: "text/plain" })).toBeTruthy();
-    expect(cvValidationError({ ...file, name: "cv.png" })).toBeTruthy();
+    expect(uploadError("cv", file)).toBeUndefined();
+    expect(uploadError("cv", { ...file, size: file.size + 1 })).toBeTruthy();
+    expect(uploadError("cv", { ...file, type: "text/plain" })).toBeTruthy();
+    expect(uploadError("cv", { ...file, name: "cv.png" })).toBeTruthy();
   });
   it("зөвхөн шинэ саналд уншаагүй тэмдэг тавина", () => {
     const nav = sections({ notificationsUnread: 0, offersNew: 1, matches: 2, saved: 3 });

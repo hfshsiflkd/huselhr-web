@@ -132,7 +132,7 @@ describe("TabsNav", () => {
 
   it("«Бусад ▾»: aria-haspopup, aria-expanded, цэс дарахад нээгдэнэ", async () => {
     render(<TabsNav label="Ажил олгогчийн самбар" items={employerItems} currentHref="/employer" visibleCount={4} />);
-    const more = screen.getByRole("button", { name: "Бусад" });
+    const more = screen.getByRole("button", { name: "Бусад (3)" });
     expect(more).toHaveClass("hr-tab", "hr-tab--more");
     expect(more).not.toHaveClass("is-current");
     expect(more).toHaveAttribute("aria-haspopup", "menu");
@@ -151,7 +151,7 @@ describe("TabsNav", () => {
 
   it("гараар: Enter нээж эхний мөрөнд фокус, ↓ шилжинэ, Esc хааж фокус товч руу буцна", async () => {
     render(<TabsNav label="Ажил олгогчийн самбар" items={employerItems} currentHref="/employer" visibleCount={4} />);
-    const more = screen.getByRole("button", { name: "Бусад" });
+    const more = screen.getByRole("button", { name: "Бусад (3)" });
     more.focus();
     await userEvent.keyboard("{Enter}");
     const items = within(screen.getByRole("menu")).getAllByRole("menuitem");
