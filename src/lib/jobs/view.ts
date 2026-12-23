@@ -81,11 +81,14 @@ export function toJobCardProps(job: Job, now: number): JobCardProps {
   };
 }
 
-/** Зарын дэлгэрэнгүйн төлөв: нээлттэй, хаагдсан (ажилтнаа авсан / гараар), хугацаа дууссан, түр зогссон. */
-export type JobAvailability = "open" | "closed" | "expired" | "paused";
+/**
+ * Зарын дэлгэрэнгүйн төлөв: нээлттэй, хаагдсан (ажилтнаа авсан / гараар), хугацаа дууссан, түр зогссон.
+ * `pending`, `rejected`-ийг зөвхөн эзэн нь харна (State-Job-Pending).
+ */
+export type JobAvailability = "open" | "closed" | "expired" | "paused" | "pending" | "rejected";
 
 export function jobAvailability(job: Pick<Job, "status" | "closeReason">): JobAvailability {
-  if (job.status === "paused") return "paused";
+  if (job.status === "paused" || job.status === "pending" || job.status === "rejected") return job.status;
   if (job.status === "closed") return job.closeReason === "expired" ? "expired" : "closed";
   return "open";
 }

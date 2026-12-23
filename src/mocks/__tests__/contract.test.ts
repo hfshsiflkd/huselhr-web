@@ -323,6 +323,12 @@ describe("ажил олгогч", () => {
     expect(submitted.data).toMatchObject({ id: draft.data.id, status: "pending" });
     expect((await call<{ counts: Record<string, number> }>("GET", "/employer/jobs", { cookie: employer })).data.counts).toMatchObject({ all: 7, draft: 0, pending: 2 });
 
+    const removable = await call<{ id: string }>("POST", "/employer/jobs", { body: { draft: true, title: "Кассчин" }, cookie: employer });
+    expect((await call("DELETE", `/employer/jobs/${removable.data.id}`, { cookie: loginAs("employer-8") })).status).toBe(403);
+    expect((await call("DELETE", `/employer/jobs/${removable.data.id}`, { cookie: employer })).status).toBe(204);
+    expect((await call("DELETE", `/employer/jobs/${removable.data.id}`, { cookie: employer })).status).toBe(404);
+    expect((await call("DELETE", "/employer/jobs/1001", { cookie: employer })).status).toBe(409);
+
     const pendingOrg = loginAs("employer-8");
     const orgDrafts = await call<{ items: { id: string; status: string }[] }>("GET", "/employer/jobs", { cookie: pendingOrg });
     expect(orgDrafts.data.items).toEqual([expect.objectContaining({ id: "1024", status: "draft" })]);

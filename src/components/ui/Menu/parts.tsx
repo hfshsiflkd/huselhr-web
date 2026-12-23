@@ -23,8 +23,12 @@ import { Icon } from "@/components/ui/Icon";
  * Аюултай үйлдэл хамгийн доор, тусгаарлагчийн дараа, ConfirmDialog-оор баталгаажина (Menu README).
  */
 
-function Root(props: RadixMenu.DropdownMenuProps) {
-  return <RadixMenu.Root {...props} />;
+/**
+ * `modal` үед Radix хуудсыг `aria-hidden` болгодог ч доторх нь фокуслагдах хэвээр (axe `aria-hidden-focus`). Цэс нь
+ * цонх биш тул non-modal: Tab, ↑↓, Esc, гадуур дарж хаах нь хэвээр.
+ */
+function Root({ modal = false, ...props }: RadixMenu.DropdownMenuProps) {
+  return <RadixMenu.Root {...props} modal={modal} />;
 }
 
 /** `asChild`-аар IconButton эсвэл Button-ийг ороно. */

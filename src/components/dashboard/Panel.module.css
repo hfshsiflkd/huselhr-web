@@ -60,6 +60,9 @@
 .content :where(h1, h2, h3, p, dd, dl, ol, ul) {
   margin: 0;
 }
+.content :where(a:not([class])) {
+  color: var(--brand);
+}
 .pad {
   padding: var(--space-24);
 }
@@ -392,4 +395,11 @@
 .content .company {
   padding: 0;
   margin-top: var(--space-16);
+}
+/* Жагсаалтын төлвийн таб: картын ирмэгтэй зэрэгцэнэ. */
+.tabs :global(.hr-tabs) {
+  padding: 0 var(--space-24);
+}
+.focusTarget:focus {
+  outline: none;
 }

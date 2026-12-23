@@ -1,5 +1,6 @@
 /** Ажил олгогч: бүртгэл, байгууллага, зар, өргөдөл, горилогчийн сан, статистик, мессеж, тусгай хүсэлт, санал хүсэлт. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError } from "../errors";
 import { api, downloadFile, unwrap, uploadFile, type DownloadPath } from "../client";
 import { qk } from "./keys";
 import type { BodyOf, QueryOf } from "./types";
@@ -47,28 +48,48 @@ export function useEmployerJobs(query: QueryOf<"/employer/jobs"> = {}) {
   return useQuery({ queryKey: qk.employer.jobs(query), queryFn: () => unwrap(api.GET("/employer/jobs", { params: { query } })) });
 }
 
-export function useEmployerJob(id: string) {
-  return useQuery({ queryKey: qk.employer.job(id), queryFn: () => unwrap(api.GET("/employer/jobs/{id}", { params: { path: { id } } })) });
+/** `id` null бол (шинэ зар) хүсэлт илгээхгүй. Маягт бөглөж байхад дахин ачаалахгүй. */
+export function useEmployerJob(id: string | null) {
+  return useQuery({
+    queryKey: qk.employer.job(id ?? ""),
+    queryFn: () => unwrap(api.GET("/employer/jobs/{id}", { params: { path: { id: id ?? "" } } })),
+    enabled: id !== null,
+    refetchOnWindowFocus: false,
+    retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2,
+  });
+}
+
+/** Зарын тоо толгойн табд (`/me`), жагсаалт нийтийн хуудсанд харагддаг тул хамт шинэчилнэ. */
+function useInvalidateJobs() {
+  const client = useQueryClient();
+  return () => {
+    for (const queryKey of [qk.employer.all, qk.jobs.all, qk.me.session()]) void client.invalidateQueries({ queryKey });
+  };
 }
 
 export function useCreateEmployerJob() {
-  const invalidate = useInvalidateEmployer();
+  const invalidate = useInvalidateJobs();
   return useMutation({ mutationFn: (body: BodyOf<"/employer/jobs", "post">) => unwrap(api.POST("/employer/jobs", { body })), onSuccess: invalidate });
 }
 
-export function useUpdateEmployerJob(id: string) {
-  const invalidate = useInvalidateEmployer();
-  return useMutation({ mutationFn: (body: BodyOf<"/employer/jobs/{id}", "put">) => unwrap(api.PUT("/employer/jobs/{id}", { params: { path: { id } }, body })), onSuccess: invalidate });
+export function useDeleteEmployerJobDraft() {
+  const invalidate = useInvalidateJobs();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE("/employer/jobs/{id}", { params: { path: { id } } })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateEmployerJob() {
+  const invalidate = useInvalidateJobs();
+  return useMutation({ mutationFn: ({ id, body }: { id: string; body: BodyOf<"/employer/jobs/{id}", "put"> }) => unwrap(api.PUT("/employer/jobs/{id}", { params: { path: { id } }, body })), onSuccess: invalidate });
 }
 
 export function useUpdateEmployerJobStatus() {
-  const client = useQueryClient();
+  const invalidate = useInvalidateJobs();
   return useMutation({
     mutationFn: ({ id, ...body }: { id: string } & BodyOf<"/employer/jobs/{id}/status", "patch">) => unwrap(api.PATCH("/employer/jobs/{id}/status", { params: { path: { id } }, body })),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: qk.employer.all });
-      void client.invalidateQueries({ queryKey: qk.jobs.all });
-    },
+    onSuccess: invalidate,
   });
 }
 

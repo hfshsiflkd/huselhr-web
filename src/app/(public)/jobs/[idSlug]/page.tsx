@@ -7,10 +7,10 @@ import { pageMetadata, siteUrl } from "@/lib/seo/site";
 import { jobPath, needsCanonicalRedirect, parseIdSlug } from "@/lib/jobs/view";
 
 /**
- * Шилжилтийг blocking байхыг зөвшөөрнө: нээлттэй зарууд build үед статик (generateStaticParams) тул production-д
- * шилжилт шууд. Бусад (хаагдсан, түр зогссон, буруу slug) Suspense-гүй render хийгдэж жинхэнэ HTTP 308 (каноник
- * slug), 404 статус буцаана. Suspense дотор бол redirect нь client-ийн чиглүүлэлт, 404 нь 200 болно.
+ * Хуудас бүхэлдээ статик. Build үед бэлдээгүй хаягийн (хаагдсан зар, буруу slug, байхгүй зар) эхний хүсэлт статик үр дүнг
+ * хүлээнэ: жинхэнэ HTTP 308 (каноник slug), 404 статус. Үгүй бол хоосон shell 200-аар эхэлж, 404 нь «soft 404» болно.
  */
+export const ensureStatic = "navigation";
 export const instant = false;
 
 /**

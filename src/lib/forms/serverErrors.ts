@@ -18,6 +18,8 @@ export function applyServerErrors<T extends FieldValues>(
   fieldNames: readonly FieldPath<T>[],
   /** 409 Conflict-ийг аль талбарт харуулах (жишээ нь регистр давхардсан). */
   conflictField?: FieldPath<T>,
+  /** API-ийн нэр маягтынхаас өөр бол: `{ salary: "salaryMin" }`. */
+  aliases: Partial<Record<string, FieldPath<T>>> = {},
 ): FormFailure {
   if (!(error instanceof ApiError)) return { kind: "failed", message: null };
   if (error.status === 401) return { kind: "auth" };
@@ -26,8 +28,9 @@ export function applyServerErrors<T extends FieldValues>(
     return { kind: "fields" };
   }
   if (error.status === 400) {
-    const known = fieldNames.filter((name) => typeof error.fields[name] === "string");
-    known.forEach((name, index) => setError(name, { type: "server", message: error.fields[name] }, { shouldFocus: index === 0 }));
+    const messages = new Map(Object.entries(error.fields).map(([name, message]) => [aliases[name] ?? name, message]));
+    const known = fieldNames.filter((name) => typeof messages.get(name) === "string");
+    known.forEach((name, index) => setError(name, { type: "server", message: messages.get(name) }, { shouldFocus: index === 0 }));
     if (known.length > 0) return { kind: "fields" };
     return { kind: "failed", message: error.message };
   }

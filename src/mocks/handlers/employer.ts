@@ -3,7 +3,7 @@ import type { EmployerApplicationPage, EmployerJob, EmployerJobPage, EmployerJob
 import { uploadLimits } from "@/config/uploads";
 import { nextId, nextJobId, toUbIso, type MockCompany, type MockDb, type MockJob, type MockJobDraft, type MockOffer, type MockThread, type MockUser } from "../db";
 import { download, mockPdf, readUpload } from "../files";
-import { assertNoFieldErrors, conflict, forbidden, json, notFound, pageParams, paginate, queryEnum, requireUser, type MockContext } from "../http";
+import { assertNoFieldErrors, conflict, forbidden, json, noContent, notFound, pageParams, paginate, queryEnum, requireUser, type MockContext } from "../http";
 import { asObject, FormCheck, MSG } from "../validate";
 import {
   companyById,
@@ -412,6 +412,17 @@ export const employerRoutes: MockRoutes = {
       job.rejectReason = null;
     }
     return json(toEmployerJobDetail(ctx.db, job));
+  },
+
+  "DELETE /employer/jobs/{id}": (ctx) => {
+    const { company } = employer(ctx);
+    const draft = ownDraft(ctx, company);
+    if (!draft) {
+      ownJob(ctx, company);
+      throw conflict("Илгээсэн зарыг устгах боломжгүй. Оронд нь хаана уу.");
+    }
+    ctx.db.jobDrafts.splice(ctx.db.jobDrafts.indexOf(draft), 1);
+    return noContent();
   },
 
   "PATCH /employer/jobs/{id}/status": async (ctx) => {
