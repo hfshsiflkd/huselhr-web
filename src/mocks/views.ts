@@ -22,7 +22,7 @@ import type {
   Profile,
   SeekerApplication,
 } from "@/lib/api/schema";
-import type { MockApplication, MockCandidate, MockCompany, MockDb, MockJob, MockJobDraft, MockOffer, MockProfile, MockUser } from "./db";
+import type { MockApplication, MockCandidate, MockCompany, MockDb, MockJob, MockJobDraft, MockOffer, MockProfile, MockThread, MockUser } from "./db";
 
 /** Өргөдөл, хадгалах боломжтой ба жагсаалт, төстэй зарт орох төлөв. */
 export function isJobPublic(job: MockJob): boolean {
@@ -390,7 +390,7 @@ export function toMe(db: MockDb, user: MockUser): Me {
         notificationsUnread: unread,
         jobs: jobIds.size,
         applicationsNew: db.applications.filter((a) => jobIds.has(a.jobId) && a.status === "new").length,
-        messagesUnread: thread && thread.messages.at(-1)?.sender === "staff" ? 1 : 0,
+        messagesUnread: unreadMessages(thread),
       },
     };
   }
@@ -401,4 +401,12 @@ export function toMe(db: MockDb, user: MockUser): Me {
     org: null,
     counts: { notificationsUnread: unread },
   };
+}
+
+/** Зуучлалын ажилтны уншаагүй мессеж: сүүлд уншсан эсвэл өөрөө бичсэнээс хойших. */
+export function unreadMessages(thread: MockThread | undefined): number {
+  if (!thread) return 0;
+  const written = thread.messages.filter((m) => m.sender === "employer").map((m) => m.createdAt);
+  const since = [thread.employerReadAt ?? "", ...written].sort().at(-1)!;
+  return thread.messages.filter((m) => m.sender === "staff" && m.createdAt > since).length;
 }

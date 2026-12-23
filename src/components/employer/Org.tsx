@@ -51,7 +51,6 @@ function OrgForm({ org, tx }: { org: EmployerOrg; tx: Taxonomies }) {
   } = useForm<EmployerOrgValues>({
     resolver: zodResolver(employerOrgSchema),
     defaultValues: toEmployerOrgValues(org),
-    reValidateMode: "onBlur",
   });
   const status = VERIFICATION[org.verificationStatus];
   const submit = handleSubmit(async (values) => {

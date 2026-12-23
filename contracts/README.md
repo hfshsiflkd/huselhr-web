@@ -1,10 +1,10 @@
 # API гэрээ (v0)
 
-`openapi.yaml`: OpenAPI 3.1, 71 үйлдэл:
+`openapi.yaml`: OpenAPI 3.1, 74 үйлдэл:
 
 - 59 нь `design/API-ENDPOINTS.md`-ээс;
 - 1 нь нэмэлт: `GET /employer/jobs/{id}` (зар засах маягтыг бөглөхөд хэрэгтэй);
-- 11 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
+- 14 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
 
 Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрчлөгдөж болно.
 
@@ -104,11 +104,14 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
 | `POST /employer/org/logo` | Emp-Org | `multipart/form-data`, `file`. PNG, JPG, SVG · 2MB. Шууд солигдоно |
 | `GET /employer/org/contract` | Emp-Contract | Зөвшөөрсөн гэрээний PDF (`application/pdf`) |
 | `DELETE /employer/jobs/{id}` | Emp-Ads | Зөвхөн ноорог устгана (204). Илгээсэн зард 409 |
+| `GET /employer/applications/export` | Emp-Apps | «CSV татах» (`text/csv`, UTF-8 BOM). Жагсаалттай ижил шүүлт |
+| `GET /employer/candidates/{id}/cv` | Dlg-Cand | CV татах. Зөвхөн `contactVisible` үед, үгүй бол 403 |
+| `POST /employer/messages/read` | Emp-Msgs | Мессежийг уншсан болгоно (`/me`-ийн `messagesUnread` арилна) |
 | `POST /admin/messages/{id}/replies` | Adm-Messages | Хариулт → харилцаа `answered`, нөгөө талд мэдэгдэл |
 
 ## Backend-ээс асуух
 
-- Дээрх 11 санал болгосон endpoint-ыг батлах эсвэл өөр хэлбэр санал болгох.
+- Дээрх 14 санал болгосон endpoint-ыг батлах эсвэл өөр хэлбэр санал болгох.
 - **Өдрийн цалин**: `salaryMin/salaryMax` шүүлт, `sort=salary` эрэмбэд өдрийн цалинг (`period: day`) сард хэрхэн
   шилжүүлэх вэ? Mock одоогоор ×22 (сард 22 ажлын өдөр) гэж таамагласан. Artboard-д энэ дүрэм бичигдээгүй.
 - **Түр зогссон зар** (D-006): `GET /jobs/{id}` нь `paused` зарыг бүх хүнд «Энэ зар түр зогссон» мэдэгдэлтэй буцаана
@@ -137,3 +140,9 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
 - Emp-Post маягтад туршлага, бүтээгдэхүүн, үйлчлэх бүс, ажлын хуваарь, урамшуулал, нэмэлт хангамж байхгүй ч зарын дэлгэрэнгүйд
   харагдана. Эдгээрийг хэн бөглөх вэ (зуучлалын ажилтан уу)? Засахад frontend одоо байгаа утгыг хэвээр буцааж илгээнэ.
 - Нийтлэгдсэн зарыг засвал `pending` болж нийтийн жагсаалтаас түр хасагдана (mock). Хуучин хувилбарыг нийтэд үлдээх үү?
+- `GET /employer/applications/export`: CSV-д нэр, утас орно. Татсан бүрийг audit log-д бичих үү? Файлын нэрэнд хувийн мэдээлэл
+  орохгүй. `=`, `+`, `-`, `@`-аар эхэлсэн нүдийг томьёо болгохгүйгээр (`'`) бичнэ.
+- `PATCH /employer/applications/{id}`: `status: interview` үед `interview` (цаг, хэлбэр, хаяг) заавал. Цаг нь горилогчтой урьдчилан
+  тохирсон гэж үзсэн; горилогч өөр цаг санал болгох боломж хэрэгтэй юу? Анкет нээхэд `new` өргөдөл `seen` болно (frontend илгээнэ).
+- `matchScore`-ийг хэрхэн бодох вэ (жин, шинэчлэх мөч)? Товч бүртгэлд `null`.
+- **Мессеж realtime**: frontend 30 секунд тутам дахин асууна (polling). WebSocket эсвэл SSE өгөх боломжтой юу?

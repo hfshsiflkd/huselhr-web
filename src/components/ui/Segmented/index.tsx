@@ -24,6 +24,11 @@ export type SegmentedProps<T extends string = string> = SegmentedNameProps & {
   /** Маягтаар илгээх бол нуусан `input`-ийн нэр. */
   name?: string;
   disabled?: boolean;
+  /**
+   * `manual`: сум товч зөвхөн фокус шилжүүлж, Space/Enter/товшилтоор сонгоно. Сонголт бүр шууд илгээгддэг
+   * (жишээ нь өргөдлийн шат, горилогчид мэдэгдэл очно) үед завсрын сонголт илгээхгүйн тулд.
+   */
+  activation?: "auto" | "manual";
 };
 
 /**
@@ -31,7 +36,7 @@ export type SegmentedProps<T extends string = string> = SegmentedNameProps & {
  * Roving tabindex: сонгогдсон хэсэг (эсвэл эхний идэвхтэй) `tabindex=0`. ←→ ↑↓ Home End шилжиж сонгоно.
  */
 export function Segmented<T extends string = string>(props: SegmentedProps<T>) {
-  const { options, value, defaultValue, onValueChange, name, disabled = false } = props;
+  const { options, value, defaultValue, onValueChange, name, disabled = false, activation = "auto" } = props;
   const [uncontrolled, setUncontrolled] = useState<T | undefined>(defaultValue);
   const isControlled = value !== undefined;
   const selected = isControlled ? value : uncontrolled;
@@ -74,7 +79,7 @@ export function Segmented<T extends string = string>(props: SegmentedProps<T>) {
     event.preventDefault();
     const nextIndex = enabled[next];
     itemRefs.current[nextIndex]?.focus();
-    select(nextIndex);
+    if (activation === "auto") select(nextIndex);
   }
 
   return (

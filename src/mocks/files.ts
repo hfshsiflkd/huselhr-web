@@ -46,3 +46,12 @@ export function mockPdf(line: string): string {
 export function download(body: string, contentType: string, fileName: string): Response {
   return new Response(body, { headers: { "content-type": contentType, "content-disposition": `attachment; filename="${fileName}"` } });
 }
+
+/** CSV (UTF-8 BOM, Excel кирилл танина). `=`, `+`, `-`, `@`-аар эхэлсэн нүдийг томьёо болгохгүй. */
+export function toCsv(rows: (string | number | null)[][]): string {
+  const cell = (value: string | number | null) => {
+    const text = value === null ? "" : typeof value === "string" && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  return "\uFEFF" + rows.map((row) => row.map(cell).join(",") + "\r\n").join("");
+}

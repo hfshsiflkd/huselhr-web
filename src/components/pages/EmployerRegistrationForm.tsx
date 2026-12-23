@@ -44,7 +44,6 @@ export function EmployerRegistrationForm({ industries }: { industries: readonly 
     resolver: zodResolver(employerRegistrationSchema),
     defaultValues: EMPLOYER_REGISTRATION_DEFAULTS,
     mode: "onSubmit",
-    reValidateMode: "onBlur",
   });
   const { errors } = form.formState;
   const field = form.register;

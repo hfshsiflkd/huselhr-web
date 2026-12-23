@@ -67,7 +67,6 @@ export function SpecialRequestForm({ options }: { options: SpecialRequestOptions
   const form = useForm<SpecialRequestValues>({
     resolver: zodResolver(specialRequestSchema),
     defaultValues: specialRequestDefaults(),
-    reValidateMode: "onBlur",
   });
   const { errors } = form.formState;
   const field = form.register;

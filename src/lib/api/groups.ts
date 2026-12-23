@@ -105,15 +105,18 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   op("PATCH", "/employer/jobs/{id}/status", "employerJobs"),
 
   op("GET", "/employer/applications", "employerApplications"),
+  op("GET", "/employer/applications/export", "employerApplications"),
   op("PATCH", "/employer/applications/{id}", "employerApplications"),
 
   op("GET", "/employer/candidates", "candidates"),
   op("GET", "/employer/candidates/{id}", "candidates"),
+  op("GET", "/employer/candidates/{id}/cv", "candidates"),
   op("POST", "/employer/candidates/{id}/offers", "candidates"),
 
   op("GET", "/employer/stats", "misc"),
   op("GET", "/employer/messages", "misc"),
   op("POST", "/employer/messages", "misc"),
+  op("POST", "/employer/messages/read", "misc"),
   op("POST", "/special-requests", "misc"),
   op("POST", "/feedback", "misc"),
 
