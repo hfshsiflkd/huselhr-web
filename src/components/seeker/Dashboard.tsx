@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 import { useAuth } from "@/components/auth/context";
 import { TabsNav } from "@/components/ui/Tabs";
@@ -11,13 +11,10 @@ import s from "./Panel.module.css";
 
 export function Dashboard({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const params = useSearchParams();
-  const router = useRouter();
   const user = useAuth()?.user;
   if (user?.role !== "seeker") return <PanelState loading />;
   const items = sections(user.counts);
   const name = user.name || "Ажил горилогч";
-  const preview = process.env.NODE_ENV === "development";
   const initials = name
     .replace(/[\[\]]/g, "")
     .trim()
@@ -57,16 +54,7 @@ export function Dashboard({ children }: { children: ReactNode }) {
         <TabsNav label="Миний самбар" currentHref={path} items={items} visibleCount={4} />
       </div>
       <div className={s.content} key={user.id}>
-        {preview && params.has("mockError") ? (
-          <PanelState retry={() => router.replace(path)} />
-        ) : preview && params.has("mockEmpty") ? (
-          <PanelState
-            empty={(items.find((i) => i.href === path)?.label ?? "Самбар") + " хэсэгт мэдээлэл алга"}
-            href={path}
-          />
-        ) : (
-          children
-        )}
+        {children}
       </div>
     </div>
   );
