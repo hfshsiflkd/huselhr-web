@@ -1,5 +1,5 @@
 "use client";
-import { LockKeyhole } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SystemPage } from "@/components/layout/SystemPage";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -23,7 +23,7 @@ export function LoginPage() {
   return (
     <SystemPage>
       <EmptyState
-        icon={LockKeyhole}
+        icon={Lock}
         headingLevel={1}
         title="Нэвтэрнэ үү"
         text={`Энэ хуудсыг харахын тулд ${employer ? "ажил олгогчоор" : "ажил горилогчоор"} нэвтэрнэ үү. Нэвтэрсний дараа энэ хуудас руу буцаана.`}

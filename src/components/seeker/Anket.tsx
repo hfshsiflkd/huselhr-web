@@ -1,5 +1,6 @@
 "use client";
 import { type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -7,6 +8,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Checkbox, CheckboxGroup } from "@/components/ui/Checkbox";
 import { Segmented } from "@/components/ui/Segmented";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError } from "@/lib/api/errors";
 import { useProfile, useSaveProfile, useUpdateProfile } from "@/lib/api/queries/seeker";
@@ -149,6 +151,7 @@ function Editor({ profile, tx, now }: { profile?: Profile; tx: Taxonomies; now: 
                   .filter((x) => value.includes(x.id))
                   .map((x) => x.label)
                   .join(", ") || "Сонгоно уу"}
+                <Icon icon={ChevronDown} />
               </summary>
               <CheckboxGroup legend={label} hideLegend>
                 {items.map((x) => (

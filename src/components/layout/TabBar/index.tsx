@@ -31,6 +31,8 @@ export function TabBar({ role, badges, menu }: TabBarProps) {
   const counts = badges ?? (current === "seeker" ? { "/me/alerts": auth!.user!.counts.notificationsUnread } : undefined);
   const items = tabBars[current === "employer" || current === "seeker" ? current : role];
   const hrefs = items.map((item) => item.href);
+  // Зар, байгууллагын хуудас «Нүүр»-т хамаарна (Pub-Job-M, Pub-Company-M).
+  const section = /^\/(jobs|companies)\//.test(pathname) ? "/" : undefined;
   return (
     <nav className={styles.bar} aria-label="Доод цэс">
       {items.map(({ label, href, icon }) => {
@@ -48,7 +50,7 @@ export function TabBar({ role, badges, menu }: TabBarProps) {
                 : undefined
             }
             className={styles.item}
-            aria-current={isCurrentPath(pathname, href, hrefs) ? "page" : undefined}
+            aria-current={isCurrentPath(pathname, href, hrefs) ? "page" : href === section ? "true" : undefined}
           >
             <Icon icon={icon} size={20} />
             <span>

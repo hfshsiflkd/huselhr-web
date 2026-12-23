@@ -76,7 +76,7 @@ export function CompanyDetailView({ company }: { company: WithTime<CompanyDetail
             {meta && <p className={cx("body", styles.ink3, styles.mt4, styles.m0b)}>{meta}</p>}
           </div>
           <div className={styles.headActions}>
-            <Follow id={company.id} withIcon size="md" />
+            <Follow id={company.id} withIcon primary size="md" />
             <ShareButton/>
           </div>
         </div>

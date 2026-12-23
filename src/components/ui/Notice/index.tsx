@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Check, CircleAlert, Info, Shield } from "lucide-react";
+import { Check, CircleAlert, Info, ShieldCheck } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { Icon } from "@/components/ui/Icon";
 
 /** warn анхдагч (`hr-notice`), бусад нь `hr-notice--<tone>`. */
 export type NoticeTone = "warn" | "info" | "ok" | "bad";
 
-/** preview.html-ийн дүрснүүд. Агуулгад илүү тохирох дүрсийг `icon`-оор солино (жишээ нь хянагдаж буйд `Clock`). */
+/** Artboard-уудын дүрснүүд. Агуулгад илүү тохирох дүрсийг `icon`-оор солино (жишээ нь хянагдаж буйд `Clock`). */
 const defaultIcons: Record<NoticeTone, LucideIcon> = {
-  warn: Shield,
+  warn: ShieldCheck,
   info: Info,
   ok: Check,
   bad: CircleAlert,

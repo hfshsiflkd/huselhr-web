@@ -6,10 +6,10 @@ import { mainNav } from "@/config/nav";
 import { isCurrentPath } from "@/components/layout/isCurrentPath";
 import styles from "./MainNav.module.css";
 
-/** Самбарын хуудсууд үндсэн цэсний аль хэсэгт багтахыг (Seeker-*, Emp-* artboard) заана. */
-const SECTIONS: Record<string, string> = { "/me": "/", "/employer": "/employers" };
+/** Дэд хуудсууд үндсэн цэсний аль хэсэгт багтахыг (Pub-Job, Pub-Company, Seeker-*, Emp-* artboard) заана. */
+const SECTIONS: Record<string, string> = { "/jobs": "/", "/companies": "/", "/me": "/", "/employer": "/employers" };
 
-/** Толгойн «Үндсэн цэс»: идэвхтэй хуудсанд `aria-current="page"`, самбарын хэсэгт `aria-current="true"`. */
+/** Толгойн «Үндсэн цэс»: идэвхтэй хуудсанд `aria-current="page"`, дэд хуудасных нь хэсэгт `aria-current="true"`. */
 export function MainNav() {
   const pathname = usePathname();
   const section = SECTIONS["/" + pathname.split("/")[1]];
