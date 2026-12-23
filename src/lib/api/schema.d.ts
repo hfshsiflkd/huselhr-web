@@ -640,6 +640,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employer/org/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Байгууллагын лого байршуулах (Emp-Org). Өмнөхийг шууд солино.
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        post: operations["uploadEmployerLogo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/org/contract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Зөвшөөрсөн гэрээний PDF (Emp-Contract «PDF татах»)
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        get: operations["downloadEmployerContract"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/jobs": {
         parameters: {
             query?: never;
@@ -1728,10 +1768,22 @@ export interface components {
             contractAccepted: boolean;
             marketingConsent?: boolean;
         };
+        LogoUploadInput: {
+            /**
+             * Format: binary
+             * @description PNG, JPG, SVG · 2MB хүртэл · дөрвөлжин (src/config/uploads.ts)
+             */
+            file: string;
+        };
+        LogoFile: {
+            /** @description Шинэ логоны хаяг. `EmployerOrg.logoUrl` мөн шинэчлэгдэнэ. */
+            logoUrl: string;
+        };
         EmployerOrgInput: {
             industryId: string;
             employeeCountId: string;
             description?: string | null;
+            /** @description Орхивол хэвээр, null бол хасна. Шинэ файлыг `POST /employer/org/logo`-оор байршуулна. */
             logoUrl?: string | null;
             contactName: string;
             contactPosition: string;
@@ -2417,6 +2469,8 @@ export type VerificationStatus = components['schemas']['VerificationStatus'];
 export type PoolAccess = components['schemas']['PoolAccess'];
 export type EmployerOrg = components['schemas']['EmployerOrg'];
 export type EmployerRegistrationInput = components['schemas']['EmployerRegistrationInput'];
+export type LogoUploadInput = components['schemas']['LogoUploadInput'];
+export type LogoFile = components['schemas']['LogoFile'];
 export type EmployerOrgInput = components['schemas']['EmployerOrgInput'];
 export type EmployerJob = components['schemas']['EmployerJob'];
 export type EmployerJobPage = components['schemas']['EmployerJobPage'];
@@ -3551,6 +3605,55 @@ export interface operations {
                 };
             };
             400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    uploadEmployerLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["LogoUploadInput"];
+            };
+        };
+        responses: {
+            /** @description Байршууллаа */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogoFile"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    downloadEmployerContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF файл (`Content-Disposition` attachment) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
         };

@@ -826,6 +826,44 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
+  /employer/org/logo:
+    post:
+      operationId: uploadEmployerLogo
+      tags: [employer]
+      x-status: proposed
+      summary: "Байгууллагын лого байршуулах (Emp-Org). Өмнөхийг шууд солино."
+      description: design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/LogoUploadInput" }
+      responses:
+        "201":
+          description: Байршууллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LogoFile" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /employer/org/contract:
+    get:
+      operationId: downloadEmployerContract
+      tags: [employer]
+      x-status: proposed
+      summary: "Зөвшөөрсөн гэрээний PDF (Emp-Contract «PDF татах»)"
+      description: design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+      responses:
+        "200":
+          description: PDF файл (`Content-Disposition` attachment)
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
   /employer/jobs:
     get:
       operationId: listEmployerJobs
@@ -2377,6 +2415,19 @@ components:
         email: { type: string, format: email }
         contractAccepted: { type: boolean, description: "АОХЗГ-1.0 зөвшөөрсөн (true байх ёстой)" }
         marketingConsent: { type: boolean }
+    LogoUploadInput:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+          description: "PNG, JPG, SVG · 2MB хүртэл · дөрвөлжин (src/config/uploads.ts)"
+    LogoFile:
+      type: object
+      required: [logoUrl]
+      properties:
+        logoUrl: { type: string, description: "Шинэ логоны хаяг. `EmployerOrg.logoUrl` мөн шинэчлэгдэнэ." }
     EmployerOrgInput:
       type: object
       additionalProperties: false
@@ -2385,7 +2436,7 @@ components:
         industryId: { type: string }
         employeeCountId: { type: string }
         description: { type: [string, "null"], maxLength: 1000 }
-        logoUrl: { type: [string, "null"] }
+        logoUrl: { type: [string, "null"], description: "Орхивол хэвээр, null бол хасна. Шинэ файлыг `POST /employer/org/logo`-оор байршуулна." }
         contactName: { type: string, minLength: 1, maxLength: 100 }
         contactPosition: { type: string, minLength: 1, maxLength: 100 }
         phone: { $ref: "#/components/schemas/PhoneNumber" }

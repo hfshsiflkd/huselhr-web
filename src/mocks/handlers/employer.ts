@@ -1,6 +1,8 @@
 /** Ажил олгогчийн endpoint: бүртгэл, байгууллага, зар, өргөдөл, горилогчийн сан, статистик, мессеж. */
 import type { EmployerApplicationPage, EmployerJob, EmployerJobPage, EmployerJobStatus, EmployerStats, Salary } from "@/lib/api/schema";
+import { uploadLimits } from "@/config/uploads";
 import { nextId, nextJobId, toUbIso, type MockCompany, type MockDb, type MockJob, type MockJobDraft, type MockOffer, type MockThread, type MockUser } from "../db";
+import { download, mockPdf, readUpload } from "../files";
 import { assertNoFieldErrors, conflict, forbidden, json, notFound, pageParams, paginate, queryEnum, requireUser, type MockContext } from "../http";
 import { asObject, FormCheck, MSG } from "../validate";
 import {
@@ -318,8 +320,22 @@ export const employerRoutes: MockRoutes = {
     const phone = form.phone("phone");
     const email = form.email("email");
     form.done();
-    Object.assign(company, { industry, employeeCount, description, logoUrl, contactName, contactPosition, phone, email });
+    Object.assign(company, { industry, employeeCount, description, contactName, contactPosition, phone, email });
+    if (form.body.logoUrl !== undefined) company.logoUrl = logoUrl;
     return json(toEmployerOrg(company));
+  },
+
+  "POST /employer/org/logo": async (ctx) => {
+    const { company } = employer(ctx);
+    const { file, format } = await readUpload(ctx, "logo");
+    const mime = uploadLimits.logo.mimeTypes[uploadLimits.logo.formats.findIndex((f) => f === format)];
+    company.logoUrl = `data:${mime};base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}`;
+    return json({ logoUrl: company.logoUrl }, 201);
+  },
+
+  "GET /employer/org/contract": (ctx) => {
+    const { company } = employer(ctx);
+    return download(mockPdf(`HUSEL HR mock contract, accepted ${company.contract.acceptedAt.slice(0, 10)}`), "application/pdf", "geree.pdf");
   },
 
   "GET /employer/jobs": (ctx) => {
