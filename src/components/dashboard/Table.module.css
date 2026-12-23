@@ -1,0 +1,87 @@
+/* Самбарын хүснэгт (.s-table): утсанд мөр бүр карт болно (.s-cards). */
+.box {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 21px;
+}
+.table th {
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.table td,
+.table tbody th {
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tbody th {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: normal;
+}
+.table tr:last-child td,
+.table tbody tr:last-child th {
+  border-bottom: 0;
+}
+/* Нэр, байршил 2 мөрөөс илүү болохгүйн тулд. */
+.lead {
+  width: 30%;
+}
+.title {
+  color: var(--ink);
+  text-decoration: none;
+}
+.title:hover {
+  text-decoration: underline;
+}
+.end {
+  text-align: right;
+  white-space: nowrap;
+}
+.tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+@media (max-width: 767px) {
+  .cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cards tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--space-4) / 2) var(--space-16);
+    padding: var(--space-12) var(--space-16);
+    border-bottom: 1px solid var(--line);
+  }
+  .cards tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .cards td,
+  .cards tbody th {
+    padding: 0;
+    border: 0;
+  }
+  .cards tbody th {
+    flex-basis: 100%;
+  }
+  .cards td[data-label]::before {
+    color: var(--muted);
+    content: attr(data-label) " ";
+  }
+}

@@ -1,22 +1,31 @@
 import {Save,Follow} from "@/components/dialogs/SaveFollow";
 import {ApplyButton,ReportButton,ShareButton} from "@/components/dialogs/Actions";
+import { Clock, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import { SupporterTag } from "@/components/ui/CompanyCard";
-import { Notice } from "@/components/ui/Notice";
+import { Notice, type NoticeTone } from "@/components/ui/Notice";
 import { SalaryRange } from "@/components/ui/SalaryRange";
 import { Tag } from "@/components/ui/Tag";
 import { cx } from "@/lib/cx";
 import { formatDate, formatRelativeDate } from "@/lib/format/date";
 import { formatSalaryText } from "@/lib/format/salary";
+import type { EmployerJobDetail } from "@/lib/api/schema";
 import { companyPath, jobAvailability, jobPath, type Job, type JobAvailability, type JobDetail } from "@/lib/jobs/view";
 import styles from "./job.module.css";
 
+interface StatusNotice {
+  title: string;
+  text: ReactNode;
+  tone?: NoticeTone;
+  icon?: LucideIcon;
+}
+
 /** Хаагдсан, хугацаа дууссан, түр зогссон зарын мэдэгдэл (Pub-Job-Closed: info, гарчиг + 1 өгүүлбэр). */
-const STATUS_NOTICE: Record<Exclude<JobAvailability, "open">, { title: string; text: string }> = {
+const STATUS_NOTICE: Record<Exclude<JobAvailability, "open" | "rejected">, StatusNotice> = {
   closed: {
     title: "Энэ зар хаагдсан",
     text: "Ажил олгогч ажилтнаа авсан тул зар хаагдсан. Төстэй зарыг доороос үзнэ үү.",
@@ -29,14 +38,35 @@ const STATUS_NOTICE: Record<Exclude<JobAvailability, "open">, { title: string; t
     title: "Энэ зар түр зогссон",
     text: "Ажил олгогч зараа түр зогсоосон тул одоогоор өргөдөл хүлээн авахгүй. Төстэй зарыг доороос үзнэ үү.",
   },
+  // State-Job-Pending: зөвхөн эзэн нь харна.
+  pending: {
+    tone: "warn",
+    icon: Clock,
+    title: "Зар хянагдаж байна",
+    text: "Зуучлалын ажилтан шалгасны дараа нийтлэгдэнэ. Одоогоор зөвхөн танд харагдаж байна.",
+  },
 };
 
-/** `closed` боловч ажилтнаа аваагүй (гараар, админ хаасан) үеийн ерөнхий текст. */
-const CLOSED_OTHER = { title: "Энэ зар хаагдсан", text: "Энэ зар өргөдөл хүлээн авахаа больсон. Төстэй зарыг доороос үзнэ үү." };
+function rejectedNotice(job: ViewedJob): StatusNotice {
+  return {
+    tone: "bad",
+    title: "Зар буцаагдсан",
+    text: (
+      <>
+        {job.rejectReason && <>Шалтгаан: {job.rejectReason}. </>}Зөвхөн танд харагдаж байна.{" "}
+        {job.resubmittable && <Link href={`/employer/jobs/${job.id}/edit`}>Засаад дахин илгээх</Link>}
+      </>
+    ),
+  };
+}
 
-function statusNotice(job: JobDetail) {
+/** `closed` боловч ажилтнаа аваагүй (гараар, админ хаасан) үеийн ерөнхий текст. */
+const CLOSED_OTHER: StatusNotice = { title: "Энэ зар хаагдсан", text: "Энэ зар өргөдөл хүлээн авахаа больсон. Төстэй зарыг доороос үзнэ үү." };
+
+function statusNotice(job: ViewedJob): StatusNotice | null {
   const availability = jobAvailability(job);
   if (availability === "open") return null;
+  if (availability === "rejected") return rejectedNotice(job);
   if (availability === "closed" && job.closeReason !== "hired") return CLOSED_OTHER;
   return STATUS_NOTICE[availability];
 }
@@ -262,14 +292,17 @@ function StickyApply({ id }: { id: string }) {
   );
 }
 
+/** Нийтийн зар, эсвэл эзэнд нь харуулах хянагдаж буй, буцаагдсан зар (`GET /employer/jobs/{id}`). */
+type ViewedJob = JobDetail & Partial<Pick<EmployerJobDetail, "rejectReason" | "resubmittable">>;
+
 export interface JobDetailViewProps {
-  job: JobDetail;
+  job: ViewedJob;
   similar: Job[];
   /** Кэш хийсэн мөч (харьцангуй огноо: «Өнөөдөр»). */
   now: number;
 }
 
-/** Зарын дэлгэрэнгүй хуудас бүхэлдээ (Pub-Job, Pub-Job-Closed, түр зогссон). */
+/** Зарын дэлгэрэнгүй хуудас бүхэлдээ (Pub-Job, Pub-Job-Closed, State-Job-Pending, түр зогссон). */
 export function JobDetailView({ job, similar, now }: JobDetailViewProps) {
   const notice = statusNotice(job);
   const professionHref = `/?prof=${encodeURIComponent(job.profession.id)}`;
@@ -284,7 +317,7 @@ export function JobDetailView({ job, similar, now }: JobDetailViewProps) {
       />
       {notice && (
         <div className={styles.statusNotice}>
-          <Notice tone="info" title={notice.title} iconSize={20}>
+          <Notice tone={notice.tone ?? "info"} icon={notice.icon} title={notice.title} iconSize={20}>
             {notice.text}
           </Notice>
         </div>

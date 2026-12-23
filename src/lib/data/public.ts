@@ -3,8 +3,8 @@
  * Бүгд `publicServerApi`-аар (cookie уншихгүй), тиймээс кэшлэх боломжтой. Хариу бүр `fetchedAt`-тэй:
  * «Өнөөдөр», «2 хоногийн өмнө» зэргийг кэшлэгдсэн мөчөөр тооцно (рендерт `Date.now()` дуудахгүй).
  *
- * Шошго: `jobs` (жагсаалт), `job:{id}`, `company:{slug}`, `taxonomies`, `companies:featured`.
- * Backend өөрчлөлтийн дараа `revalidateTag("job:1001")` гэх мэтээр шинэчилнэ (6, 7-р үе шат).
+ * Шошго: `jobs` (жагсаалт), `job` (бүх зарын дэлгэрэнгүй), `job:{id}`, `companies`, `company:{slug}`, `taxonomies`.
+ * BFF-ээр бичсэний дараа аль шошго хүчингүй болохыг `./tags.ts` шийднэ.
  */
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
@@ -79,7 +79,7 @@ export async function getJobList(query: ListJobsQuery, flags?: MockFlags): Promi
 export async function getJob(id: string): Promise<WithTime<JobDetail> | null> {
   "use cache";
   cacheLife(CACHE_LIFE.job);
-  cacheTag(`job:${id}`);
+  cacheTag("job", `job:${id}`);
   try {
     const data = await unwrap(publicServerApi.GET("/jobs/{id}", { params: { path: { id } } }));
     cacheTag(`company:${data.company.slug}`);
@@ -106,7 +106,7 @@ export async function getSimilarJobs(id: string): Promise<Job[]> {
 export async function getFeaturedCompanies(): Promise<CompanySummary[]> {
   "use cache";
   cacheLife("minutes");
-  cacheTag("companies:featured");
+  cacheTag("companies");
   try {
     const data = await unwrap(publicServerApi.GET("/companies/featured"));
     return data.items;
@@ -118,7 +118,7 @@ export async function getFeaturedCompanies(): Promise<CompanySummary[]> {
 export async function getCompany(slug: string): Promise<WithTime<CompanyDetail> | null> {
   "use cache";
   cacheLife(CACHE_LIFE.job);
-  cacheTag(`company:${slug}`);
+  cacheTag("companies", `company:${slug}`);
   try {
     const data = await unwrap(publicServerApi.GET("/companies/{slug}", { params: { path: { slug } } }));
     return { ...data, fetchedAt: Date.now() };
