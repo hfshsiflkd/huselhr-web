@@ -1,16 +1,17 @@
 /** Админ (зуучлалын ажилтан): ажлын дараалал, байгууллага, зар, гомдол, мессеж, тусгай хүсэлт. Мөн тусгай хүсэлт, санал хүсэлт илгээх. */
-import type { AdminJob, AdminQueueItem, AdminQueuePage, AdminReportCase, AdminSpecialRequest, AdminSummary, AdminThread, JobChecklist } from "@/lib/api/schema";
-import { nextId, toUbIso, type MockDb, type MockJob, type MockReportCase, type MockThread } from "../db";
+import type { AdminDecided, AdminJob, AdminQueueItem, AdminQueuePage, AdminReportCase, AdminSpecialRequest, AdminSummary, AdminThread, JobChecklist } from "@/lib/api/schema";
+import { nextId, toUbIso, type MockDb, type MockJob, type MockReportCase, type MockThread, type MockUser } from "../db";
 import { assertNoFieldErrors, conflict, json, notFound, pageParams, paginate, queryEnum, requireUser, type MockContext } from "../http";
 import { asObject, FormCheck } from "../validate";
-import { companyById, jobById, toAdminOrg, toEmployerJobDetail } from "../views";
+import { companyById, jobById, orgDecided, toAdminOrg, toEmployerJobDetail } from "../views";
 import { employerUserIds, notify } from "./seeker";
 import type { MockRoutes } from "./types";
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 86_400_000;
-/** Хариу өгөх хугацаа (SLA, таамаг: backend тохирно). */
-const SLA_MINUTES = { org_verification: 24 * 60, job_review: 4 * 60, report: 24 * 60, message: 4 * 60 } as const;
+/** Хариу өгөх зорилт (Admin-Home: байгууллага 1 ажлын өдөр, зар 4 цаг, мэдээлэл 2 цаг). Мессежийнх таамаг. */
+const SLA_MINUTES = { org_verification: 24 * 60, job_review: 4 * 60, report: 2 * 60, message: 24 * 60 } as const;
+const SEARCH_LIMIT = 50;
 const SPECIAL_REQUEST_DAYS = 30;
 const QUEUE_TYPES = ["org_verification", "job_review", "report", "message", "special_request"] as const;
 const OPEN_STATUSES = new Set(["pending", "new", "unanswered", "active"]);
@@ -19,6 +20,29 @@ const iso = (ms: number) => toUbIso(ms);
 
 function admin(ctx: MockContext) {
   return requireUser(ctx, "admin");
+}
+
+type LogKind = "org" | "job" | "report" | "message" | "special";
+
+/** Шийдсэн хүн, цаг. Шийдсэн ажил тухайн ажилтанд оноогдоно. */
+function decide(db: MockDb, kind: LogKind, id: string, user: MockUser, now: number): void {
+  db.adminLog[`${kind}:${id}`] = { assigneeId: user.id, decided: { by: user.name, at: iso(now) } };
+}
+
+function logOf(db: MockDb, kind: LogKind, id: string): { assigneeId: string | null; decided: AdminDecided | null } {
+  const log = db.adminLog[`${kind}:${id}`];
+  return { assigneeId: log?.assigneeId ?? null, decided: log?.decided ?? null };
+}
+
+function jobDecided(db: MockDb, job: MockJob): AdminDecided | null {
+  if (job.status === "pending") return null;
+  return logOf(db, "job", job.id).decided ?? { by: "[ОВОГ НЭР]", at: job.postedAt ?? job.createdAt };
+}
+
+function threadDecided(db: MockDb, thread: MockThread): AdminDecided | null {
+  if (thread.status === "unanswered") return null;
+  const reply = thread.messages.findLast((message) => message.sender === "staff");
+  return logOf(db, "message", thread.id).decided ?? (reply ? { by: reply.authorName, at: reply.createdAt } : null);
 }
 
 function minutesSince(value: string, now: number): number {
@@ -34,7 +58,14 @@ function reviewChecklist(job: MockJob): JobChecklist {
 function jobFlags(job: MockJob): AdminJob["flags"] {
   const text = [job.title, ...job.requirements, ...job.duties].join(" ");
   const flags: AdminJob["flags"] = [];
-  if (/нас/.test(text)) flags.push({ code: "age_limit", title: "Анхаарах: насны хязгаар", message: "Насны хязгаар ялгаварлан гадуурхалтад тооцогдож болзошгүй. Шаардлагыг засуулна уу." });
+  if (/(^|[^а-яөү])нас/i.test(text)) {
+    const age = /[0-9]+[–-][0-9]+ насны?/.exec(text)?.[0];
+    flags.push({
+      code: "age_limit",
+      title: "Анхаарах: насны хязгаар",
+      message: `${age ? `«${age}» гэсэн` : "Насны"} шаардлага байна. Ажлын шинж чанараас үндэслээгүй бол ялгаварлан гадуурхалт болно.`,
+    });
+  }
   if (/төлбөр|барьцаа/i.test(text)) flags.push({ code: "payment_demand", title: "Анхаарах: төлбөр шаардах", message: "Ажил горилогчоос төлбөр шаардахыг хориглоно." });
   if (/[0-9]{8}|@/.test(text)) flags.push({ code: "direct_contact", title: "Анхаарах: шууд холбоо барих", message: "Зарын текстэд утас, имэйл бичихгүй." });
   return flags;
@@ -55,6 +86,7 @@ function toAdminJob(db: MockDb, job: MockJob): AdminJob {
     flags: jobFlags(job),
     checklist: reviewChecklist(job),
     resubmittable: job.resubmittable,
+    decided: jobDecided(db, job),
   };
 }
 
@@ -67,7 +99,7 @@ function toReportCase(db: MockDb, report: MockReportCase): AdminReportCase {
   const primary = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0] as AdminReportCase["primaryReason"];
   return {
     id: report.id,
-    job: { id: job.id, title: job.title, orgId: company.id, orgName: company.name },
+    job: { id: job.id, title: job.title, status: job.status, orgId: company.id, orgName: company.name, orgPhone: company.phone },
     primaryReason: primary,
     reportCount: report.reports.length,
     status: report.status,
@@ -76,6 +108,7 @@ function toReportCase(db: MockDb, report: MockReportCase): AdminReportCase {
     reports: [...report.reports].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     decision: report.decision,
     replyToReporters: report.replyToReporters,
+    decided: logOf(db, "report", report.id).decided,
   };
 }
 
@@ -93,39 +126,158 @@ function toAdminThread(db: MockDb, thread: MockThread): AdminThread {
     lastMessageAt: last.createdAt,
     lastMessagePreview: last.text.length > 80 ? `${last.text.slice(0, 79)}…` : last.text,
     messages: thread.messages,
+    decided: threadDecided(db, thread),
   };
 }
 
-function due(from: string, minutes: number, now: number): Pick<AdminQueueItem, "dueAt" | "overdue"> {
-  const dueMs = Date.parse(from) + minutes * MINUTE_MS;
-  return { dueAt: iso(dueMs), overdue: dueMs < now };
+type QueueCore = Pick<AdminQueueItem, "id" | "type" | "targetId" | "title" | "status" | "waitingSince"> & Partial<AdminQueueItem>;
+
+/** `slaMinutes` эсвэл `dueAt`. Шийдсэн ажил хугацаа хэтэрсэнд тооцогдохгүй. */
+function queueItem(core: QueueCore, now: number, slaMinutes = 0): AdminQueueItem {
+  const dueAt = core.dueAt ?? iso(Date.parse(core.waitingSince) + slaMinutes * MINUTE_MS);
+  return {
+    subtitle: null,
+    assigneeId: null,
+    count: null,
+    code: null,
+    orgName: null,
+    requesterType: null,
+    org: null,
+    report: null,
+    specialRequest: null,
+    decided: null,
+    ...core,
+    dueAt,
+    overdue: OPEN_STATUSES.has(core.status) && Date.parse(dueAt) < now,
+  };
+}
+
+function pendingJobs(db: MockDb, companyId: string): number {
+  return db.jobs.filter((job) => job.companyId === companyId && job.status === "pending").length;
 }
 
 function queueItems(db: MockDb, now: number): AdminQueueItem[] {
   const reasons = db.taxonomies.reportReasons;
   const items: AdminQueueItem[] = [];
   for (const company of db.companies) {
-    if (company.verificationStatus !== "pending" && !company.waitingSince) continue;
-    const since = company.waitingSince ?? company.createdAt;
-    items.push({ id: `q-org-${company.id}`, type: "org_verification", targetId: company.id, title: company.name, subtitle: `Регистр ${company.registerNumber}`, status: company.verificationStatus, waitingSince: since, ...due(since, SLA_MINUTES.org_verification, now), assigneeId: null, count: null });
+    items.push(
+      queueItem(
+        {
+          id: `q-org-${company.id}`,
+          type: "org_verification",
+          targetId: company.id,
+          title: company.name,
+          subtitle: `Регистр ${company.registerNumber}`,
+          status: company.verificationStatus,
+          waitingSince: company.waitingSince ?? company.createdAt,
+          org: { contactName: company.contactName, phone: company.phone, industry: company.industry, pendingJobsCount: pendingJobs(db, company.id) },
+          assigneeId: logOf(db, "org", company.id).assigneeId,
+          decided: orgDecided(db, company),
+        },
+        now,
+        SLA_MINUTES.org_verification,
+      ),
+    );
   }
   for (const job of db.jobs) {
-    if (job.status !== "pending") continue;
-    items.push({ id: `q-job-${job.id}`, type: "job_review", targetId: job.id, title: job.title, subtitle: companyById(db, job.companyId).name, status: job.status, waitingSince: job.createdAt, ...due(job.createdAt, SLA_MINUTES.job_review, now), assigneeId: null, count: null });
+    const company = companyById(db, job.companyId);
+    // «Баталгаажуулмагц хүлээгдэж буй зар хянах дараалалд орно» (Admin-Orgs).
+    if (job.status === "pending" && company.verificationStatus !== "verified") continue;
+    items.push(
+      queueItem(
+        {
+          id: `q-job-${job.id}`,
+          type: "job_review",
+          targetId: job.id,
+          title: job.title,
+          subtitle: company.name,
+          status: job.status,
+          waitingSince: job.createdAt,
+          code: job.orderCode,
+          orgName: company.name,
+          assigneeId: logOf(db, "job", job.id).assigneeId,
+          decided: jobDecided(db, job),
+        },
+        now,
+        SLA_MINUTES.job_review,
+      ),
+    );
   }
   for (const report of db.reports) {
     const view = toReportCase(db, report);
-    items.push({ id: `q-report-${report.id}`, type: "report", targetId: report.id, title: view.job.title, subtitle: reasons.find((r) => r.id === view.primaryReason)?.label ?? null, status: report.status, waitingSince: view.waitingSince, ...due(view.waitingSince, SLA_MINUTES.report, now), assigneeId: null, count: view.reportCount });
+    items.push(
+      queueItem(
+        {
+          id: `q-report-${report.id}`,
+          type: "report",
+          targetId: report.id,
+          title: view.job.title,
+          subtitle: reasons.find((r) => r.id === view.primaryReason)?.label ?? null,
+          status: report.status,
+          waitingSince: view.waitingSince,
+          count: view.reportCount,
+          orgName: view.job.orgName,
+          report: { reason: view.primaryReason, lastReportedAt: view.lastReportedAt },
+          ...logOf(db, "report", report.id),
+        },
+        now,
+        SLA_MINUTES.report,
+      ),
+    );
   }
   for (const thread of db.threads) {
     if (thread.messages.length === 0) continue;
     const view = toAdminThread(db, thread);
-    items.push({ id: `q-msg-${thread.id}`, type: "message", targetId: thread.id, title: thread.subject, subtitle: view.counterpart.name, status: thread.status, waitingSince: view.lastMessageAt, ...due(view.lastMessageAt, SLA_MINUTES.message, now), assigneeId: null, count: thread.messages.length });
+    items.push(
+      queueItem(
+        {
+          id: `q-msg-${thread.id}`,
+          type: "message",
+          targetId: thread.id,
+          title: thread.subject,
+          subtitle: view.counterpart.name,
+          status: thread.status,
+          waitingSince: view.lastMessageAt,
+          count: thread.messages.length,
+          orgName: view.counterpart.orgId ? view.counterpart.name : null,
+          requesterType: view.counterpart.type,
+          assigneeId: logOf(db, "message", thread.id).assigneeId,
+          decided: view.decided,
+        },
+        now,
+        SLA_MINUTES.message,
+      ),
+    );
   }
   for (const request of db.specialRequests) {
-    items.push({ id: `q-sr-${request.id}`, type: "special_request", targetId: request.id, title: request.code, subtitle: request.profession.label, status: request.status, waitingSince: request.createdAt, dueAt: request.validUntil, overdue: Date.parse(request.validUntil) < now, assigneeId: request.assigneeId, count: null });
+    items.push(
+      queueItem(
+        {
+          id: `q-sr-${request.id}`,
+          type: "special_request",
+          targetId: request.id,
+          title: request.code,
+          subtitle: request.profession.label,
+          status: request.status,
+          waitingSince: request.createdAt,
+          dueAt: request.validUntil,
+          code: request.code,
+          requesterType: request.requesterType,
+          assigneeId: request.assigneeId,
+          specialRequest: { stage: request.stage, professionLabel: request.profession.label },
+          decided: logOf(db, "special", request.id).decided,
+        },
+        now,
+      ),
+    );
   }
   return items;
+}
+
+/** Хүлээгдэж буй нь хугацаа хэтэрсэн, дараа нь удаан хүлээсэн нь түрүүлнэ. Шийдсэн нь шинэ нь эхэндээ. */
+function byUrgency(a: AdminQueueItem, b: AdminQueueItem): number {
+  if (a.decided && b.decided) return b.decided.at.localeCompare(a.decided.at);
+  return Number(b.overdue) - Number(a.overdue) || a.dueAt.localeCompare(b.dueAt);
 }
 
 function summary(db: MockDb, items: AdminQueueItem[], now: number): AdminSummary {
@@ -154,7 +306,17 @@ function findReport(ctx: MockContext): MockReportCase {
   return report;
 }
 
-function findSpecialRequest(ctx: MockContext): AdminSpecialRequest {
+function findThread(ctx: MockContext): MockThread {
+  const thread = ctx.db.threads.find((t) => t.id === ctx.params.id);
+  if (!thread) throw notFound("Харилцаа олдсонгүй.");
+  return thread;
+}
+
+function toSpecialRequest(db: MockDb, request: Omit<AdminSpecialRequest, "decided">): AdminSpecialRequest {
+  return { ...request, decided: logOf(db, "special", request.id).decided };
+}
+
+function findSpecialRequest(ctx: MockContext): Omit<AdminSpecialRequest, "decided"> {
   const request = ctx.db.specialRequests.find((r) => r.id === ctx.params.id);
   if (!request) throw notFound("Хүсэлт олдсонгүй.");
   return request;
@@ -178,18 +340,30 @@ export const adminRoutes: MockRoutes = {
     const type = queryEnum(query, "type", QUEUE_TYPES, fields);
     const status = query.get("status") || null;
     const scope = queryEnum(query, "scope", ["all", "mine"] as const, fields) ?? "all";
-    const q = query.get("q")?.trim().toLocaleLowerCase("mn") || null;
-    if (q && q.length > 100) fields.q = "100 тэмдэгтээс ихгүй бичнэ үү.";
     const paging = pageParams(query, fields);
     assertNoFieldErrors(fields);
     const all = ctx.empty ? [] : queueItems(db, now);
-    const typed = all.filter((item) => (!type || item.type === type) && (scope === "all" || item.assigneeId === user.id) && (!q || `${item.title} ${item.subtitle ?? ""}`.toLocaleLowerCase("mn").includes(q)));
+    const typed = all.filter((item) => (!type || item.type === type) && (scope === "all" || item.assigneeId === user.id));
     const statusCounts = [...new Set(typed.map((item) => item.status))].map((id) => ({ id, count: typed.filter((item) => item.status === id).length }));
     const list = typed
       .filter((item) => (status ? item.status === status : OPEN_STATUSES.has(item.status)))
-      .sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.waitingSince.localeCompare(b.waitingSince));
+      .sort(byUrgency);
     const body: AdminQueuePage = { ...paginate(list, paging), summary: summary(db, all, now), statusCounts };
     return json(body);
+  },
+
+  "POST /admin/search": async (ctx) => {
+    admin(ctx);
+    const { db, now } = ctx;
+    const form = new FormCheck(asObject(await ctx.body()));
+    const q = form.text("q", { required: "Хайх үгээ бичнэ үү.", max: 100 })?.toLocaleLowerCase("mn") ?? "";
+    if (q && q.length < 2) form.error("q", "2-оос дээш тэмдэгт бичнэ үү.");
+    form.done();
+    const phone = (item: AdminQueueItem) => item.org?.phone ?? db.specialRequests.find((r) => item.type === "special_request" && r.id === item.targetId)?.requester.phone;
+    const found = (ctx.empty ? [] : queueItems(db, now))
+      .filter((item) => [item.title, item.subtitle, item.orgName, item.code, phone(item)].some((value) => value?.toLocaleLowerCase("mn").includes(q)))
+      .sort((a, b) => Number(OPEN_STATUSES.has(b.status)) - Number(OPEN_STATUSES.has(a.status)) || byUrgency(a, b));
+    return json({ items: found.slice(0, SEARCH_LIMIT), total: found.length });
   },
 
   "GET /admin/orgs/{id}": (ctx) => {
@@ -200,7 +374,7 @@ export const adminRoutes: MockRoutes = {
   },
 
   "PATCH /admin/orgs/{id}": async (ctx) => {
-    admin(ctx);
+    const user = admin(ctx);
     const { db, now } = ctx;
     const company = db.companies.find((c) => c.id === ctx.params.id);
     const form = new FormCheck(asObject(await ctx.body()));
@@ -220,7 +394,9 @@ export const adminRoutes: MockRoutes = {
       company.verificationStatus = status;
       company.rejectReason = status === "rejected" ? rejectReason : null;
       company.waitingSince = status === "pending" ? iso(now) : null;
+      decide(db, "org", company.id, user, now);
       if (status === "verified") notify(db, employerUserIds(db, company.id), "org_verified", "Байгууллагын бүртгэл баталгаажлаа.", "/employer", now);
+      if (status === "rejected") staffMessage(db, company.id, `Байгууллагын бүртгэлийг баталгаажуулах боломжгүй байна: ${rejectReason}`, now);
     }
     return json(toAdminOrg(db, company));
   },
@@ -233,7 +409,7 @@ export const adminRoutes: MockRoutes = {
   },
 
   "PATCH /admin/jobs/{id}": async (ctx) => {
-    admin(ctx);
+    const user = admin(ctx);
     const { db, now } = ctx;
     const job = jobById(db, ctx.params.id) as (MockJob & { reviewChecklist?: JobChecklist }) | undefined;
     const form = new FormCheck(asObject(await ctx.body()));
@@ -247,6 +423,7 @@ export const adminRoutes: MockRoutes = {
     form.done();
     if (!job) throw notFound("Зар олдсонгүй.");
     if ((status === "open" || status === "rejected") && job.status !== "pending") throw conflict("Зөвхөн хянагдаж буй зарыг шийдвэрлэнэ.");
+    if (status === "open" && companyById(db, job.companyId).verificationStatus !== "verified") throw conflict("Байгууллага баталгаажаагүй байна. Эхлээд байгууллагыг баталгаажуулна уу.");
     if (status === "closed" && job.status !== "open" && job.status !== "paused") throw conflict("Энэ төлөвт энэ үйлдлийг хийх боломжгүй.");
     if (checklist) job.reviewChecklist = checklist;
     const owners = employerUserIds(db, job.companyId);
@@ -267,6 +444,7 @@ export const adminRoutes: MockRoutes = {
       job.status = "closed";
       job.closeReason = "admin";
     }
+    decide(db, "job", job.id, user, now);
     return json(toAdminJob(db, job));
   },
 
@@ -276,13 +454,14 @@ export const adminRoutes: MockRoutes = {
   },
 
   "PATCH /admin/reports/{id}": async (ctx) => {
-    admin(ctx);
+    const user = admin(ctx);
     const { db, now } = ctx;
     const report = findReport(ctx);
     const form = new FormCheck(asObject(await ctx.body()));
     const decision = form.oneOf("decision", ["close_job_suspend_org", "warn_employer", "dismiss"] as const, "Шийдвэрээ сонгоно уу.");
     const reply = form.text("replyToReporters", { max: 1000 });
     form.done();
+    if (report.status === "resolved") throw conflict("Энэ мэдээллийг шийдсэн байна.");
     const job = jobById(db, report.jobId)!;
     if (decision === "close_job_suspend_org") {
       job.status = "closed";
@@ -290,12 +469,16 @@ export const adminRoutes: MockRoutes = {
       const company = companyById(db, job.companyId);
       company.verificationStatus = "rejected";
       company.rejectReason = "Гомдлын дагуу түр түдгэлзүүлсэн.";
+      company.waitingSince = null;
+      decide(db, "org", company.id, user, now);
+      decide(db, "job", job.id, user, now);
     } else if (decision === "warn_employer") {
       staffMessage(db, job.companyId, `«${job.title}» зарын талаар гомдол ирсэн. Зарын нөхцөлийг журамд нийцүүлнэ үү.`, now);
     }
     report.status = "resolved";
     report.decision = decision;
     report.replyToReporters = reply;
+    decide(db, "report", report.id, user, now);
     return json(toReportCase(db, report));
   },
 
@@ -311,16 +494,32 @@ export const adminRoutes: MockRoutes = {
     return json({ ...paginate(list, paging), counts: { unanswered: unanswered.length, all: threads.length } });
   },
 
+  "GET /admin/messages/{id}": (ctx) => {
+    admin(ctx);
+    return json(toAdminThread(ctx.db, findThread(ctx)));
+  },
+
+  "PATCH /admin/messages/{id}": async (ctx) => {
+    const user = admin(ctx);
+    const thread = findThread(ctx);
+    const form = new FormCheck(asObject(await ctx.body()));
+    form.oneOf("status", ["resolved"] as const, "Төлөвөө сонгоно уу.");
+    form.done();
+    thread.status = "resolved";
+    decide(ctx.db, "message", thread.id, user, ctx.now);
+    return json(toAdminThread(ctx.db, thread));
+  },
+
   "POST /admin/messages/{id}/replies": async (ctx) => {
     const user = admin(ctx);
-    const thread = ctx.db.threads.find((t) => t.id === ctx.params.id);
-    if (!thread) throw notFound("Харилцаа олдсонгүй.");
+    const thread = findThread(ctx);
     const form = new FormCheck(asObject(await ctx.body()));
     const text = form.text("text", { required: "Хариултаа бичнэ үү.", max: 2000 });
     form.done();
     const message = { id: nextId(ctx.db, "msg"), text: text!, sender: "staff" as const, authorName: user.name, createdAt: iso(ctx.now) };
     thread.messages.push(message);
     thread.status = "answered";
+    decide(ctx.db, "message", thread.id, user, ctx.now);
     const recipients = thread.companyId ? employerUserIds(ctx.db, thread.companyId) : thread.seekerUserId ? [thread.seekerUserId] : [];
     notify(ctx.db, recipients, "message_received", "Зуучлалын ажилтан таны мессежид хариулав.", thread.companyId ? "/employer/messages" : null, ctx.now);
     return json(message, 201);
@@ -328,11 +527,11 @@ export const adminRoutes: MockRoutes = {
 
   "GET /admin/special-requests/{id}": (ctx) => {
     admin(ctx);
-    return json(findSpecialRequest(ctx));
+    return json(toSpecialRequest(ctx.db, findSpecialRequest(ctx)));
   },
 
   "PATCH /admin/special-requests/{id}": async (ctx) => {
-    admin(ctx);
+    const user = admin(ctx);
     const request = findSpecialRequest(ctx);
     const form = new FormCheck(asObject(await ctx.body()));
     const stage = form.oneOf("stage", ["registered", "conflict_check", "matching", "talking", "meeting"] as const, false);
@@ -342,12 +541,13 @@ export const adminRoutes: MockRoutes = {
     if (assigneeId && !ctx.db.users.some((u) => u.id === assigneeId && u.role === "admin")) form.error("assigneeId", "Ажилтан олдсонгүй.");
     const validUntil = form.has("validUntil") ? form.dateTime("validUntil") : null;
     form.done();
+    if (stage || status) decide(ctx.db, "special", request.id, user, ctx.now);
     if (stage) request.stage = stage;
     if (status) request.status = status;
     if (note !== undefined) request.note = note;
     if (assigneeId !== undefined) request.assigneeId = assigneeId;
     if (validUntil) request.validUntil = validUntil;
-    return json(request);
+    return json(toSpecialRequest(ctx.db, request));
   },
 
   "POST /special-requests": async (ctx) => {
@@ -364,7 +564,7 @@ export const adminRoutes: MockRoutes = {
     form.done();
     const profile = db.profiles.find((p) => p.userId === user.id);
     const company = user.companyId ? companyById(db, user.companyId) : null;
-    const request: AdminSpecialRequest = {
+    const request: MockDb["specialRequests"][number] = {
       id: nextId(db, "sr"),
       code: "ТҮ-[КОД]",
       requesterType: requesterType!,

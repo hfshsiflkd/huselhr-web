@@ -9,5 +9,7 @@ export function staleTags({ operation, params }: MatchedOperation): string[] {
   if (operation.group === "employerJobs") return ["jobs", "companies", ...(params.id ? [`job:${params.id}`] : [])];
   // Нэр, лого зар бүрийн карт, дэлгэрэнгүйд харагдана.
   if (operation.path.startsWith("/employer/org")) return ["jobs", "companies", "job"];
+  // Админы шийдвэр зар нийтлэх, хаах, байгууллагын тэмдгийг өөрчилнө (гомдлоор байгууллага бүхэлдээ хаагдаж болно).
+  if (/^\/admin\/(?:orgs|jobs|reports)\//.test(operation.path)) return ["jobs", "companies", "job"];
   return [];
 }

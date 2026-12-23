@@ -445,5 +445,107 @@
     "note": null,
     "rejectReason": null,
     "waitingSince": "2026-12-16T09:12:00+08:00"
+  },
+  {
+    "id": "company-9",
+    "slug": "baiguullaga-9",
+    "name": "[БАЙГУУЛЛАГЫН НЭР]",
+    "registerNumber": "[РЕГИСТР]",
+    "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%2218%22%20fill%3D%22none%22%20stroke%3D%22%232e5c7a%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E",
+    "industry": {
+      "id": "distribution",
+      "label": "Дистрибьютер, түгээлт"
+    },
+    "employeeCount": null,
+    "location": {
+      "id": "songinokhairkhan",
+      "label": "Сонгинохайрхан дүүрэг"
+    },
+    "sector": "Түгээлт",
+    "description": null,
+    "address": null,
+    "website": null,
+    "avgResponseDays": null,
+    "supporterSince": null,
+    "featuredRank": null,
+    "verificationStatus": "pending",
+    "contactName": "[ОВОГ НЭР]",
+    "contactPosition": "Хүний нөөцийн менежер",
+    "phone": "[УТАС]",
+    "email": "[ИМЭЙЛ]",
+    "marketingConsent": false,
+    "contract": {
+      "contractCode": "АОХЗГ-1.0",
+      "acceptedAt": "2026-12-16T07:05:00+08:00",
+      "acceptedBy": "[ОВОГ НЭР]"
+    },
+    "poolAccess": {
+      "active": false,
+      "until": null
+    },
+    "billing": {
+      "invoiceEmail": "[ИМЭЙЛ]",
+      "freePeriod": true
+    },
+    "createdAt": "2026-12-16T07:05:00+08:00",
+    "checklist": {
+      "registryMatch": true,
+      "phoneConfirmed": true,
+      "hiringNeedConfirmed": false
+    },
+    "note": "Залгасан, хүний нөөцийн менежер баталгаажуулав.",
+    "rejectReason": null,
+    "waitingSince": "2026-12-16T07:05:00+08:00"
+  },
+  {
+    "id": "company-10",
+    "slug": "baiguullaga-10",
+    "name": "[БАЙГУУЛЛАГЫН НЭР]",
+    "registerNumber": "[РЕГИСТР]",
+    "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%2218%22%20fill%3D%22none%22%20stroke%3D%22%235c2e7a%22%20stroke-width%3D%226%22%2F%3E%3C%2Fsvg%3E",
+    "industry": {
+      "id": "building",
+      "label": "Барилгын материал"
+    },
+    "employeeCount": null,
+    "location": {
+      "id": "bayangol",
+      "label": "Баянгол дүүрэг"
+    },
+    "sector": "Барилга",
+    "description": null,
+    "address": null,
+    "website": null,
+    "avgResponseDays": null,
+    "supporterSince": null,
+    "featuredRank": null,
+    "verificationStatus": "pending",
+    "contactName": "[ОВОГ НЭР]",
+    "contactPosition": "Хүний нөөцийн менежер",
+    "phone": "[УТАС]",
+    "email": "[ИМЭЙЛ]",
+    "marketingConsent": false,
+    "contract": {
+      "contractCode": "АОХЗГ-1.0",
+      "acceptedAt": "2026-12-17T08:50:00+08:00",
+      "acceptedBy": "[ОВОГ НЭР]"
+    },
+    "poolAccess": {
+      "active": false,
+      "until": null
+    },
+    "billing": {
+      "invoiceEmail": "[ИМЭЙЛ]",
+      "freePeriod": true
+    },
+    "createdAt": "2026-12-17T08:50:00+08:00",
+    "checklist": {
+      "registryMatch": false,
+      "phoneConfirmed": false,
+      "hiringNeedConfirmed": false
+    },
+    "note": null,
+    "rejectReason": null,
+    "waitingSince": "2026-12-17T08:50:00+08:00"
   }
 ]

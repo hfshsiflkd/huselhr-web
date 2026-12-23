@@ -6,6 +6,7 @@
  * бүтэн өдрөөр өнөөдөр рүү шилжүүлнэ: «Өнөөдөр», «29 хоног» гэх мэт харьцангуй утга хэвээр харагдана.
  */
 import type {
+  AdminDecided,
   AdminSpecialRequest,
   Alert,
   CandidateDetail,
@@ -169,6 +170,11 @@ export interface MockOtp {
   maskedPhone: string;
 }
 
+export interface MockAdminLog {
+  assigneeId?: string | null;
+  decided?: AdminDecided;
+}
+
 export interface MockDb {
   /** Шилжүүлсэн өдрийн тоо (тестэд). */
   shiftDays: number;
@@ -187,9 +193,11 @@ export interface MockDb {
   notifications: MockNotification[];
   threads: MockThread[];
   reports: MockReportCase[];
-  specialRequests: AdminSpecialRequest[];
+  specialRequests: Omit<AdminSpecialRequest, "decided">[];
   employerStats: MockEmployerStats[];
   cvFiles: {userId:string; file:CvFile}[];
+  /** Админы хуваарилалт, шийдвэрийн тэмдэглэл. Түлхүүр: `org:company-8`, `job:1010`, `report:…`, `message:…`, `special:…`. */
+  adminLog: Record<string, MockAdminLog>;
   feedback: { id: string; topicId: string; phone: string; message: string; createdAt: string }[];
   otp: Map<string, MockOtp>;
   sessions: Map<string, { userId: string; expiresAt: number }>;
@@ -258,6 +266,7 @@ export function createMockDb(now: number = Date.now()): MockDb {
     specialRequests: load(specialRequestsJson, shiftDays),
     employerStats: load(employerStatsJson, shiftDays),
     cvFiles: [],
+    adminLog: { "job:1025": { assigneeId: "admin-1" }, "org:company-9": { assigneeId: "admin-1" }, "message:thread-1": { assigneeId: "admin-1" } },
     feedback: [],
     otp: new Map(),
     sessions: new Map(),

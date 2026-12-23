@@ -19,6 +19,11 @@ describe("staleTags", () => {
     expect(tags("PUT", "/employer/org")).toEqual(["jobs", "companies", "job"]);
     expect(tags("POST", "/employer/org/logo")).toContain("companies");
   });
+  it("админы шийдвэр нийтийн жагсаалт, бүх зарын дэлгэрэнгүйг шинэчилнэ", () => {
+    for (const path of ["/admin/jobs/1010", "/admin/orgs/company-8", "/admin/reports/report-1"]) expect(tags("PATCH", path)).toEqual(["jobs", "companies", "job"]);
+    expect(tags("PATCH", "/admin/special-requests/sr-1")).toEqual([]);
+    expect(tags("POST", "/admin/search")).toEqual([]);
+  });
   it("унших болон хамааралгүй хүсэлт кэшийг хөндөхгүй", () => {
     expect(tags("GET", "/employer/jobs/1001")).toEqual([]);
     expect(tags("PUT", "/me/saved/1001")).toEqual([]);

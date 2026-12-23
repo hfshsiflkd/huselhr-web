@@ -3,6 +3,7 @@
  * энд тооцдог тул бичих үйлдлийн дараа шууд шинэчлэгдэнэ.
  */
 import type {
+  AdminDecided,
   AdminOrg,
   CandidateCard,
   CandidateDetail,
@@ -213,7 +214,14 @@ export function toAdminOrg(db: MockDb, company: MockCompany): AdminOrg {
     rejectReason: company.rejectReason,
     pendingJobsCount: db.jobs.filter((job) => job.companyId === company.id && job.status === "pending").length,
     waitingSince: company.waitingSince,
+    decided: orgDecided(db, company),
   };
+}
+
+/** Fixture-ийн баталгаажсан байгууллагад тэмдэглэл байхгүй тул бүртгүүлсэн цагийг хэрэглэнэ. */
+export function orgDecided(db: MockDb, company: MockCompany): AdminDecided | null {
+  if (company.verificationStatus === "pending") return null;
+  return db.adminLog[`org:${company.id}`]?.decided ?? { by: "[ОВОГ НЭР]", at: company.createdAt };
 }
 
 export function toCandidateCard(candidate: MockCandidate): CandidateCard {

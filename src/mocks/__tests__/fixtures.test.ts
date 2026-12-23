@@ -9,9 +9,9 @@ const fixturesDir = path.resolve(process.cwd(), "src/mocks/fixtures");
 const db = createMockDb(Date.parse(`${FIXTURE_TODAY}T10:00:00+08:00`));
 
 describe("fixtures", () => {
-  it("зар 23 (нийтийн нээлттэй 18, Нүүр «1–8 / 18 зар»): эхний 8 нь design/data-jobs.sample.json-ийн дарааллаар", () => {
+  it("зар 30 (нийтийн нээлттэй 18, хянагдаж буй 8, Нүүр «1–8 / 18 зар»): эхний 8 нь design/data-jobs.sample.json-ийн дарааллаар", () => {
     const sample = JSON.parse(readFileSync(path.resolve(process.cwd(), "design/data-jobs.sample.json"), "utf8")) as { jobs: { t: string }[] };
-    expect(db.jobs).toHaveLength(23);
+    expect(db.jobs).toHaveLength(30);
     expect(db.jobs.filter((job) => job.status === "open")).toHaveLength(18);
     expect(db.jobs.slice(0, 8).map((job) => job.title)).toEqual(sample.jobs.map((job) => job.t));
   });
@@ -25,10 +25,10 @@ describe("fixtures", () => {
     expect(db.jobs.filter((job) => job.salary.period === "day").every((job) => job.schedule.id === "daily")).toBe(true);
   });
 
-  it("байгууллага 8 (нэг нь логогүй, нэг нь хүлээгдэж буй), горилогч 7", () => {
-    expect(db.companies).toHaveLength(8);
+  it("байгууллага 10 (нэг нь логогүй, гурав нь хүлээгдэж буй), горилогч 10", () => {
+    expect(db.companies).toHaveLength(10);
     expect(db.companies.filter((company) => company.logoUrl === null)).toHaveLength(1);
-    expect(db.companies.filter((company) => company.verificationStatus === "pending").map((company) => company.id)).toEqual(["company-8"]);
+    expect(db.companies.filter((company) => company.verificationStatus === "pending").map((company) => company.id)).toEqual(["company-8", "company-9", "company-10"]);
     expect(db.candidates).toHaveLength(10);
   });
 
