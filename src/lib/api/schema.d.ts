@@ -2232,7 +2232,10 @@ export interface components {
             status: string;
             /** Format: date-time */
             waitingSince: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Хариу өгөх хугацаа. special_request бол хүсэлтийн validUntil
+             */
             dueAt: string;
             overdue: boolean;
             assigneeId: string | null;

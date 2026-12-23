@@ -30,6 +30,14 @@ export const STAGES: Record<SpecialRequestStage, string> = {
   meeting: "Уулзуулж буй",
 };
 
+/** Мэдээллийн шалтгаан: хүснэгтэд богино, дэлгэрэнгүйд бүтэн (Admin-Reports, Dlg-Report). */
+export const REPORT_REASONS: Record<ReportReason, { short: string; label: string }> = {
+  payment_demand: { short: "Төлбөр шаардсан", label: "Төлбөр, мөнгө шаардсан" },
+  fake: { short: "Хуурамч зар", label: "Хуурамч зар, байгууллага" },
+  discrimination: { short: "Ялгаварласан", label: "Ялгаварлан гадуурхсан шаардлага" },
+  other: { short: "Бусад", label: "Бусад" },
+};
+
 /** Admin-Home, Admin-Reports: «“Промоутер” зарт төлбөр шаардсан». */
 const REPORT_TITLES: Record<ReportReason, (job: string) => string> = {
   payment_demand: (job) => `${job} зарт төлбөр шаардсан`,
@@ -61,12 +69,13 @@ export function queueCaption(item: AdminQueueItem): string {
   return [SECTIONS[item.type].label, detail].filter(Boolean).join(" · ");
 }
 
-/** Дэлгэрэнгүйн хаяг. Зөвхөн id, төлөв: нэр, утас, регистр URL-д орохгүй. */
-export function queueHref(item: Pick<AdminQueueItem, "type" | "status" | "targetId">): string {
+/** Дэлгэрэнгүйн хаяг. Зөвхөн id, төлөв, хуудас: нэр, утас, регистр URL-д орохгүй. */
+export function queueHref(item: Pick<AdminQueueItem, "type" | "status" | "targetId">, page = 1): string {
   const { path, filter } = SECTIONS[item.type];
   const query = new URLSearchParams();
   if (filter && item.status !== filter.fallback) query.set(filter.key, item.status);
   if (item.type === "message" && item.status !== "unanswered") query.set("filter", "all");
+  if (page > 1) query.set("page", String(page));
   query.set("id", item.targetId);
   return `${path}?${query}`;
 }

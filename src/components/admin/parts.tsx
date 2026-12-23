@@ -1,13 +1,14 @@
 "use client";
 import { Clock } from "lucide-react";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Icon } from "@/components/ui/Icon";
 import { Textarea } from "@/components/ui/Textarea";
 import { errorText } from "@/lib/api/errors";
-import type { AdminDecided } from "@/lib/api/schema";
+import type { AdminDecided, AdminQueueItem } from "@/lib/api/schema";
 import { cx } from "@/lib/cx";
 import { formatDateTime, formatElapsed } from "@/lib/format/date";
+import s from "@/components/dashboard/Panel.module.css";
 import a from "./admin.module.css";
 
 export const REASON_MAX = 500;
@@ -23,14 +24,39 @@ export function Wait({ since, overdue, now }: { since: string; overdue: boolean;
   );
 }
 
+/** Хүснэгтийн багана: хийх ажилд хүлээсэн хугацаа, шийдсэнд хэн, хэзээ. */
+export function WaitOrDecided({ item, open, now }: { item: AdminQueueItem; open: boolean; now: number }) {
+  if (open || !item.decided) return <Wait since={item.waitingSince} overdue={item.overdue} now={now} />;
+  return <span className="small">{decidedText(item.decided)}</span>;
+}
+
 /** Хэн, хэзээ шийдсэн: «[ОВОГ НЭР] · 2026.12.17 · 10:05». */
 export function decidedText({ by, at }: AdminDecided): string {
   return [by ?? "Автоматаар", formatDateTime(at)].join(" · ");
 }
 
+/** Нэр: утга жагсаалт. Хоосон утгатай мөр гарахгүй. */
+export function Facts({ rows, className }: { rows: [string, ReactNode][]; className?: string }) {
+  return (
+    <dl className={cx("body", s.kv, className)}>
+      {rows.map(
+        ([label, value]) =>
+          value && (
+            <Fragment key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </Fragment>
+          ),
+      )}
+    </dl>
+  );
+}
+
+export const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
+
 export function CallLink({ phone }: { phone: string }) {
   return (
-    <a className={a.call} href={`tel:${phone.replace(/\s/g, "")}`}>
+    <a className={a.call} href={telHref(phone)}>
       Залгах
     </a>
   );

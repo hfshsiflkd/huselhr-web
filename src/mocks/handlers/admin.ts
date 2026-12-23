@@ -380,7 +380,7 @@ export const adminRoutes: MockRoutes = {
     const form = new FormCheck(asObject(await ctx.body()));
     const status = form.oneOf("status", ["pending", "verified", "rejected"] as const, false);
     const rejectReason = form.text("rejectReason", { required: status === "rejected" ? "Татгалзсан шалтгаанаа бичнэ үү." : false, max: 500 });
-    const note = form.has("note") ? form.text("note", { max: 1000 }) : undefined;
+    const note = form.has("note") ? form.text("note", { max: 2000 }) : undefined;
     const rawChecklist = form.body.checklist as Record<string, unknown> | undefined;
     if (!company) throw notFound("Байгууллага олдсонгүй.");
     const checklist = rawChecklist && typeof rawChecklist === "object"
@@ -459,7 +459,7 @@ export const adminRoutes: MockRoutes = {
     const report = findReport(ctx);
     const form = new FormCheck(asObject(await ctx.body()));
     const decision = form.oneOf("decision", ["close_job_suspend_org", "warn_employer", "dismiss"] as const, "Шийдвэрээ сонгоно уу.");
-    const reply = form.text("replyToReporters", { max: 1000 });
+    const reply = form.text("replyToReporters", { max: 500 });
     form.done();
     if (report.status === "resolved") throw conflict("Энэ мэдээллийг шийдсэн байна.");
     const job = jobById(db, report.jobId)!;
@@ -490,7 +490,7 @@ export const adminRoutes: MockRoutes = {
     assertNoFieldErrors(fields);
     const threads = (ctx.empty ? [] : ctx.db.threads.filter((t) => t.messages.length > 0)).map((t) => toAdminThread(ctx.db, t));
     const unanswered = threads.filter((t) => t.status === "unanswered");
-    const list = (filter === "unanswered" ? unanswered : threads).sort((a, b) => a.lastMessageAt.localeCompare(b.lastMessageAt));
+    const list = (filter === "unanswered" ? unanswered : threads).sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
     return json({ ...paginate(list, paging), counts: { unanswered: unanswered.length, all: threads.length } });
   },
 
@@ -536,7 +536,7 @@ export const adminRoutes: MockRoutes = {
     const form = new FormCheck(asObject(await ctx.body()));
     const stage = form.oneOf("stage", ["registered", "conflict_check", "matching", "talking", "meeting"] as const, false);
     const status = form.oneOf("status", ["active", "closed"] as const, false);
-    const note = form.has("note") ? form.text("note", { max: 1000 }) : undefined;
+    const note = form.has("note") ? form.text("note", { max: 2000 }) : undefined;
     const assigneeId = form.has("assigneeId") ? form.text("assigneeId") : form.body.assigneeId === null ? null : undefined;
     if (assigneeId && !ctx.db.users.some((u) => u.id === assigneeId && u.role === "admin")) form.error("assigneeId", "Ажилтан олдсонгүй.");
     const validUntil = form.has("validUntil") ? form.dateTime("validUntil") : null;

@@ -6,7 +6,10 @@ import { expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/Toast";
 import { api } from "@/lib/api/client";
 import { AdminJobs } from "./Jobs";
+import { AdminMessages } from "./Messages";
 import { AdminOrgs } from "./Orgs";
+import { AdminReports } from "./Reports";
+import { AdminSpecial } from "./Special";
 import { AdminSearch } from "./AdminSearch";
 
 const since = "2026-12-16T09:12:00+08:00";
@@ -66,9 +69,20 @@ const job = {
   flags: [{ code: "age", title: "Анхаарах: насны хязгаар", message: "«21–40 насны» гэсэн шаардлага байна." }],
   decided: null,
 };
+const thread = (id: string, text: string) => ({
+  id,
+  counterpart: { type: "seeker", name: "[ОВОГ НЭР]", orgId: null, registerNumber: null, activeJobsCount: null },
+  subject: text,
+  status: "unanswered",
+  lastMessageAt: since,
+  lastMessagePreview: text,
+  messages: [{ id: `${id}-1`, text, sender: "seeker", authorName: "[ОВОГ НЭР]", createdAt: since }],
+  decided: null,
+});
+const inbox = { page: 1, pageSize: 20, total: 2, totalPages: 1, counts: { unanswered: 2, all: 2 }, items: [thread("m1", "Код ирэхгүй байна"), thread("m2", "Анкетаа хэрхэн сунгах вэ?")] };
 const answer = (data: unknown) => ({ data, response: new Response() }) as never;
 
-const serve = (detail: unknown) => vi.spyOn(api, "GET").mockImplementation((async (path: string) => answer(path === "/admin/queue" ? queue : detail)) as never);
+const serve = (detail: unknown) => vi.spyOn(api, "GET").mockImplementation((async (path: string) => answer(path === "/admin/queue" ? queue : path === "/admin/messages" ? inbox : detail)) as never);
 
 function setup(ui: React.ReactNode, detail: unknown) {
   serve(detail);
@@ -127,4 +141,55 @@ it("хайлтын үг URL-д биш, хүсэлтийн биед явна", as
   expect(await screen.findByRole("link", { name: /Промоутер/ })).toHaveAttribute("href", "/admin/jobs?id=t1");
   expect(post).toHaveBeenCalledWith("/admin/search", { body: { q: "99112233" } });
   expect(window.location.href).not.toContain("99112233");
+});
+
+it("мэдээллийг шийдэхэд сонголт заавал, хариуг шийдвэрт нь тааруулж санал болгоно", async () => {
+  const report = {
+    id: "t1",
+    job: { id: "j1", title: "Промоутер", status: "open", orgId: "c1", orgName: "[БАЙГУУЛЛАГЫН НЭР]", orgPhone: "[УТАС]" },
+    primaryReason: "payment_demand",
+    reportCount: 1,
+    status: "new",
+    lastReportedAt: since,
+    waitingSince: since,
+    reports: [{ id: "r1", reason: "payment_demand", details: null, createdAt: since, reporterRole: "seeker" }],
+    decision: null,
+    replyToReporters: null,
+    decided: null,
+  };
+  setup(<AdminReports />, report);
+  const patch = vi.spyOn(api, "PATCH").mockImplementation((async () => answer(report)) as never);
+  await userEvent.click(await screen.findByRole("button", { name: "Шийдвэр хадгалах" }));
+  expect(screen.getByText("Шийдвэрээ сонгоно уу.")).toBeInTheDocument();
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+  const reply = screen.getByRole("textbox", { name: "Мэдээлсэн хүмүүст очих хариу" });
+  await userEvent.click(screen.getByRole("radio", { name: "Ажил олгогчид сануулга өгөх" }));
+  expect(reply).toHaveValue("Таны мэдээллийн дагуу ажил олгогчид сануулга өглөө. Анхааралтай байсанд баярлалаа.");
+  await userEvent.clear(reply);
+  await userEvent.type(reply, "Баярлалаа.");
+  await userEvent.click(screen.getByRole("radio", { name: /Үндэслэлгүй/ }));
+  expect(reply).toHaveValue("Баярлалаа.");
+  await userEvent.click(screen.getByRole("button", { name: "Шийдвэр хадгалах" }));
+  await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Хадгалах" }));
+  await waitFor(() => expect(patch.mock.calls[0][1]).toMatchObject({ body: { decision: "dismiss", replyToReporters: "Баярлалаа." } }));
+});
+
+it("бэлэн хариу талбарт орж, илгээж чадаагүй бол текст үлдэнэ", async () => {
+  setup(<AdminMessages />, inbox.items[0]);
+  const post = vi.spyOn(api, "POST").mockResolvedValue({ error: { code: "INTERNAL", message: "Систем түр саатлаа." }, response: new Response(null, { status: 500 }) } as never);
+  await userEvent.click(await screen.findByRole("button", { name: "Бэлэн хариу" }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Баярлалаа" }));
+  const field = screen.getByRole("textbox", { name: "Хариу" });
+  await waitFor(() => expect(field).toHaveValue("Баярлалаа. Өөр асуулт байвал энд бичээрэй."));
+  await userEvent.click(screen.getByRole("button", { name: "Илгээх" }));
+  await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+  expect(field).toHaveValue("Баярлалаа. Өөр асуулт байвал энд бичээрэй.");
+  expect(field).toHaveAccessibleDescription(/.+/);
+});
+
+it("тусгай хүсэлт: сонгох хүртэл хувийн мэдээлэл ачаалахгүй", async () => {
+  setup(<AdminSpecial />, null);
+  expect(await screen.findByRole("heading", { level: 1, name: "Хөдөлмөр зуучлалын тусгай үйлчилгээ" })).toBeInTheDocument();
+  expect(vi.mocked(api.GET).mock.calls.map((call: unknown[]) => call[0])).not.toContain("/admin/special-requests/{id}");
 });

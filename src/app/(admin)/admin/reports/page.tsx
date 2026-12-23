@@ -1,7 +1,7 @@
-import { Soon } from "@/components/admin/Soon";
+import { AdminReports } from "@/components/admin/Reports";
 
 export const metadata = { title: "Сэжигтэй зарын мэдээлэл" };
 
 export default function Page() {
-  return <Soon title="Сэжигтэй зарын мэдээлэл" />;
+  return <AdminReports />;
 }

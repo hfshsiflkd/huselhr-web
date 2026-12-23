@@ -1,7 +1,7 @@
-import { Soon } from "@/components/admin/Soon";
+import { AdminMessages } from "@/components/admin/Messages";
 
 export const metadata = { title: "Мессеж" };
 
 export default function Page() {
-  return <Soon title="Мессеж" />;
+  return <AdminMessages />;
 }
