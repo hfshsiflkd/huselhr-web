@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import { EmployerRegistrationForm } from "./EmployerRegistrationForm";
-import { AuthContext } from "@/components/auth/context";
+import { AuthContext, createSessionStore } from "@/components/auth/context";
 import { SpecialRequestForm } from "./SpecialRequestForm";
 
 const api = vi.hoisted(() => ({ register: vi.fn(), special: vi.fn() }));
@@ -100,9 +100,9 @@ describe("SpecialRequestForm", () => {
     const login = vi.fn().mockResolvedValue({ role: "seeker" });
     api.special.mockResolvedValue({ code: "demo" });
     wrap(
-      <AuthContext.Provider value={{ login, user: null, logout: vi.fn(), active: false }}>
+      <AuthContext value={{ login, logout: vi.fn(), session: createSessionStore() }}>
         <SpecialRequestForm options={options} />
-      </AuthContext.Provider>,
+      </AuthContext>,
     );
     await fillSeeker(user);
     await user.click(screen.getByRole("button", { name: "Хүсэлт илгээх" }));

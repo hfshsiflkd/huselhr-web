@@ -201,7 +201,7 @@ export async function HomeResults({ searchParams }: { searchParams: Promise<Sear
   );
 }
 
-/** Suspense fallback ба loading.tsx: шүүлтгүй тоотой багана + skeleton жагсаалт. */
+/** Suspense fallback (State-Home-Loading): шүүлтгүй тоотой багана + skeleton жагсаалт. */
 export async function HomeResultsFallback() {
   const [taxonomies, overview] = await Promise.all([getTaxonomies(), getJobOverview()]);
   const options = pickFilterOptions(taxonomies);

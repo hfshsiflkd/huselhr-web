@@ -41,6 +41,22 @@ test("самбарын эхний өгөгдөл серверээс, кэшлэ�
   }
 });
 
+test("серверээс ирсэн HTML-ийг browser дахин зурахгүй (D-018)", async ({ page, login }) => {
+  // Урсаж ирсэн Suspense хэсэг (`<div hidden id="S:…">`) доторх картуудыг барьж, hydrate хийсний дараа байрандаа эсэхийг харна.
+  await page.addInitScript(() => {
+    const cards = new Set<Element>();
+    Object.assign(window, { streamedCards: cards });
+    new MutationObserver(() => document.querySelectorAll('[hidden][id^="S:"] .hr-card').forEach((card) => cards.add(card))).observe(document, { childList: true, subtree: true });
+  });
+  for (const [role, url] of [[null, "/"], ["seeker", "/me"], ["employer", "/employer"]] as const) {
+    if (role) await login(role);
+    await open(page, url);
+    const cards = await page.evaluate(() => [...(window as unknown as { streamedCards: Set<Element> }).streamedCards].map((card) => card.isConnected));
+    expect(cards, url).not.toHaveLength(0);
+    expect(cards, url).not.toContain(false);
+  }
+});
+
 test("аюулгүй байдлын header", async ({ request }) => {
   for (const url of ["/", "/me", "/baihgui-huudas", "/api/v1/jobs", "/robots.txt"]) {
     const headers = (await request.get(url)).headers();

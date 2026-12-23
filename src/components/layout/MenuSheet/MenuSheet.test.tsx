@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { AuthContext } from "@/components/auth/context";
+import { AuthContext, createSessionStore } from "@/components/auth/context";
 import { TabBarMenuButton } from "@/components/layout/TabBar/TabBarMenuButton";
 import type { Me } from "@/lib/api/schema";
 import { MenuSheet } from "./index";
@@ -42,7 +42,7 @@ describe("MenuSheet", () => {
     const user = userEvent.setup();
     const me = { id: "e", role: "employer", displayName: "[БАЙГУУЛЛАГЫН НЭР]", counts: { jobs: 6, applicationsNew: 5, messagesUnread: 0 } } as unknown as Me;
     render(
-      <AuthContext value={{ user: me, active: true, ready: true, login: async () => me, logout: () => {} }}>
+      <AuthContext value={{ login: async () => me, logout: () => {}, session: createSessionStore({ user: me, active: true, ready: true }) }}>
         <MenuSheet trigger={<TabBarMenuButton />} />
       </AuthContext>,
     );

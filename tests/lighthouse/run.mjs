@@ -59,6 +59,8 @@ try {
   // Хэмжилт event loop-ийг зогсоодог (spawnSync) тул бүх хүсэлтийг өмнө нь хийнэ.
   const signedIn = [];
   for (const [path, login] of Object.entries(SIGNED_IN)) signedIn.push([path, await session(server.url, login)]);
+  // Дөнгөж ассан серверийн эхний хүсэлт код ачаалдаг тул удаан: хуудас бүрийг нэг удаа урьдчилан дуудна.
+  for (const [path, Cookie] of [...GUEST.map((path) => [path, ""]), ...signedIn]) await (await fetch(server.url + path, { headers: { Cookie } })).text();
   collect(GUEST.with(1, job));
   for (const [path, cookie] of signedIn) collect([path], "--additive", "--settings.extraHeaders=" + JSON.stringify({ Cookie: cookie }));
 } finally {

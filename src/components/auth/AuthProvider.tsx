@@ -1,12 +1,12 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession, useLogout } from "@/lib/api/queries/auth";
 import { qk } from "@/lib/api/queries/keys";
 import { onUnauthorized } from "@/lib/api/client";
 import type { Me } from "@/lib/api/schema";
 import { useToast } from "@/components/ui/Toast";
-import { AuthContext, type Audience } from "./context";
+import { AuthContext, createSessionStore, type Audience } from "./context";
 import { LoginDialog } from "./LoginDialog";
 
 interface Pending {
@@ -20,10 +20,11 @@ interface Pending {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: user = null, isPending } = useSession();
-  const logout = useLogout();
+  const { mutate: logout } = useLogout();
   const client = useQueryClient();
   const toast = useToast();
   const current = useRef<Pending | null>(null);
+  const leaving = useRef(false);
   const [dialog, setDialog] = useState<Pending | null>(null);
 
   const ask = useCallback((audience: Audience = "seeker", previous?: Me) => {
@@ -65,19 +66,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  function signOut() {
-    if (!logout.isPending)
-      logout.mutate(undefined, {
-        onSuccess: () => window.location.replace("/"),
-        onError: () => toast.show({ text: "Гарах боломжгүй байна. Дахин оролдоно уу.", tone: "error" }),
-      });
-  }
+  const signOut = useCallback(() => {
+    if (leaving.current) return;
+    leaving.current = true;
+    logout(undefined, {
+      onSuccess: () => window.location.replace("/"),
+      onError: () => toast.show({ text: "Гарах боломжгүй байна. Дахин оролдоно уу.", tone: "error" }),
+      onSettled: () => {
+        leaving.current = false;
+      },
+    });
+  }, [logout, toast]);
+
+  const [session] = useState(createSessionStore);
+  const auth = useMemo(() => ({ login: ask, logout: signOut, session }), [ask, signOut, session]);
+  const active = !!dialog;
+  useLayoutEffect(() => session.set({ user, ready: !isPending, active }), [session, user, isPending, active]);
+
   return (
-    <AuthContext.Provider value={{ user, ready: !isPending, active: !!dialog, login: ask, logout: signOut }}>
+    <AuthContext value={auth}>
       {children}
       {dialog && (
         <LoginDialog audience={dialog.audience} expired={dialog.expired} origin={dialog.origin} finish={finish} />
       )}
-    </AuthContext.Provider>
+    </AuthContext>
   );
 }
