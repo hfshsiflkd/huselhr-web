@@ -49,6 +49,7 @@ export const qk = {
     job: (id: string) => ["admin", "job", id] as const,
     report: (id: string) => ["admin", "report", id] as const,
     messages: (query: QueryOf<"/admin/messages"> = {}) => ["admin", "messages", query] as const,
+    thread: (id: string) => ["admin", "thread", id] as const,
     specialRequest: (id: string) => ["admin", "special-request", id] as const,
   },
 } as const;

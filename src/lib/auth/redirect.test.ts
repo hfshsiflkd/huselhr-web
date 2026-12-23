@@ -45,8 +45,11 @@ describe("proxy", () => {
   it("эрхээр шалгана", async () => {
     expect((await visit("/me", "employer")).headers.get("location")).toBe("http://localhost/employer");
     expect((await visit("/me", "seeker")).status).toBe(200);
-    expect((await visit("/admin/queue", "seeker")).status).toBe(404);
-    expect((await visit("/admin")).status).toBe(404);
-    expect((await visit("/admin", "admin")).status).toBe(200);
+    // Байхгүй зам руу rewrite: хуудас нь `not-found.tsx`, HTTP 404.
+    const hidden = async (...args: Parameters<typeof visit>) => (await visit(...args)).headers.get("x-middleware-rewrite");
+    expect(await hidden("/admin/queue", "seeker")).toBe("http://localhost/not-found");
+    expect(await hidden("/admin/orgs", "employer")).toBe("http://localhost/not-found");
+    expect(await hidden("/admin")).toBe("http://localhost/not-found");
+    expect(await hidden("/admin", "admin")).toBeNull();
   });
 });

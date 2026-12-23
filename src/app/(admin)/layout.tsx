@@ -1,7 +1,16 @@
-import type { ReactNode } from "react";
-/**
- * Зуучлалын ажилтны хүрээ (/admin/*). Толгой, хажуугийн цэс, эрхийн шалгалт 7-р үе шатанд.
- */
+import { Suspense, type ReactNode } from "react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { SkeletonItem } from "@/components/ui/Skeleton";
+
+export const metadata = { title: "Админ самбар", robots: { index: false, follow: false } };
+
+/** Зуучлалын ажилтны хүрээ. Эрхийг proxy шалгана: админ биш бол 404. */
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return (
+    <Suspense fallback={<SkeletonItem />}>
+      <AdminShell>
+        <Suspense fallback={<SkeletonItem />}>{children}</Suspense>
+      </AdminShell>
+    </Suspense>
+  );
 }

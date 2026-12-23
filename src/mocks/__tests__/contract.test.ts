@@ -302,7 +302,7 @@ describe("ажил олгогч", () => {
     const draft = await call<{ id: string; status: string; form: Record<string, unknown> }>("POST", "/employer/jobs", { body: { draft: true, title: "Мерчиндайзер", locationId: "khan-uul" }, cookie: employer });
     expect(draft.status).toBe(201);
     expect(draft.data).toMatchObject({ status: "draft", form: { title: "Мерчиндайзер", locationId: "khan-uul" } });
-    expect(Number(draft.data.id)).toBe(1025);
+    expect(Number(draft.data.id)).toBe(1032);
     expect((await call("POST", "/employer/jobs", { body: { draft: true }, cookie: employer })).data).toMatchObject({ fields: { title: "Албан тушаалын нэрээ бичнэ үү." } });
     expect((await call("POST", "/employer/jobs", { body: { draft: true, title: "x", headcount: 0 }, cookie: employer })).status).toBe(400);
 
@@ -390,12 +390,31 @@ describe("ажил олгогч", () => {
 
 describe("админ", () => {
   it("дараалал", async () => {
-    const queue = await call<{ items: unknown[]; summary: { orgs: { pending: number } } }>("GET", "/admin/queue", { cookie: admin });
+    type Queue = { items: { targetId: string; status: string; assigneeId: string | null; decided: unknown }[]; summary: { orgs: { pending: number }; jobs: { pending: number } } };
+    const queue = await call<Queue>("GET", "/admin/queue", { cookie: admin });
     expect(queue.status).toBe(200);
-    expect(queue.data.summary.orgs.pending).toBe(1);
-    expect((await call("GET", "/admin/queue?type=job_review", { cookie: admin })).status).toBe(200);
+    expect(queue.data.summary).toMatchObject({ orgs: { pending: 3 }, jobs: { pending: 5 }, reports: { new: 2 }, messages: { unanswered: 4 } });
+    const mine = await call<Queue>("GET", "/admin/queue?scope=mine", { cookie: admin });
+    expect(mine.data.items.length).toBeGreaterThan(0);
+    expect(mine.data.items.every((item) => item.assigneeId === "admin-1")).toBe(true);
+    // Баталгаажаагүй байгууллагын зар хянах дараалалд ороогүй.
+    const jobs = await call<Queue>("GET", "/admin/queue?type=job_review", { cookie: admin });
+    expect(jobs.data.items.map((item) => item.targetId)).not.toContain("1029");
+    expect((await call("PATCH", "/admin/jobs/1029", { body: { status: "open" }, cookie: admin })).status).toBe(409);
+    const verified = await call<Queue>("GET", "/admin/queue?type=org_verification&status=verified", { cookie: admin });
+    expect(verified.data.items.every((item) => item.status === "verified" && item.decided)).toBe(true);
     expect((await call("GET", "/admin/queue?type=x", { cookie: admin })).status).toBe(400);
     expect((await call("GET", "/admin/queue", { cookie: seeker })).status).toBe(403);
+  });
+
+  it("хайлт (хүсэлтийн биед, бүх төлөв)", async () => {
+    const found = await call<{ items: { title: string }[]; total: number }>("POST", "/admin/search", { body: { q: "промоутер" }, cookie: admin });
+    expect(found.status).toBe(200);
+    expect(found.data.total).toBeGreaterThan(1);
+    expect(found.data.items.every((item) => /промоутер/i.test(item.title))).toBe(true);
+    expect((await call("POST", "/admin/search", { body: { q: "a" }, cookie: admin })).status).toBe(400);
+    expect((await call("POST", "/admin/search", { body: { q: "зар" }, cookie: employer })).status).toBe(403);
+    expect((await call("POST", "/admin/search", { body: { q: "зар" } })).status).toBe(401);
   });
 
   it("байгууллага, зар", async () => {
@@ -403,12 +422,12 @@ describe("админ", () => {
     expect((await call("GET", "/admin/orgs/company-99", { cookie: admin })).status).toBe(404);
     expect((await call("PATCH", "/admin/orgs/company-8", { body: { status: "verified" }, cookie: admin })).status).toBe(400);
     const checklist = { registryMatch: true, phoneConfirmed: true, hiringNeedConfirmed: true };
-    expect((await call("PATCH", "/admin/orgs/company-8", { body: { status: "verified", checklist }, cookie: admin })).data).toMatchObject({ verificationStatus: "verified" });
+    expect((await call("PATCH", "/admin/orgs/company-8", { body: { status: "verified", checklist }, cookie: admin })).data).toMatchObject({ verificationStatus: "verified", decided: { by: "[ОВОГ НЭР]" } });
     const job = await call<{ flags: unknown[] }>("GET", "/admin/jobs/1015", { cookie: admin });
     expect(job.data.flags).toEqual([expect.objectContaining({ code: "age_limit" })]);
     expect((await call("GET", "/admin/jobs/9999", { cookie: admin })).status).toBe(404);
     expect((await call("PATCH", "/admin/jobs/1010", { body: { status: "rejected" }, cookie: admin })).status).toBe(400);
-    expect((await call("PATCH", "/admin/jobs/1010", { body: { status: "open" }, cookie: admin })).data).toMatchObject({ job: { status: "open" } });
+    expect((await call("PATCH", "/admin/jobs/1010", { body: { status: "open" }, cookie: admin })).data).toMatchObject({ job: { status: "open" }, decided: { by: "[ОВОГ НЭР]" } });
     expect((await call("PATCH", "/admin/jobs/1010", { body: { status: "open" }, cookie: admin })).status).toBe(409);
   });
 
@@ -417,6 +436,7 @@ describe("админ", () => {
     expect((await call("GET", "/admin/reports/report-9", { cookie: admin })).status).toBe(404);
     expect((await call("PATCH", "/admin/reports/report-1", { body: {}, cookie: admin })).status).toBe(400);
     expect((await call("PATCH", "/admin/reports/report-1", { body: { decision: "dismiss" }, cookie: admin })).data).toMatchObject({ status: "resolved" });
+    expect((await call("PATCH", "/admin/reports/report-1", { body: { decision: "dismiss" }, cookie: admin })).status).toBe(409);
     expect((await call("GET", "/admin/messages", { cookie: admin })).data).toMatchObject({ counts: { unanswered: 4, all: 5 } });
     const threads = await call<{ items: { id: string }[] }>("GET", "/admin/messages", { cookie: admin });
     const threadId = threads.data.items[0].id;
@@ -425,6 +445,11 @@ describe("админ", () => {
     expect(reply.data.sender).toBe("staff");
     expect((await call("GET", "/admin/messages", { cookie: admin })).data).toMatchObject({ counts: { unanswered: 3, all: 5 } });
     expect((await call("POST", `/admin/messages/${threadId}/replies`, { body: { text: " " }, cookie: admin })).status).toBe(400);
+    expect((await call("GET", `/admin/messages/${threadId}`, { cookie: admin })).data).toMatchObject({ status: "answered", decided: { by: "[ОВОГ НЭР]" } });
+    expect((await call("GET", "/admin/messages/thread-99", { cookie: admin })).status).toBe(404);
+    expect((await call("PATCH", `/admin/messages/${threadId}`, { body: { status: "resolved" }, cookie: admin })).data).toMatchObject({ status: "resolved" });
+    expect((await call("PATCH", `/admin/messages/${threadId}`, { body: { status: "x" }, cookie: admin })).status).toBe(400);
+    expect((await call("PATCH", "/admin/messages/thread-99", { body: { status: "resolved" }, cookie: admin })).status).toBe(404);
     expect((await call("POST", "/admin/messages/thread-99/replies", { body: { text: "x" }, cookie: admin })).status).toBe(404);
     expect((await call("POST", `/admin/messages/${threadId}/replies`, { body: { text: "x" }, cookie: employer })).status).toBe(403);
     expect((await call("POST", `/admin/messages/${threadId}/replies`, { body: { text: "x" } })).status).toBe(401);

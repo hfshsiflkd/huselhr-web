@@ -34,13 +34,14 @@ export interface SiteHeaderProps {
   account?: HeaderAccount;
 }
 
-const ROLE_LABEL: Record<Exclude<HeaderVariant, "guest">, string> = {
+export const ROLE_LABEL: Record<Exclude<HeaderVariant, "guest">, string> = {
   admin: "Зуучлалын ажилтан",
   seeker: "Ажил горилогч",
   employer: "Ажил олгогч",
 };
 
-function Logo() {
+/** Лого, нэр (админы толгойд мөн). */
+export function Logo() {
   return (
     <Link className={styles.logo} href="/">
       <Image className={styles.logoImg} src="/brand/logo-huselhr.png" alt="" width={40} height={40} priority />
@@ -96,7 +97,8 @@ function Notifications() {
     </>
   );
 }
-function AccountActions({ variant, account }: { variant: Exclude<HeaderVariant, "guest">; account: HeaderAccount }) {
+/** Мэдэгдэл ба хэрэглэгчийн цэс (админы толгойд мөн). */
+export function AccountActions({ variant, account }: { variant: Exclude<HeaderVariant, "guest">; account: HeaderAccount }) {
   const auth = useAuth();
   const unread = account.unread ?? 0;
   const initials = variant === "employer" ? companyInitials(account.name) : getInitials(account.name);

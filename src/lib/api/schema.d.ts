@@ -986,6 +986,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Админы толгойн хайлт: байгууллага, зар, утас, код (бүх төлөв)
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         *     Хайлтын үг утас, регистр байж болох тул URL-д биш, хүсэлтийн биед явна.
+         */
+        post: operations["searchAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/orgs/{id}": {
         parameters: {
             query?: never;
@@ -1061,6 +1082,32 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/admin/messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Нэг харилцаа (дарааллаас шууд нээх, хариулсны дараа харуулах)
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        get: operations["getAdminThread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * «Шийдсэн гэж тэмдэглэх» (хариу бичихгүйгээр дарааллаас гаргах)
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        patch: operations["updateAdminThread"];
         trace?: never;
     };
     "/admin/messages/{id}/replies": {
@@ -2166,6 +2213,13 @@ export interface components {
          * @enum {string}
          */
         AdminQueueType: "org_verification" | "job_review" | "report" | "message" | "special_request";
+        /** @description Хэн, хэзээ шийдсэн (мөр, дэлгэрэнгүй бүрт) */
+        AdminDecided: {
+            /** @description Зуучлалын ажилтны нэр. Автоматаар бол null */
+            by: string | null;
+            /** Format: date-time */
+            at: string;
+        };
         AdminQueueItem: {
             id: string;
             type: components["schemas"]["AdminQueueType"];
@@ -2184,7 +2238,34 @@ export interface components {
             assigneeId: string | null;
             /** @description Мэдээллийн тоо («2 удаа») */
             count: number | null;
+            /** @description Захиалгын код («ЗХ-[КОД]»), тусгай хүсэлтийн код («ТҮ-[КОД]») */
+            code: string | null;
+            /** @description «Байгууллага» багана. org_verification-д null (гарчиг нь өөрөө) */
+            orgName: string | null;
+            /** @description message, special_request-д */
+            requesterType: components["schemas"]["AdminRequesterType"] | null;
+            /** @description Зөвхөн org_verification-д */
+            org: {
+                contactName: string;
+                phone: string;
+                industry: components["schemas"]["TaxonomyItem"];
+                pendingJobsCount: number;
+            } | null;
+            /** @description Зөвхөн report-д */
+            report: {
+                reason: components["schemas"]["ReportReason"];
+                /** Format: date-time */
+                lastReportedAt: string;
+            } | null;
+            /** @description Зөвхөн special_request-д */
+            specialRequest: {
+                stage: components["schemas"]["SpecialRequestStage"];
+                professionLabel: string;
+            } | null;
+            decided: components["schemas"]["AdminDecided"] | null;
         };
+        /** @enum {string} */
+        AdminRequesterType: "seeker" | "employer";
         AdminSummary: {
             orgs: {
                 pending: number;
@@ -2231,6 +2312,7 @@ export interface components {
             pendingJobsCount: number;
             /** Format: date-time */
             waitingSince: string | null;
+            decided: components["schemas"]["AdminDecided"] | null;
         };
         AdminOrgInput: {
             status?: components["schemas"]["VerificationStatus"];
@@ -2245,6 +2327,7 @@ export interface components {
             noDirectContact: boolean;
         };
         AdminJob: {
+            decided: components["schemas"]["AdminDecided"] | null;
             job: components["schemas"]["EmployerJobDetail"];
             /** Format: date-time */
             submittedAt: string;
@@ -2285,12 +2368,16 @@ export interface components {
          */
         ReportDecision: "close_job_suspend_org" | "warn_employer" | "dismiss";
         AdminReportCase: {
+            decided: components["schemas"]["AdminDecided"] | null;
             id: string;
             job: {
                 id: string;
                 title: string;
+                status: components["schemas"]["JobStatus"];
                 orgId: string;
                 orgName: string;
+                /** @description «Ажил олгогч руу залгах» */
+                orgPhone: string;
             };
             primaryReason: components["schemas"]["ReportReason"];
             reportCount: number;
@@ -2317,6 +2404,7 @@ export interface components {
             replyToReporters?: string | null;
         };
         AdminThread: {
+            decided: components["schemas"]["AdminDecided"] | null;
             id: string;
             counterpart: {
                 /** @enum {string} */
@@ -2342,10 +2430,10 @@ export interface components {
             };
         };
         AdminSpecialRequest: {
+            decided: components["schemas"]["AdminDecided"] | null;
             id: string;
             code: string;
-            /** @enum {string} */
-            requesterType: "seeker" | "employer";
+            requesterType: components["schemas"]["AdminRequesterType"];
             /** @description Зөвхөн зуучлалын ажилтанд харагдана */
             requester: {
                 name: string;
@@ -2565,7 +2653,9 @@ export type SpecialRequestInput = components['schemas']['SpecialRequestInput'];
 export type SpecialRequestReceipt = components['schemas']['SpecialRequestReceipt'];
 export type FeedbackInput = components['schemas']['FeedbackInput'];
 export type AdminQueueType = components['schemas']['AdminQueueType'];
+export type AdminDecided = components['schemas']['AdminDecided'];
 export type AdminQueueItem = components['schemas']['AdminQueueItem'];
+export type AdminRequesterType = components['schemas']['AdminRequesterType'];
 export type AdminSummary = components['schemas']['AdminSummary'];
 export type AdminQueuePage = components['schemas']['AdminQueuePage'];
 export type OrgChecklist = components['schemas']['OrgChecklist'];
@@ -4251,8 +4341,6 @@ export interface operations {
                 /** @description Төрлийн төлөв (`AdminQueueItem.status`) */
                 status?: string;
                 scope?: "all" | "mine";
-                /** @description Байгууллага, зар, утас, код */
-                q?: string;
                 page?: components["parameters"]["Page"];
                 pageSize?: components["parameters"]["PageSize"];
             };
@@ -4269,6 +4357,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminQueuePage"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    searchAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    q: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Олдсон ажлууд (хамгийн ихдээ 50) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["AdminQueueItem"][];
+                        total: number;
+                    };
                 };
             };
             400: components["responses"]["ValidationFailed"];
@@ -4440,6 +4560,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listAdminMessages: {
@@ -4466,6 +4587,64 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getAdminThread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Харилцаа */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminThread"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAdminThread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "resolved";
+                };
+            };
+        };
+        responses: {
+            /** @description Хадгаллаа */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminThread"];
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     replyAdminMessage: {

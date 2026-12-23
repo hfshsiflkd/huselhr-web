@@ -9,6 +9,7 @@ import {
   formatRelativeDate,
   formatRelativeDateTime,
   formatTime,
+  formatWeekday,
 } from "./date";
 
 // 2026.12.18 10:00 Улаанбаатар
@@ -19,6 +20,11 @@ describe("үнэмлэхүй формат", () => {
     expect(formatDate("2026-12-15T09:12:00+08:00")).toBe("2026.12.15");
     expect(formatTime("2026-12-20T10:00:00+08:00")).toBe("10:00");
     expect(formatDateTime("2026-12-20T10:00:00+08:00")).toBe("2026.12.20 · 10:00");
+  });
+
+  it("гараг", () => {
+    expect(formatWeekday("2026-12-17T09:00:00+08:00")).toBe("Пүрэв");
+    expect(formatWeekday("2026-12-20T17:00:00Z")).toBe("Даваа");
   });
 
   it("UTC-ээр өгсөн ч UB-ийн өдрөөр тооцно", () => {
