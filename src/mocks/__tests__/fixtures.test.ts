@@ -29,7 +29,7 @@ describe("fixtures", () => {
     expect(db.companies).toHaveLength(8);
     expect(db.companies.filter((company) => company.logoUrl === null)).toHaveLength(1);
     expect(db.companies.filter((company) => company.verificationStatus === "pending").map((company) => company.id)).toEqual(["company-8"]);
-    expect(db.candidates).toHaveLength(7);
+    expect(db.candidates).toHaveLength(10);
   });
 
   it("онцлох ажил олгогч Pub-Home-ийн дарааллаар, горилогчийн тохирох зар 6, ноорог 1", () => {

@@ -356,6 +356,9 @@ describe("ажил олгогч", () => {
     expect((await call("GET", "/employer/candidates", { cookie: employer })).status).toBe(200);
     expect((await call("GET", "/employer/candidates/cand-2", { cookie: employer })).status).toBe(200);
     expect((await call("GET", "/employer/candidates/cand-99", { cookie: employer })).status).toBe(404);
+    const hidden = await call<{ contactVisible: boolean; name: string | null; phone: string | null; cv: unknown }>("GET", "/employer/candidates/cand-8", { cookie: employer });
+    expect(hidden.data).toMatchObject({ contactVisible: false, name: null, phone: null, cv: null });
+    expect((await call("GET", "/employer/candidates/cand-8/cv", { cookie: employer })).status).toBe(403);
     const cv = await call<string>("GET", "/employer/candidates/cand-1/cv", { cookie: employer });
     expect(cv.status).toBe(200);
     expect(cv.headers.get("content-disposition")).toBe('attachment; filename="cv.pdf"');
