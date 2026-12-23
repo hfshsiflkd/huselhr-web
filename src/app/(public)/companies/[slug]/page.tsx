@@ -5,7 +5,8 @@ import { getCompany, getSitemapEntries } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/site";
 import { companyPath } from "@/lib/jobs/view";
 
-/** Blocking зөвшөөрнө: жинхэнэ 404 статус (Suspense дотор 200 болно). Нээлттэй зартайг доор статик болгоно. */
+/** Бүхэлдээ статик: бэлдээгүй хаягийн эхний хүсэлт үр дүнг хүлээж жинхэнэ 404 статус авна (jobs/[idSlug]-тэй адил). */
+export const ensureStatic = "navigation";
 export const instant = false;
 
 /** Нээлттэй зартай байгууллагууд build үед статик. Бусад нь эхний хүсэлтээр (Cache Components). */
