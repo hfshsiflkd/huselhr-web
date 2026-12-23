@@ -1,0 +1,38 @@
+{
+  "path": "/admin/special-requests/sr-1",
+  "response": {
+    "value": {
+      "id": "sr-1",
+      "code": "ТҮ-[КОД]",
+      "requesterType": "seeker",
+      "requester": {
+        "name": "[ОВОГ НЭР]",
+        "phone": "[УТАС]",
+        "email": null
+      },
+      "profession": {
+        "id": "sales-rep",
+        "label": "Худалдааны төлөөлөгч"
+      },
+      "industryGroup": {
+        "id": "import",
+        "label": "Импорт, түгээлт"
+      },
+      "currentEmployer": "[БАЙГУУЛЛАГЫН НЭР]",
+      "previousEmployers": [
+        "[БАЙГУУЛЛАГЫН НЭР]"
+      ],
+      "preferredContactTime": {
+        "id": "afternoon",
+        "label": "12:00–18:00"
+      },
+      "stage": "conflict_check",
+      "status": "active",
+      "validUntil": "2027-01-15T23:59:00+08:00",
+      "note": null,
+      "assigneeId": "admin-1",
+      "createdAt": "2026-12-16T11:00:00+08:00",
+      "decided": null
+    }
+  }
+}

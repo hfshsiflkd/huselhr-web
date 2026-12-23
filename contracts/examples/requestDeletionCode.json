@@ -1,0 +1,13 @@
+{
+  "path": "/me/profile/deletion-code",
+  "response": {
+    "value": {
+      "maskedPhone": "99•• ••33",
+      "codeLength": 6,
+      "expiresIn": 300,
+      "resendIn": 60,
+      "attemptsLeft": 5,
+      "lockedUntil": null
+    }
+  }
+}

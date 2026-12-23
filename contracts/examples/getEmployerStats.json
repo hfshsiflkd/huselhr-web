@@ -1,0 +1,105 @@
+{
+  "path": "/employer/stats",
+  "response": {
+    "value": {
+      "periodDays": 14,
+      "summary": {
+        "activeJobs": 3,
+        "applicationsTotal": 12,
+        "applicationsNew": 5,
+        "jobViews": 1284
+      },
+      "totals": {
+        "views": 1284,
+        "applications": 12,
+        "avgResponseDays": 1.5
+      },
+      "dailyViews": [
+        {
+          "date": "2026-12-04",
+          "views": 12
+        },
+        {
+          "date": "2026-12-05",
+          "views": 18
+        },
+        {
+          "date": "2026-12-06",
+          "views": 15
+        },
+        {
+          "date": "2026-12-07",
+          "views": 22
+        },
+        {
+          "date": "2026-12-08",
+          "views": 27
+        },
+        {
+          "date": "2026-12-09",
+          "views": 19
+        },
+        {
+          "date": "2026-12-10",
+          "views": 24
+        },
+        {
+          "date": "2026-12-11",
+          "views": 31
+        },
+        {
+          "date": "2026-12-12",
+          "views": 28
+        },
+        {
+          "date": "2026-12-13",
+          "views": 35
+        },
+        {
+          "date": "2026-12-14",
+          "views": 30
+        },
+        {
+          "date": "2026-12-15",
+          "views": 38
+        },
+        {
+          "date": "2026-12-16",
+          "views": 41
+        },
+        {
+          "date": "2026-12-17",
+          "views": 44
+        }
+      ],
+      "byJob": [
+        {
+          "jobId": "1001",
+          "title": "Худалдааны төлөөлөгч /жижиглэн/",
+          "views": 412,
+          "applications": 5,
+          "expiresAt": "2027-01-16T23:59:00+08:00"
+        },
+        {
+          "jobId": "1003",
+          "title": "Түгээлтийн жолооч",
+          "views": 305,
+          "applications": 4,
+          "expiresAt": "2027-01-15T23:59:00+08:00"
+        },
+        {
+          "jobId": "1004",
+          "title": "Мерчиндайзер",
+          "views": 567,
+          "applications": 3,
+          "expiresAt": "2027-01-13T23:59:00+08:00"
+        }
+      ],
+      "hireCheck": {
+        "jobId": "1004",
+        "jobTitle": "Мерчиндайзер",
+        "daysActive": 30
+      }
+    }
+  }
+}

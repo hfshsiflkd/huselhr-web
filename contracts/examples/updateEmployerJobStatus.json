@@ -1,0 +1,29 @@
+{
+  "path": "/employer/jobs/1003/status",
+  "request": {
+    "value": {
+      "action": "pause"
+    }
+  },
+  "response": {
+    "value": {
+      "id": "1003",
+      "slug": "tugeeltiin-jolooch",
+      "orderCode": "ЗХ-[КОД]",
+      "title": "Түгээлтийн жолооч",
+      "location": {
+        "id": "songinokhairkhan",
+        "label": "Сонгинохайрхан дүүрэг"
+      },
+      "status": "paused",
+      "closeReason": null,
+      "rejectReason": null,
+      "resubmittable": null,
+      "viewCount": 305,
+      "applicationCount": 4,
+      "publishedAt": "2026-12-16T09:00:00+08:00",
+      "expiresAt": "2027-01-15T23:59:00+08:00",
+      "createdAt": "2026-12-16T08:14:00+08:00"
+    }
+  }
+}

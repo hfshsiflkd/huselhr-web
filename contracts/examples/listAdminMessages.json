@@ -1,0 +1,126 @@
+{
+  "path": "/admin/messages",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "id": "thread-1",
+          "counterpart": {
+            "type": "employer",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "orgId": "company-1",
+            "registerNumber": "[РЕГИСТР]",
+            "activeJobsCount": 3
+          },
+          "subject": "«Агуулахын нярав» зарыг хэзээ нийтлэх вэ?",
+          "status": "unanswered",
+          "lastMessageAt": "2026-12-17T09:05:00+08:00",
+          "lastMessagePreview": "Баярлалаа. Мөн горилогчийн сангийн эрхийн хугацааг тодруулах уу?",
+          "messages": [
+            {
+              "id": "msg-1",
+              "text": "«Агуулахын нярав» зарыг хэзээ нийтлэх вэ?",
+              "sender": "employer",
+              "authorName": "[ОВОГ НЭР]",
+              "createdAt": "2026-12-15T10:12:00+08:00"
+            },
+            {
+              "id": "msg-2",
+              "text": "Сайн байна уу. Байгууллагын баталгаажуулалт дууссан тул өнөөдөр 14:00 цагаас өмнө нийтэлнэ.",
+              "sender": "staff",
+              "authorName": "Зуучлалын ажилтан",
+              "createdAt": "2026-12-15T11:40:00+08:00"
+            },
+            {
+              "id": "msg-3",
+              "text": "Баярлалаа. Мөн горилогчийн сангийн эрхийн хугацааг тодруулах уу?",
+              "sender": "employer",
+              "authorName": "[ОВОГ НЭР]",
+              "createdAt": "2026-12-17T09:05:00+08:00"
+            }
+          ],
+          "decided": null
+        },
+        {
+          "id": "thread-2",
+          "counterpart": {
+            "type": "seeker",
+            "name": "[ОВОГ НЭР]",
+            "orgId": null,
+            "registerNumber": null,
+            "activeJobsCount": null
+          },
+          "subject": "Анкетаа хэрхэн сунгах вэ?",
+          "status": "unanswered",
+          "lastMessageAt": "2026-12-17T08:40:00+08:00",
+          "lastMessagePreview": "Анкетаа хэрхэн сунгах вэ?",
+          "messages": [
+            {
+              "id": "msg-4",
+              "text": "Анкетаа хэрхэн сунгах вэ?",
+              "sender": "seeker",
+              "authorName": "[ОВОГ НЭР]",
+              "createdAt": "2026-12-17T08:40:00+08:00"
+            }
+          ],
+          "decided": null
+        },
+        {
+          "id": "thread-3",
+          "counterpart": {
+            "type": "seeker",
+            "name": "[ОВОГ НЭР]",
+            "orgId": null,
+            "registerNumber": null,
+            "activeJobsCount": null
+          },
+          "subject": "Код ирэхгүй байна",
+          "status": "unanswered",
+          "lastMessageAt": "2026-12-17T07:55:00+08:00",
+          "lastMessagePreview": "Код ирэхгүй байна. Дугаараа шалгасан.",
+          "messages": [
+            {
+              "id": "msg-5",
+              "text": "Код ирэхгүй байна. Дугаараа шалгасан.",
+              "sender": "seeker",
+              "authorName": "[ОВОГ НЭР]",
+              "createdAt": "2026-12-17T07:55:00+08:00"
+            }
+          ],
+          "decided": null
+        },
+        {
+          "id": "thread-4",
+          "counterpart": {
+            "type": "employer",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "orgId": "company-2",
+            "registerNumber": "[РЕГИСТР]",
+            "activeJobsCount": 2
+          },
+          "subject": "Зарын хугацаа сунгах",
+          "status": "unanswered",
+          "lastMessageAt": "2026-12-16T16:30:00+08:00",
+          "lastMessagePreview": "Зарын хугацааг 30 хоногоор сунгах боломжтой юу?",
+          "messages": [
+            {
+              "id": "msg-6",
+              "text": "Зарын хугацааг 30 хоногоор сунгах боломжтой юу?",
+              "sender": "employer",
+              "authorName": "[ОВОГ НЭР]",
+              "createdAt": "2026-12-16T16:30:00+08:00"
+            }
+          ],
+          "decided": null
+        }
+      ],
+      "total": 4,
+      "page": 1,
+      "pageSize": 8,
+      "counts": {
+        "unanswered": 4,
+        "all": 5
+      }
+    }
+  }
+}

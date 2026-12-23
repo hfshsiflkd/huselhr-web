@@ -1,0 +1,17 @@
+{
+  "path": "/admin/messages/thread-1/replies",
+  "request": {
+    "value": {
+      "text": "Сайн байна уу, шалгаад хариулъя."
+    }
+  },
+  "response": {
+    "value": {
+      "id": "msg-mxqww8w02",
+      "text": "Сайн байна уу, шалгаад хариулъя.",
+      "sender": "staff",
+      "authorName": "[ОВОГ НЭР]",
+      "createdAt": "2026-12-17T10:00:00+08:00"
+    }
+  }
+}

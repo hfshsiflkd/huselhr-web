@@ -1,0 +1,342 @@
+{
+  "path": "/jobs?profession=sales-rep&pageSize=2",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "id": "1001",
+          "slug": "hudaldaany-tuluulugch-jijiglen",
+          "title": "Худалдааны төлөөлөгч /жижиглэн/",
+          "company": {
+            "id": "company-1",
+            "slug": "baiguullaga-1",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+            "supporterSince": 2025,
+            "openJobsCount": 3,
+            "verified": true,
+            "industry": {
+              "id": "beverages",
+              "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+            }
+          },
+          "salary": {
+            "min": 2500000,
+            "max": 3500000,
+            "negotiable": false,
+            "period": "month"
+          },
+          "location": {
+            "id": "bayanzurkh",
+            "label": "Баянзүрх дүүрэг"
+          },
+          "profession": {
+            "id": "sales-rep",
+            "label": "Худалдааны төлөөлөгч"
+          },
+          "level": {
+            "id": "executor",
+            "label": "Гүйцэтгэх ажилтан"
+          },
+          "schedule": {
+            "id": "full-time",
+            "label": "Бүтэн цагийн"
+          },
+          "workDays": {
+            "id": "d5",
+            "label": "5 өдөр"
+          },
+          "workMode": {
+            "id": "field",
+            "label": "Гадуур"
+          },
+          "tags": [
+            {
+              "id": "hudaldaany-tuluulugch-jijiglen-tag-1",
+              "label": "Жижиглэн буюу дүүрэг"
+            }
+          ],
+          "urgent": true,
+          "isNew": true,
+          "status": "open",
+          "closeReason": null,
+          "postedAt": "2026-12-17T09:00:00+08:00",
+          "expiresAt": "2027-01-16T23:59:00+08:00"
+        },
+        {
+          "id": "1002",
+          "slug": "hudaldaany-tuluulugch-suljee",
+          "title": "Худалдааны төлөөлөгч /сүлжээ/",
+          "company": {
+            "id": "company-2",
+            "slug": "baiguullaga-2",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%232f7d5b%22%2F%3E%3C%2Fsvg%3E",
+            "supporterSince": 2026,
+            "openJobsCount": 2,
+            "verified": true,
+            "industry": {
+              "id": "food",
+              "label": "Хүнсний үйлдвэрлэл"
+            }
+          },
+          "salary": {
+            "min": 2800000,
+            "max": 3800000,
+            "negotiable": false,
+            "period": "month"
+          },
+          "location": {
+            "id": "khan-uul",
+            "label": "Хан-Уул дүүрэг"
+          },
+          "profession": {
+            "id": "sales-rep",
+            "label": "Худалдааны төлөөлөгч"
+          },
+          "level": {
+            "id": "executor",
+            "label": "Гүйцэтгэх ажилтан"
+          },
+          "schedule": {
+            "id": "full-time",
+            "label": "Бүтэн цагийн"
+          },
+          "workDays": {
+            "id": "d5",
+            "label": "5 өдөр"
+          },
+          "workMode": {
+            "id": "field",
+            "label": "Гадуур"
+          },
+          "tags": [
+            {
+              "id": "hudaldaany-tuluulugch-suljee-tag-1",
+              "label": "Сүлжээ дэлгүүр"
+            }
+          ],
+          "urgent": false,
+          "isNew": true,
+          "status": "open",
+          "closeReason": null,
+          "postedAt": "2026-12-17T08:30:00+08:00",
+          "expiresAt": "2027-01-16T23:59:00+08:00"
+        }
+      ],
+      "total": 5,
+      "page": 1,
+      "pageSize": 2,
+      "facets": {
+        "professions": [
+          {
+            "id": "sales-rep",
+            "count": 5
+          },
+          {
+            "id": "sales-staff",
+            "count": 2
+          },
+          {
+            "id": "distribution-staff",
+            "count": 2
+          },
+          {
+            "id": "assistant",
+            "count": 2
+          },
+          {
+            "id": "merchandiser",
+            "count": 1
+          },
+          {
+            "id": "supervisor",
+            "count": 2
+          },
+          {
+            "id": "sales-manager",
+            "count": 1
+          },
+          {
+            "id": "promoter",
+            "count": 1
+          },
+          {
+            "id": "driver",
+            "count": 1
+          },
+          {
+            "id": "warehouse",
+            "count": 0
+          },
+          {
+            "id": "distribution-assistant",
+            "count": 1
+          },
+          {
+            "id": "cashier",
+            "count": 0
+          },
+          {
+            "id": "key-account",
+            "count": 0
+          },
+          {
+            "id": "telesales",
+            "count": 0
+          }
+        ],
+        "locations": [
+          {
+            "id": "bayanzurkh",
+            "count": 2
+          },
+          {
+            "id": "khan-uul",
+            "count": 2
+          },
+          {
+            "id": "songinokhairkhan",
+            "count": 1
+          },
+          {
+            "id": "bayangol",
+            "count": 0
+          },
+          {
+            "id": "sukhbaatar",
+            "count": 0
+          },
+          {
+            "id": "chingeltei",
+            "count": 0
+          },
+          {
+            "id": "nalaikh",
+            "count": 0
+          },
+          {
+            "id": "baganuur",
+            "count": 0
+          },
+          {
+            "id": "bagakhangai",
+            "count": 0
+          },
+          {
+            "id": "darkhan-uul",
+            "count": 0
+          },
+          {
+            "id": "orkhon",
+            "count": 0
+          },
+          {
+            "id": "selenge",
+            "count": 0
+          },
+          {
+            "id": "tuv",
+            "count": 0
+          },
+          {
+            "id": "dornogovi",
+            "count": 0
+          },
+          {
+            "id": "umnugovi",
+            "count": 0
+          }
+        ],
+        "levels": [
+          {
+            "id": "executor",
+            "count": 5
+          },
+          {
+            "id": "assistant",
+            "count": 0
+          },
+          {
+            "id": "junior-management",
+            "count": 0
+          },
+          {
+            "id": "unit-management",
+            "count": 0
+          }
+        ],
+        "schedules": [
+          {
+            "id": "full-time",
+            "count": 5
+          },
+          {
+            "id": "part-time",
+            "count": 0
+          },
+          {
+            "id": "daily",
+            "count": 0
+          },
+          {
+            "id": "seasonal",
+            "count": 0
+          }
+        ],
+        "quickFilters": [
+          {
+            "id": "high-pay",
+            "count": 3
+          },
+          {
+            "id": "urgent",
+            "count": 1
+          },
+          {
+            "id": "no-experience",
+            "count": 1
+          },
+          {
+            "id": "no-car",
+            "count": 4
+          },
+          {
+            "id": "management",
+            "count": 0
+          },
+          {
+            "id": "disability-friendly",
+            "count": 0
+          },
+          {
+            "id": "age-45-plus",
+            "count": 1
+          }
+        ],
+        "tabs": [
+          {
+            "id": "all",
+            "count": 5
+          },
+          {
+            "id": "new",
+            "count": 3
+          },
+          {
+            "id": "daily",
+            "count": 0
+          },
+          {
+            "id": "internship",
+            "count": 0
+          }
+        ]
+      },
+      "stats": {
+        "openJobs": 18,
+        "companies": 7
+      }
+    }
+  }
+}

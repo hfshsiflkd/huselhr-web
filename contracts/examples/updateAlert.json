@@ -1,0 +1,32 @@
+{
+  "path": "/me/alerts/alert-1",
+  "request": {
+    "value": {
+      "frequency": "weekly",
+      "channels": [
+        "email"
+      ]
+    }
+  },
+  "response": {
+    "value": {
+      "id": "alert-1",
+      "label": "Худалдааны төлөөлөгч · Баянзүрх дүүрэг",
+      "criteria": {
+        "profession": [
+          "sales-rep"
+        ],
+        "location": [
+          "bayanzurkh"
+        ]
+      },
+      "frequency": "weekly",
+      "channels": [
+        "email"
+      ],
+      "enabled": true,
+      "lastMatchCount": 2,
+      "createdAt": "2026-12-10T15:10:00+08:00"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "path": "/me/notifications/read",
+  "request": {
+    "value": {
+      "all": true
+    }
+  },
+  "response": {
+    "value": {
+      "unreadCount": 0
+    }
+  }
+}

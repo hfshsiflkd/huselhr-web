@@ -1,0 +1,13 @@
+{
+  "path": "/jobs/1001/reports",
+  "request": {
+    "value": {
+      "reason": "fake"
+    }
+  },
+  "response": {
+    "value": {
+      "id": "report-item-mxqww8w02"
+    }
+  }
+}

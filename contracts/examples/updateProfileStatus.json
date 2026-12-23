@@ -1,0 +1,14 @@
+{
+  "path": "/me/profile/status",
+  "request": {
+    "value": {
+      "action": "extend"
+    }
+  },
+  "response": {
+    "value": {
+      "status": "active",
+      "activeUntil": "2027-02-14T23:59:00+08:00"
+    }
+  }
+}

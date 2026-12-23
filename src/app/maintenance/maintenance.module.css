@@ -17,6 +17,7 @@
 }
 
 .contact {
-  margin: var(--space-16) 0 0;
+  /* Artboard-ын догол мөр доод зайтай, тул багана 6px дээш төвлөрнө. */
+  margin: var(--space-16) 0 var(--space-12);
   color: var(--muted);
 }

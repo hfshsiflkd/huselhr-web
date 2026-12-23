@@ -1,0 +1,17 @@
+{
+  "path": "/employer/messages",
+  "request": {
+    "value": {
+      "text": "Сайн байна уу. Зарын талаар асуух зүйл байна."
+    }
+  },
+  "response": {
+    "value": {
+      "id": "msg-mxqww8w02",
+      "text": "Сайн байна уу. Зарын талаар асуух зүйл байна.",
+      "sender": "employer",
+      "authorName": "[ОВОГ НЭР]",
+      "createdAt": "2026-12-17T10:00:00+08:00"
+    }
+  }
+}

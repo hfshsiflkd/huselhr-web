@@ -1,0 +1,39 @@
+{
+  "path": "/me/offers/offer-1/decline",
+  "request": {
+    "value": {
+      "reason": "location"
+    }
+  },
+  "response": {
+    "value": {
+      "id": "offer-1",
+      "status": "declined",
+      "company": {
+        "id": "company-1",
+        "slug": "baiguullaga-1",
+        "name": "[БАЙГУУЛЛАГЫН НЭР]",
+        "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E"
+      },
+      "job": {
+        "id": "1001",
+        "slug": "hudaldaany-tuluulugch-jijiglen",
+        "title": "Худалдааны төлөөлөгч /жижиглэн/",
+        "status": "open"
+      },
+      "candidateId": "cand-1",
+      "message": "Таны анкетыг горилогчийн сангаас үзээд ярилцлагад урьж байна. Тохиромжтой цагаа сонгоно уу.",
+      "interviewFormat": "inPerson",
+      "address": "[ХАЯГ]",
+      "proposedSlots": [
+        "2026-12-20T10:00:00+08:00",
+        "2026-12-21T14:00:00+08:00"
+      ],
+      "respondBy": "2026-12-19T23:59:00+08:00",
+      "acceptedSlot": null,
+      "declineReason": "location",
+      "createdAt": "2026-12-17T09:40:00+08:00",
+      "respondedAt": "2026-12-17T10:00:00+08:00"
+    }
+  }
+}

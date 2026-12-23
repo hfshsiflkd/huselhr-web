@@ -1,0 +1,249 @@
+{
+  "path": "/jobs/1001/similar",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "id": "1002",
+          "slug": "hudaldaany-tuluulugch-suljee",
+          "title": "Худалдааны төлөөлөгч /сүлжээ/",
+          "company": {
+            "id": "company-2",
+            "slug": "baiguullaga-2",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%232f7d5b%22%2F%3E%3C%2Fsvg%3E",
+            "supporterSince": 2026,
+            "openJobsCount": 2,
+            "verified": true,
+            "industry": {
+              "id": "food",
+              "label": "Хүнсний үйлдвэрлэл"
+            }
+          },
+          "salary": {
+            "min": 2800000,
+            "max": 3800000,
+            "negotiable": false,
+            "period": "month"
+          },
+          "location": {
+            "id": "khan-uul",
+            "label": "Хан-Уул дүүрэг"
+          },
+          "profession": {
+            "id": "sales-rep",
+            "label": "Худалдааны төлөөлөгч"
+          },
+          "level": {
+            "id": "executor",
+            "label": "Гүйцэтгэх ажилтан"
+          },
+          "schedule": {
+            "id": "full-time",
+            "label": "Бүтэн цагийн"
+          },
+          "workDays": {
+            "id": "d5",
+            "label": "5 өдөр"
+          },
+          "workMode": {
+            "id": "field",
+            "label": "Гадуур"
+          },
+          "tags": [
+            {
+              "id": "hudaldaany-tuluulugch-suljee-tag-1",
+              "label": "Сүлжээ дэлгүүр"
+            }
+          ],
+          "urgent": false,
+          "isNew": true,
+          "status": "open",
+          "closeReason": null,
+          "postedAt": "2026-12-17T08:30:00+08:00",
+          "expiresAt": "2027-01-16T23:59:00+08:00"
+        },
+        {
+          "id": "1003",
+          "slug": "tugeeltiin-jolooch",
+          "title": "Түгээлтийн жолооч",
+          "company": {
+            "id": "company-1",
+            "slug": "baiguullaga-1",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+            "supporterSince": 2025,
+            "openJobsCount": 3,
+            "verified": true,
+            "industry": {
+              "id": "beverages",
+              "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+            }
+          },
+          "salary": {
+            "min": 2200000,
+            "max": 2800000,
+            "negotiable": false,
+            "period": "month"
+          },
+          "location": {
+            "id": "songinokhairkhan",
+            "label": "Сонгинохайрхан дүүрэг"
+          },
+          "profession": {
+            "id": "driver",
+            "label": "Түгээлтийн жолооч"
+          },
+          "level": {
+            "id": "executor",
+            "label": "Гүйцэтгэх ажилтан"
+          },
+          "schedule": {
+            "id": "full-time",
+            "label": "Бүтэн цагийн"
+          },
+          "workDays": {
+            "id": "d6",
+            "label": "6 өдөр"
+          },
+          "workMode": {
+            "id": "field",
+            "label": "Гадуур"
+          },
+          "tags": [
+            {
+              "id": "tugeeltiin-jolooch-tag-1",
+              "label": "Жолооны үнэмлэх B, C"
+            }
+          ],
+          "urgent": true,
+          "isNew": false,
+          "status": "open",
+          "closeReason": null,
+          "postedAt": "2026-12-16T09:00:00+08:00",
+          "expiresAt": "2027-01-15T23:59:00+08:00"
+        },
+        {
+          "id": "1007",
+          "slug": "borluulaltyn-ajiltan",
+          "title": "Борлуулалтын ажилтан",
+          "company": {
+            "id": "company-2",
+            "slug": "baiguullaga-2",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%232f7d5b%22%2F%3E%3C%2Fsvg%3E",
+            "supporterSince": 2026,
+            "openJobsCount": 2,
+            "verified": true,
+            "industry": {
+              "id": "food",
+              "label": "Хүнсний үйлдвэрлэл"
+            }
+          },
+          "salary": {
+            "min": 1600000,
+            "max": 2000000,
+            "negotiable": false,
+            "period": "month"
+          },
+          "location": {
+            "id": "bayangol",
+            "label": "Баянгол дүүрэг"
+          },
+          "profession": {
+            "id": "sales-staff",
+            "label": "Борлуулалтын ажилтан"
+          },
+          "level": {
+            "id": "executor",
+            "label": "Гүйцэтгэх ажилтан"
+          },
+          "schedule": {
+            "id": "full-time",
+            "label": "Бүтэн цагийн"
+          },
+          "workDays": {
+            "id": "d6",
+            "label": "6 өдөр"
+          },
+          "workMode": {
+            "id": "store",
+            "label": "Дэлгүүрт"
+          },
+          "tags": [
+            {
+              "id": "borluulaltyn-ajiltan-tag-1",
+              "label": "Сургалттай"
+            }
+          ],
+          "urgent": false,
+          "isNew": false,
+          "status": "open",
+          "closeReason": null,
+          "postedAt": "2026-12-15T09:00:00+08:00",
+          "expiresAt": "2027-01-14T23:59:00+08:00"
+        },
+        {
+          "id": "1004",
+          "slug": "merchindaizer",
+          "title": "Мерчиндайзер",
+          "company": {
+            "id": "company-1",
+            "slug": "baiguullaga-1",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+            "supporterSince": 2025,
+            "openJobsCount": 3,
+            "verified": true,
+            "industry": {
+              "id": "beverages",
+              "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+            }
+          },
+          "salary": {
+            "min": 1800000,
+            "max": null,
+            "negotiable": false,
+            "period": "month"
+          },
+          "location": {
+            "id": "bayangol",
+            "label": "Баянгол дүүрэг"
+          },
+          "profession": {
+            "id": "merchandiser",
+            "label": "Мерчиндайзер"
+          },
+          "level": {
+            "id": "executor",
+            "label": "Гүйцэтгэх ажилтан"
+          },
+          "schedule": {
+            "id": "part-time",
+            "label": "Бүтэн бус цагийн"
+          },
+          "workDays": {
+            "id": "d6",
+            "label": "6 өдөр"
+          },
+          "workMode": {
+            "id": "field",
+            "label": "Гадуур"
+          },
+          "tags": [
+            {
+              "id": "merchindaizer-tag-1",
+              "label": "Туршлага шаардахгүй"
+            }
+          ],
+          "urgent": false,
+          "isNew": false,
+          "status": "open",
+          "closeReason": null,
+          "postedAt": "2026-12-14T09:00:00+08:00",
+          "expiresAt": "2027-01-13T23:59:00+08:00"
+        }
+      ]
+    }
+  }
+}

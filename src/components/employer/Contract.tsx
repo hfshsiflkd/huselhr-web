@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
 import { useToast } from "@/components/ui/Toast";
 import { contractById } from "@/config/legal";
-import { useDownload, useEmployerOrg } from "@/lib/api/queries/employer";
+import { useDownloadContract, useEmployerOrg } from "@/lib/api/queries/employer";
 import { formatDate, formatDateTime } from "@/lib/format/date";
 import s from "@/components/dashboard/Panel.module.css";
 
@@ -14,7 +14,7 @@ const { id, title } = contractById("employer");
 
 export function EmployerContract() {
   const { data: org, isPending, refetch } = useEmployerOrg();
-  const file = useDownload();
+  const file = useDownloadContract();
   const toast = useToast();
   if (isPending) return <PanelLoading title="Гэрээ, төлбөр" />;
   if (!org) return <PanelError retry={() => refetch()} />;
@@ -57,7 +57,7 @@ export function EmployerContract() {
             loadingText="Татаж байна…"
             onClick={() =>
               file.mutate(
-                { path: "/employer/org/contract", fileName: `geree-${formatDate(contract.acceptedAt)}.pdf` },
+                `geree-${formatDate(contract.acceptedAt)}.pdf`,
                 { onError: () => toast.show({ tone: "error", text: "Гэрээг татаж чадсангүй. Дахин оролдоно уу." }) },
               )
             }

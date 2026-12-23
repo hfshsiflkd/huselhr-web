@@ -1,0 +1,52 @@
+{
+  "path": "/employers",
+  "request": {
+    "value": {
+      "industryId": "food",
+      "employeeCountId": "10-49",
+      "contactName": "[ОВОГ НЭР]",
+      "contactPosition": "Захирал",
+      "phone": "99112233",
+      "email": "info@example.com",
+      "name": "[БАЙГУУЛЛАГЫН НЭР]",
+      "registerNumber": "7654321",
+      "contractAccepted": true
+    }
+  },
+  "response": {
+    "value": {
+      "id": "company-mxqww8w02",
+      "slug": "baiguullaga-company-mxqww8w02",
+      "name": "[БАЙГУУЛЛАГЫН НЭР]",
+      "registerNumber": "7654321",
+      "industry": {
+        "id": "food",
+        "label": "Хүнсний үйлдвэрлэл"
+      },
+      "employeeCount": null,
+      "description": null,
+      "logoUrl": null,
+      "contactName": "[ОВОГ НЭР]",
+      "contactPosition": "Захирал",
+      "phone": "99112233",
+      "email": "info@example.com",
+      "verificationStatus": "pending",
+      "supporterSince": null,
+      "marketingConsent": false,
+      "contract": {
+        "contractCode": "АОХЗГ-1.0",
+        "acceptedAt": "2026-12-17T10:00:00+08:00",
+        "acceptedBy": "[ОВОГ НЭР]"
+      },
+      "poolAccess": {
+        "active": false,
+        "until": null
+      },
+      "billing": {
+        "invoiceEmail": "info@example.com",
+        "freePeriod": true
+      },
+      "createdAt": "2026-12-17T10:00:00+08:00"
+    }
+  }
+}

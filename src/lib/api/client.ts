@@ -82,13 +82,6 @@ export function uploadFile<P extends keyof Uploads & keyof paths>(path: P, file:
   });
 }
 
-export type DownloadPath = "/employer/org/contract";
-
-/** Файл татах. Алдаа гарвал JSON биеийг файл болгож хадгалахгүй, ApiError шиднэ. */
-export async function downloadFile(path: DownloadPath, fileName: string): Promise<void> {
-  saveBlob(await unwrap(api.GET(path, { parseAs: "blob" })), fileName);
-}
-
 /** `parseAs: "blob"` хариуг файл болгож хадгална. `fileName`-д хувийн мэдээлэл оруулахгүй. */
 export function saveBlob(blob: unknown, fileName: string): void {
   const link = document.createElement("a");

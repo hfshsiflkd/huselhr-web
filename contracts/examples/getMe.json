@@ -1,0 +1,21 @@
+{
+  "path": "/me",
+  "response": {
+    "value": {
+      "id": "seeker-1",
+      "role": "seeker",
+      "phoneMasked": "99•• ••33",
+      "name": "[ОВОГ НЭР]",
+      "profileKind": "full",
+      "org": null,
+      "counts": {
+        "notificationsUnread": 2,
+        "matches": 6,
+        "offersNew": 1,
+        "applications": 4,
+        "saved": 3,
+        "alerts": 2
+      }
+    }
+  }
+}

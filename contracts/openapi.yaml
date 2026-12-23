@@ -52,6 +52,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Taxonomies" }
+              examples:
+                mock: { $ref: "./examples/getTaxonomies.json#/response" }
         "4XX": { $ref: "#/components/responses/ClientError" }
 
   /jobs:
@@ -86,6 +88,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/JobListPage" }
+              examples:
+                mock: { $ref: "./examples/listJobs.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
 
   /jobs/{id}:
@@ -105,6 +109,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/JobDetail" }
+              examples:
+                mock: { $ref: "./examples/getJob.json#/response" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /jobs/{id}/similar:
@@ -128,6 +134,8 @@ paths:
                     type: array
                     maxItems: 4
                     items: { $ref: "#/components/schemas/Job" }
+              examples:
+                mock: { $ref: "./examples/listSimilarJobs.json#/response" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /jobs/{id}/reports:
@@ -143,12 +151,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/JobReportInput" }
+            examples:
+              mock: { $ref: "./examples/reportJob.json#/request" }
       responses:
         "201":
           description: Хүлээн авлаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Created" }
+              examples:
+                mock: { $ref: "./examples/reportJob.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "404": { $ref: "#/components/responses/NotFound" }
 
@@ -164,12 +176,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ApplicationInput" }
+            examples:
+              mock: { $ref: "./examples/applyToJob.json#/request" }
       responses:
         "201":
           description: Өргөдөл илгээгдлээ
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SeekerApplication" }
+              examples:
+                mock: { $ref: "./examples/applyToJob.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -194,6 +210,8 @@ paths:
                   items:
                     type: array
                     items: { $ref: "#/components/schemas/CompanySummary" }
+              examples:
+                mock: { $ref: "./examples/listFeaturedCompanies.json#/response" }
         "4XX": { $ref: "#/components/responses/ClientError" }
 
   /companies/{slug}:
@@ -213,6 +231,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
+              examples:
+                mock: { $ref: "./examples/getCompany.json#/response" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /auth/otp/request:
@@ -229,12 +249,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/OtpRequest" }
+            examples:
+              mock: { $ref: "./examples/requestOtp.json#/request" }
       responses:
         "200":
           description: Код илгээлээ
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OtpChallenge" }
+              examples:
+                mock: { $ref: "./examples/requestOtp.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "404": { $ref: "#/components/responses/NotFound" }
         "423": { $ref: "#/components/responses/OtpError" }
@@ -254,6 +278,8 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/OtpVerifyRequest" }
+            examples:
+              mock: { $ref: "./examples/verifyOtp.json#/request" }
       responses:
         "200":
           description: Нэвтэрлээ
@@ -264,6 +290,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthSession" }
+              examples:
+                mock: { $ref: "./examples/verifyOtp.json#/response" }
         "400": { $ref: "#/components/responses/OtpError" }
         "404": { $ref: "#/components/responses/NotFound" }
         "410": { $ref: "#/components/responses/OtpError" }
@@ -295,6 +323,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Me" }
+              examples:
+                mock: { $ref: "./examples/getMe.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /me/profile:
@@ -308,6 +338,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Profile" }
+              examples:
+                mock: { $ref: "./examples/getProfile.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -323,12 +355,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ProfileInput" }
+            examples:
+              mock: { $ref: "./examples/saveProfile.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Profile" }
+              examples:
+                mock: { $ref: "./examples/saveProfile.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -343,12 +379,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ProfilePatch" }
+            examples:
+              mock: { $ref: "./examples/updateProfile.json#/request" }
       responses:
         "200":
           description: Шинэчилсэн анкет
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Profile" }
+              examples:
+                mock: { $ref: "./examples/updateProfile.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -368,6 +408,8 @@ paths:
               required: [code]
               properties:
                 code: { $ref: "#/components/schemas/OtpCode" }
+            examples:
+              mock: { $ref: "./examples/deleteProfile.json#/request" }
       responses:
         "400": { $ref: "#/components/responses/OtpError" }
         "410": { $ref: "#/components/responses/OtpError" }
@@ -389,6 +431,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OtpChallenge" }
+              examples:
+                mock: { $ref: "./examples/requestDeletionCode.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "423": { $ref: "#/components/responses/OtpError" }
@@ -404,12 +448,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ProfileStatusInput" }
+            examples:
+              mock: { $ref: "./examples/updateProfileStatus.json#/request" }
       responses:
         "200":
           description: Шинэ төлөв
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ProfileStatus" }
+              examples:
+                mock: { $ref: "./examples/updateProfileStatus.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -433,6 +481,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CvFile" }
+              examples:
+                mock: { $ref: "./examples/uploadCv.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -466,6 +516,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/MatchingJobPage" }
+              examples:
+                mock: { $ref: "./examples/listMatchingJobs.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -486,6 +538,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SeekerApplicationPage" }
+              examples:
+                mock: { $ref: "./examples/listMyApplications.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
@@ -494,6 +548,7 @@ paths:
       - { $ref: "#/components/parameters/Id" }
     delete:
       operationId: withdrawApplication
+      x-unused: true
       tags: [applications]
       summary: "Өргөдлөө буцаах (төлөв `withdrawn`)"
       responses:
@@ -517,6 +572,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SavedJobPage" }
+              examples:
+                mock: { $ref: "./examples/listSavedJobs.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /me/saved/{jobId}:
@@ -554,6 +611,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/FollowedCompanyPage" }
+              examples:
+                mock: { $ref: "./examples/listFollowedCompanies.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /me/follows/{companyId}:
@@ -591,6 +650,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AlertPage" }
+              examples:
+                mock: { $ref: "./examples/listAlerts.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       operationId: createAlert
@@ -601,12 +662,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AlertInput" }
+            examples:
+              mock: { $ref: "./examples/createAlert.json#/request" }
       responses:
         "201":
           description: Үүслээ
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Alert" }
+              examples:
+                mock: { $ref: "./examples/createAlert.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
@@ -624,12 +689,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AlertUpdateInput" }
+            examples:
+              mock: { $ref: "./examples/updateAlert.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Alert" }
+              examples:
+                mock: { $ref: "./examples/updateAlert.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -657,6 +726,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/NotificationPage" }
+              examples:
+                mock: { $ref: "./examples/listNotifications.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /me/notifications/read:
@@ -669,6 +740,8 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/NotificationReadInput" }
+            examples:
+              mock: { $ref: "./examples/markNotificationsRead.json#/request" }
       responses:
         "200":
           description: Үлдсэн уншаагүй тоо
@@ -679,6 +752,8 @@ paths:
                 required: [unreadCount]
                 properties:
                   unreadCount: { type: integer, minimum: 0 }
+              examples:
+                mock: { $ref: "./examples/markNotificationsRead.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
@@ -696,6 +771,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OfferPage" }
+              examples:
+                mock: { $ref: "./examples/listMyOffers.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
@@ -711,12 +788,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/OfferAcceptInput" }
+            examples:
+              mock: { $ref: "./examples/acceptOffer.json#/request" }
       responses:
         "200":
           description: Хүлээн авлаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Offer" }
+              examples:
+                mock: { $ref: "./examples/acceptOffer.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -740,12 +821,16 @@ paths:
               required: [slot]
               properties:
                 slot: { type: string, format: date-time }
+            examples:
+              mock: { $ref: "./examples/proposeInterviewTime.json#/request" }
       responses:
         "200":
           description: Санал болгосон цагийг бүртгэлээ
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Offer" }
+              examples:
+                mock: { $ref: "./examples/proposeInterviewTime.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -763,12 +848,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/OfferDeclineInput" }
+            examples:
+              mock: { $ref: "./examples/declineOffer.json#/request" }
       responses:
         "200":
           description: Татгалзлаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Offer" }
+              examples:
+                mock: { $ref: "./examples/declineOffer.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -785,12 +874,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/EmployerRegistrationInput" }
+            examples:
+              mock: { $ref: "./examples/registerEmployer.json#/request" }
       responses:
         "201":
           description: "Бүртгэлээ (`verificationStatus: pending`)"
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployerOrg" }
+              examples:
+                mock: { $ref: "./examples/registerEmployer.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "409": { $ref: "#/components/responses/Conflict" }
 
@@ -805,6 +898,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployerOrg" }
+              examples:
+                mock: { $ref: "./examples/getEmployerOrg.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
     put:
@@ -816,12 +911,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/EmployerOrgInput" }
+            examples:
+              mock: { $ref: "./examples/updateEmployerOrg.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployerOrg" }
+              examples:
+                mock: { $ref: "./examples/updateEmployerOrg.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -844,6 +943,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LogoFile" }
+              examples:
+                mock: { $ref: "./examples/uploadEmployerLogo.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -879,6 +980,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployerJobPage" }
+              examples:
+                mock: { $ref: "./examples/listEmployerJobs.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -894,6 +997,8 @@ paths:
               oneOf:
                 - { $ref: "#/components/schemas/JobInput" }
                 - { $ref: "#/components/schemas/JobDraftInput" }
+            examples:
+              mock: { $ref: "./examples/createEmployerJob.json#/request" }
       responses:
         "201":
           description: Захиалгыг хүлээн авлаа (эсвэл ноорог хадгаллаа)
@@ -903,6 +1008,8 @@ paths:
                 oneOf:
                   - { $ref: "#/components/schemas/EmployerJobDetail" }
                   - { $ref: "#/components/schemas/EmployerJobDraft" }
+              examples:
+                mock: { $ref: "./examples/createEmployerJob.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -923,6 +1030,8 @@ paths:
                 oneOf:
                   - { $ref: "#/components/schemas/EmployerJobDetail" }
                   - { $ref: "#/components/schemas/EmployerJobDraft" }
+              examples:
+                mock: { $ref: "./examples/getEmployerJob.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -939,6 +1048,8 @@ paths:
               oneOf:
                 - { $ref: "#/components/schemas/JobInput" }
                 - { $ref: "#/components/schemas/JobDraftInput" }
+            examples:
+              mock: { $ref: "./examples/updateEmployerJob.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
@@ -948,6 +1059,8 @@ paths:
                 oneOf:
                   - { $ref: "#/components/schemas/EmployerJobDetail" }
                   - { $ref: "#/components/schemas/EmployerJobDraft" }
+              examples:
+                mock: { $ref: "./examples/updateEmployerJob.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -977,12 +1090,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/JobStatusInput" }
+            examples:
+              mock: { $ref: "./examples/updateEmployerJobStatus.json#/request" }
       responses:
         "200":
           description: Шинэ төлөв
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployerJob" }
+              examples:
+                mock: { $ref: "./examples/updateEmployerJobStatus.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1006,6 +1123,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployerApplicationPage" }
+              examples:
+                mock: { $ref: "./examples/listEmployerApplications.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1028,6 +1147,8 @@ paths:
           content:
             text/csv:
               schema: { type: string }
+              examples:
+                mock: { $ref: "./examples/exportEmployerApplications.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1044,12 +1165,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/EmployerApplicationInput" }
+            examples:
+              mock: { $ref: "./examples/updateEmployerApplication.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployerApplication" }
+              examples:
+                mock: { $ref: "./examples/updateEmployerApplication.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1075,6 +1200,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CandidatePage" }
+              examples:
+                mock: { $ref: "./examples/listCandidates.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1092,6 +1219,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CandidateDetail" }
+              examples:
+                mock: { $ref: "./examples/getCandidate.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1129,12 +1258,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/OfferInput" }
+            examples:
+              mock: { $ref: "./examples/sendOffer.json#/request" }
       responses:
         "201":
           description: Илгээлээ
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Offer" }
+              examples:
+                mock: { $ref: "./examples/sendOffer.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1154,6 +1287,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmployerStats" }
+              examples:
+                mock: { $ref: "./examples/getEmployerStats.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1172,6 +1307,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/MessagePage" }
+              examples:
+                mock: { $ref: "./examples/listEmployerMessages.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
     post:
@@ -1183,12 +1320,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/MessageInput" }
+            examples:
+              mock: { $ref: "./examples/sendEmployerMessage.json#/request" }
       responses:
         "201":
           description: Илгээлээ
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Message" }
+              examples:
+                mock: { $ref: "./examples/sendEmployerMessage.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1210,6 +1351,8 @@ paths:
                 required: [unreadCount]
                 properties:
                   unreadCount: { type: integer, minimum: 0 }
+              examples:
+                mock: { $ref: "./examples/markEmployerMessagesRead.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
@@ -1223,12 +1366,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/SpecialRequestInput" }
+            examples:
+              mock: { $ref: "./examples/createSpecialRequest.json#/request" }
       responses:
         "201":
           description: Хүсэлтийг хүлээн авлаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SpecialRequestReceipt" }
+              examples:
+                mock: { $ref: "./examples/createSpecialRequest.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
@@ -1243,12 +1390,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/FeedbackInput" }
+            examples:
+              mock: { $ref: "./examples/sendFeedback.json#/request" }
       responses:
         "201":
           description: Хүлээн авлаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Created" }
+              examples:
+                mock: { $ref: "./examples/sendFeedback.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
 
   /admin/queue:
@@ -1272,6 +1423,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminQueuePage" }
+              examples:
+                mock: { $ref: "./examples/getAdminQueue.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1295,6 +1448,8 @@ paths:
               required: [q]
               properties:
                 q: { type: string, minLength: 2, maxLength: 100 }
+            examples:
+              mock: { $ref: "./examples/searchAdmin.json#/request" }
       responses:
         "200":
           description: Олдсон ажлууд (хамгийн ихдээ 50)
@@ -1306,6 +1461,8 @@ paths:
                 properties:
                   items: { type: array, items: { $ref: "#/components/schemas/AdminQueueItem" } }
                   total: { type: integer, minimum: 0 }
+              examples:
+                mock: { $ref: "./examples/searchAdmin.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1324,6 +1481,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminOrg" }
+              examples:
+                mock: { $ref: "./examples/getAdminOrg.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1337,12 +1496,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AdminOrgInput" }
+            examples:
+              mock: { $ref: "./examples/updateAdminOrg.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminOrg" }
+              examples:
+                mock: { $ref: "./examples/updateAdminOrg.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1362,6 +1525,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminJob" }
+              examples:
+                mock: { $ref: "./examples/getAdminJob.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1375,12 +1540,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AdminJobInput" }
+            examples:
+              mock: { $ref: "./examples/updateAdminJob.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminJob" }
+              examples:
+                mock: { $ref: "./examples/updateAdminJob.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1401,6 +1570,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminReportCase" }
+              examples:
+                mock: { $ref: "./examples/getAdminReport.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1414,12 +1585,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AdminReportInput" }
+            examples:
+              mock: { $ref: "./examples/resolveAdminReport.json#/request" }
       responses:
         "200":
           description: Шийдлээ
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminReportCase" }
+              examples:
+                mock: { $ref: "./examples/resolveAdminReport.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1442,6 +1617,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminThreadPage" }
+              examples:
+                mock: { $ref: "./examples/listAdminMessages.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
@@ -1460,6 +1637,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminThread" }
+              examples:
+                mock: { $ref: "./examples/getAdminThread.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1479,12 +1658,16 @@ paths:
               required: [status]
               properties:
                 status: { type: string, enum: [resolved] }
+            examples:
+              mock: { $ref: "./examples/updateAdminThread.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminThread" }
+              examples:
+                mock: { $ref: "./examples/updateAdminThread.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1504,12 +1687,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/MessageInput" }
+            examples:
+              mock: { $ref: "./examples/replyAdminMessage.json#/request" }
       responses:
         "201":
           description: Илгээлээ
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Message" }
+              examples:
+                mock: { $ref: "./examples/replyAdminMessage.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1529,6 +1716,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminSpecialRequest" }
+              examples:
+                mock: { $ref: "./examples/getAdminSpecialRequest.json#/response" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1542,12 +1731,16 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AdminSpecialRequestInput" }
+            examples:
+              mock: { $ref: "./examples/updateAdminSpecialRequest.json#/request" }
       responses:
         "200":
           description: Хадгаллаа
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminSpecialRequest" }
+              examples:
+                mock: { $ref: "./examples/updateAdminSpecialRequest.json#/response" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1602,36 +1795,50 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            mock: { $ref: "./examples/errors.json#/ClientError" }
     ValidationFailed:
       description: "Маягтын алдаа (`VALIDATION_FAILED`, `fields` талбар бүрийн монгол мессеж)"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            mock: { $ref: "./examples/errors.json#/ValidationFailed" }
     Unauthorized:
       description: "Нэвтрээгүй эсвэл session дууссан (`UNAUTHORIZED`)"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            mock: { $ref: "./examples/errors.json#/Unauthorized" }
     Forbidden:
       description: "Эрхгүй (`FORBIDDEN`), жишээ нь өөр үүрэгтэй хэрэглэгч"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            mock: { $ref: "./examples/errors.json#/Forbidden" }
     NotFound:
       description: "Олдсонгүй (`NOT_FOUND`)"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            mock: { $ref: "./examples/errors.json#/NotFound" }
     Conflict:
       description: "Төлөвтэй зөрчилдөв (`CONFLICT`), жишээ нь давхар өргөдөл, хаагдсан зар"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            mock: { $ref: "./examples/errors.json#/Conflict" }
     OtpError:
       description: "Нэг удаагийн кодын алдаа (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_LOCKED`, `OTP_RESEND_TOO_SOON`)"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/OtpError" }
+          examples:
+            mock: { $ref: "./examples/errors.json#/OtpError" }
 
   schemas:
     # ---------- Нийтлэг ----------

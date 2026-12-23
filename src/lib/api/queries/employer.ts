@@ -2,7 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../errors";
 import { applicationStatus, withStage } from "@/lib/employer/candidate";
-import { api, downloadFile, saveBlob, unwrap, uploadFile, type DownloadPath } from "../client";
+import { api, saveBlob, unwrap, uploadFile } from "../client";
 import type { EmployerApplicationPage } from "../schema";
 import { qk } from "./keys";
 import type { BodyOf, QueryOf } from "./types";
@@ -44,9 +44,9 @@ export function useUploadLogo(progress: (percent: number) => void) {
   });
 }
 
-/** Файлыг татаж хадгална. `fileName`-д хувийн мэдээлэл оруулахгүй. */
-export function useDownload() {
-  return useMutation({ mutationFn: ({ path, fileName }: { path: DownloadPath; fileName: string }) => downloadFile(path, fileName) });
+/** Гэрээг PDF-ээр татах. `fileName`-д хувийн мэдээлэл оруулахгүй. */
+export function useDownloadContract() {
+  return useMutation({ mutationFn: async (fileName: string) => saveBlob(await unwrap(api.GET("/employer/org/contract", { parseAs: "blob" })), fileName) });
 }
 
 export function useEmployerJobs(query: QueryOf<"/employer/jobs"> = {}) {

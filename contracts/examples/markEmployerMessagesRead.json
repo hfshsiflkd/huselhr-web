@@ -1,0 +1,8 @@
+{
+  "path": "/employer/messages/read",
+  "response": {
+    "value": {
+      "unreadCount": 0
+    }
+  }
+}

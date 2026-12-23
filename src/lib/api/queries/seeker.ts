@@ -56,44 +56,12 @@ export function useMyApplications(query: QueryOf<"/me/applications"> = {}) {
   return useQuery({ queryKey: qk.me.applications(query), queryFn: () => unwrap(api.GET("/me/applications", { params: { query } })) });
 }
 
-export function useWithdrawApplication() {
-  const invalidate = useInvalidateMe();
-  return useMutation({ mutationFn: (id: string) => unwrap(api.DELETE("/me/applications/{id}", { params: { path: { id } } })), onSuccess: invalidate });
-}
-
 export function useSavedJobs(query: QueryOf<"/me/saved"> = {}) {
   return useQuery({ queryKey: qk.me.saved(query), queryFn: () => unwrap(api.GET("/me/saved", { params: { query } })) });
 }
 
-/** Хадгалах / хадгалснаас хасах. */
-export function useToggleSavedJob() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ jobId, saved }: { jobId: string; saved: boolean }) =>
-      saved ? unwrap(api.PUT("/me/saved/{jobId}", { params: { path: { jobId } } })) : unwrap(api.DELETE("/me/saved/{jobId}", { params: { path: { jobId } } })),
-    onSuccess: (_data, { jobId }) => {
-      void client.invalidateQueries({ queryKey: qk.me.all });
-      void client.invalidateQueries({ queryKey: qk.jobs.detail(jobId) });
-    },
-  });
-}
-
 export function useFollowedCompanies(query: QueryOf<"/me/follows"> = {}) {
   return useQuery({ queryKey: qk.me.follows(query), queryFn: () => unwrap(api.GET("/me/follows", { params: { query } })) });
-}
-
-export function useToggleFollow() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ companyId, following }: { companyId: string; following: boolean }) =>
-      following
-        ? unwrap(api.PUT("/me/follows/{companyId}", { params: { path: { companyId } } }))
-        : unwrap(api.DELETE("/me/follows/{companyId}", { params: { path: { companyId } } })),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: qk.me.all });
-      void client.invalidateQueries({ queryKey: qk.companies.all });
-    },
-  });
 }
 
 export function useAlerts(query: QueryOf<"/me/alerts"> = {}) {
@@ -112,11 +80,6 @@ export function useUpdateAlert() {
     mutationFn: ({ id, ...body }: { id: string } & BodyOf<"/me/alerts/{id}", "patch">) => unwrap(api.PATCH("/me/alerts/{id}", { params: { path: { id } }, body })),
     onSuccess: invalidate,
   });
-}
-
-export function useDeleteAlert() {
-  const invalidate = useInvalidateMe();
-  return useMutation({ mutationFn: (id: string) => unwrap(api.DELETE("/me/alerts/{id}", { params: { path: { id } } })), onSuccess: invalidate });
 }
 
 export function useNotifications(query: QueryOf<"/me/notifications"> = {}) {

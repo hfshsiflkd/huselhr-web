@@ -1,0 +1,59 @@
+{
+  "path": "/employer/jobs?pageSize=2",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "id": "1001",
+          "slug": "hudaldaany-tuluulugch-jijiglen",
+          "orderCode": "ЗХ-[КОД]",
+          "title": "Худалдааны төлөөлөгч /жижиглэн/",
+          "location": {
+            "id": "bayanzurkh",
+            "label": "Баянзүрх дүүрэг"
+          },
+          "status": "open",
+          "closeReason": null,
+          "rejectReason": null,
+          "resubmittable": null,
+          "viewCount": 412,
+          "applicationCount": 5,
+          "publishedAt": "2026-12-17T09:00:00+08:00",
+          "expiresAt": "2027-01-16T23:59:00+08:00",
+          "createdAt": "2026-12-17T08:14:00+08:00"
+        },
+        {
+          "id": "1003",
+          "slug": "tugeeltiin-jolooch",
+          "orderCode": "ЗХ-[КОД]",
+          "title": "Түгээлтийн жолооч",
+          "location": {
+            "id": "songinokhairkhan",
+            "label": "Сонгинохайрхан дүүрэг"
+          },
+          "status": "open",
+          "closeReason": null,
+          "rejectReason": null,
+          "resubmittable": null,
+          "viewCount": 305,
+          "applicationCount": 4,
+          "publishedAt": "2026-12-16T09:00:00+08:00",
+          "expiresAt": "2027-01-15T23:59:00+08:00",
+          "createdAt": "2026-12-16T08:14:00+08:00"
+        }
+      ],
+      "total": 6,
+      "page": 1,
+      "pageSize": 2,
+      "counts": {
+        "all": 6,
+        "draft": 0,
+        "open": 3,
+        "pending": 1,
+        "paused": 0,
+        "closed": 1,
+        "rejected": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "path": "/admin/reports/report-1",
+  "response": {
+    "value": {
+      "id": "report-1",
+      "job": {
+        "id": "1006",
+        "title": "Промоутер /амралтын өдрүүдэд/",
+        "status": "open",
+        "orgId": "company-4",
+        "orgName": "[БАЙГУУЛЛАГЫН НЭР]",
+        "orgPhone": "[УТАС]"
+      },
+      "primaryReason": "payment_demand",
+      "reportCount": 2,
+      "status": "new",
+      "lastReportedAt": "2026-12-17T09:20:00+08:00",
+      "waitingSince": "2026-12-16T18:02:00+08:00",
+      "reports": [
+        {
+          "id": "report-1-1",
+          "reason": "payment_demand",
+          "details": "«Сургалтын төлбөр 50,000₮ шилжүүлбэл ажилд авна» гэж утсаар хэлсэн.",
+          "createdAt": "2026-12-17T09:20:00+08:00",
+          "reporterRole": "seeker"
+        },
+        {
+          "id": "report-1-2",
+          "reason": "payment_demand",
+          "details": "Дүрэмт хувцасны мөнгө урьдчилж төлөхийг шаардсан.",
+          "createdAt": "2026-12-16T18:02:00+08:00",
+          "reporterRole": "seeker"
+        }
+      ],
+      "decision": null,
+      "replyToReporters": null,
+      "decided": null
+    }
+  }
+}

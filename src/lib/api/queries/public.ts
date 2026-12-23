@@ -28,10 +28,6 @@ export function useJob(id: string) {
   return useQuery({ queryKey: qk.jobs.detail(id), queryFn: () => unwrap(api.GET("/jobs/{id}", { params: { path: { id } } })) });
 }
 
-export function useSimilarJobs(id: string) {
-  return useQuery({ queryKey: qk.jobs.similar(id), queryFn: () => unwrap(api.GET("/jobs/{id}/similar", { params: { path: { id } } })) });
-}
-
 export function useReportJob(id: string) {
   return useMutation({
     mutationFn: (body: BodyOf<"/jobs/{id}/reports", "post">) => unwrap(api.POST("/jobs/{id}/reports", { params: { path: { id } }, body })),
@@ -47,12 +43,4 @@ export function useApplyToJob(id: string) {
       void client.invalidateQueries({ queryKey: qk.me.all });
     },
   });
-}
-
-export function useFeaturedCompanies() {
-  return useQuery({ queryKey: qk.companies.featured(), queryFn: () => unwrap(api.GET("/companies/featured")) });
-}
-
-export function useCompany(slug: string) {
-  return useQuery({ queryKey: qk.companies.detail(slug), queryFn: () => unwrap(api.GET("/companies/{slug}", { params: { path: { slug } } })) });
 }
