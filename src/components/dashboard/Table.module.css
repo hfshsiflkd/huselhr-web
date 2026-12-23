@@ -1,5 +1,6 @@
 /* Самбарын хүснэгт (.s-table): утсанд мөр бүр карт болно (.s-cards). */
 .box {
+  position: relative;
   overflow-x: auto;
 }
 .table {

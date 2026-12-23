@@ -9,16 +9,16 @@
       {
         "id": "report-1-1",
         "reason": "payment_demand",
-        "details": "\"Сургалтын төлбөр 50,000₮ шилжүүлбэл ажилд авна\" гэж утсаар хэлсэн.",
+        "details": "«Сургалтын төлбөр 50,000₮ шилжүүлбэл ажилд авна» гэж утсаар хэлсэн.",
         "createdAt": "2026-12-17T09:20:00+08:00",
         "reporterRole": "seeker"
       },
       {
         "id": "report-1-2",
         "reason": "payment_demand",
-        "details": null,
-        "createdAt": "2026-12-16T18:10:00+08:00",
-        "reporterRole": "guest"
+        "details": "Дүрэмт хувцасны мөнгө урьдчилж төлөхийг шаардсан.",
+        "createdAt": "2026-12-16T18:02:00+08:00",
+        "reporterRole": "seeker"
       }
     ]
   },

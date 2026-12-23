@@ -29,6 +29,7 @@
 }
 .compose {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-8);
   background: var(--surface-2);
@@ -37,6 +38,13 @@
 .compose > :first-child {
   flex: 1;
   min-width: 0;
+}
+.tools {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
 }
 @media (max-width: 767px) {
   .message {

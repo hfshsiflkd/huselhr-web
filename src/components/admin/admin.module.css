@@ -283,6 +283,111 @@ a.stat:hover {
   margin-top: var(--space-12);
 }
 
+/* Сэжигтэй зарын мэдээлэл */
+.reports {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+.reports li {
+  padding: var(--space-16);
+  background: var(--surface-2);
+}
+.choices {
+  margin-top: var(--space-16);
+}
+.choices legend {
+  margin-bottom: var(--space-12);
+}
+.choices label + label {
+  margin-top: var(--space-4);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+.progress.progress {
+  min-width: 220px;
+  margin-top: 0;
+}
+
+/* Мессеж */
+.inbox {
+  display: flex;
+  min-height: 640px;
+  overflow: hidden;
+}
+.inbox > :first-child {
+  flex: 0 0 340px;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+}
+.inbox > :last-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.none {
+  padding: var(--space-16);
+}
+.threads li {
+  border-bottom: 1px solid var(--line);
+}
+.threads li + li {
+  border-top: 0;
+}
+.threads a {
+  display: flex;
+  gap: var(--space-12);
+}
+.threads a > :last-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.threads a > :last-child > span {
+  display: block;
+}
+.threads a[aria-current] {
+  box-shadow: none;
+}
+.threads a > .avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+}
+.threads a .rowHead.rowHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.threads .preview {
+  overflow: hidden;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conversation {
+  display: flex;
+  flex-direction: column;
+}
+.threadHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+  border-bottom: 1px solid var(--line);
+}
+.log {
+  flex: 1 1 auto;
+}
+.reply {
+  padding: var(--space-16) var(--space-24);
+}
+
 @media (max-width: 1279px) {
   .sidebar {
     flex-basis: 264px;
@@ -296,6 +401,12 @@ a.stat:hover {
   }
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .inbox > :first-child {
+    flex-basis: 260px;
+  }
+  .progress.progress {
+    min-width: 120px;
   }
   .split {
     flex-direction: column;

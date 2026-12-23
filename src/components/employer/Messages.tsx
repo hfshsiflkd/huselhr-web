@@ -1,25 +1,22 @@
 "use client";
-import { MessageCircle, Send } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bubble, Compose } from "@/components/dashboard/Chat";
 import { PanelError, PanelLoading } from "@/components/dashboard/PanelState";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Textarea } from "@/components/ui/Textarea";
-import { cx } from "@/lib/cx";
-import { ApiError } from "@/lib/api/errors";
 import { useEmployerMessages, useMarkMessagesRead, useSendEmployerMessage } from "@/lib/api/queries/employer";
-import type { Message } from "@/lib/api/schema";
-import { calendarDaysAgo, formatDate, formatTime } from "@/lib/format/date";
 import s from "@/components/dashboard/Panel.module.css";
-import c from "./messages.module.css";
+import c from "@/components/dashboard/Chat.module.css";
 
 const PAGE = 20;
 const MAX = 100;
-const TEXT_MAX = 2000;
 
 /** Emp-Msgs: зуучлалын ажилтантай харилцаа. 30 секунд тутам шинэчлэгдэнэ (`useEmployerMessages`). */
 export function EmployerMessages() {
   const [pageSize, setPageSize] = useState(PAGE);
+  const [text, setText] = useState("");
+  const send = useSendEmployerMessage();
   const query = useEmployerMessages({ pageSize });
   const { mutate: markRead } = useMarkMessagesRead();
   const { data } = query;
@@ -50,78 +47,11 @@ export function EmployerMessages() {
             </div>
           )}
           {data.items.toReversed().map((message) => (
-            <Bubble key={message.id} message={message} now={query.dataUpdatedAt} />
+            <Bubble key={message.id} message={message} author="Зуучлалын ажилтан" mine={message.sender === "employer"} now={query.dataUpdatedAt} />
           ))}
         </div>
       )}
-      <Compose />
+      <Compose className={s.pad} label="Мессеж" placeholder="Мессежээ бичнэ үү" required="Мессежээ бичнэ үү." text={text} onText={setText} onSend={(body) => send.mutateAsync({ text: body })} />
     </section>
-  );
-}
-
-/** «Өнөөдөр · 09:05», «Өчигдөр · 18:30», «2026.12.15 · 10:12». */
-function sentAt(value: string, now: number): string {
-  const days = calendarDaysAgo(value, now);
-  return [days <= 0 ? "Өнөөдөр" : days === 1 ? "Өчигдөр" : formatDate(value), formatTime(value)].join(" · ");
-}
-
-function Bubble({ message, now }: { message: Message; now: number }) {
-  const mine = message.sender === "employer";
-  return (
-    <div className={cx(c.message, mine && c.mine)}>
-      {message.text}
-      <small>
-        {mine ? "Та" : "Зуучлалын ажилтан"} · <time dateTime={message.createdAt}>{sentAt(message.createdAt, now)}</time>
-      </small>
-    </div>
-  );
-}
-
-function Compose() {
-  const send = useSendEmployerMessage();
-  const [text, setText] = useState("");
-  const [error, setError] = useState("");
-  const field = useRef<HTMLTextAreaElement>(null);
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (send.isPending) return;
-    const body = text.trim();
-    if (!body) {
-      setError("Мессежээ бичнэ үү.");
-      field.current?.focus();
-      return;
-    }
-    setError("");
-    send.mutate(
-      { text: body },
-      {
-        onSuccess: () => {
-          setText("");
-          field.current?.focus();
-        },
-        onError: (e) => {
-          setError(e instanceof ApiError ? (e.fields.text ?? e.message) : "Илгээж чадсангүй. Дахин оролдоно уу.");
-          field.current?.focus();
-        },
-      },
-    );
-  }
-  return (
-    <form className={s.pad + " " + c.compose} onSubmit={submit} noValidate>
-      <Textarea
-        ref={field}
-        label="Мессеж"
-        rows={2}
-        maxLength={text.length > TEXT_MAX * 0.8 ? TEXT_MAX : undefined}
-        placeholder="Мессежээ бичнэ үү"
-        value={text}
-        readOnly={send.isPending}
-        onChange={(event) => setText(event.target.value.slice(0, TEXT_MAX))}
-        error={error}
-      />
-      <Button type="submit" icon={Send} loading={send.isPending}>
-        Илгээх
-      </Button>
-    </form>
   );
 }

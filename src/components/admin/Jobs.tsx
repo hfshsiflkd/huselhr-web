@@ -21,7 +21,7 @@ import type { AdminJob, AdminQueueItem, EmployerJobDetail } from "@/lib/api/sche
 import { formatElapsed, formatRelativeDateTime } from "@/lib/format/date";
 import { formatSalaryText } from "@/lib/format/salary";
 import { toJobCardProps } from "@/lib/jobs/view";
-import { decidedText, ReasonDialog, useDecision, useFocusOnOpen } from "./parts";
+import { decidedText, Facts, ReasonDialog, useDecision, useFocusOnOpen } from "./parts";
 import s from "@/components/dashboard/Panel.module.css";
 import a from "./admin.module.css";
 
@@ -49,7 +49,7 @@ export function AdminJobs() {
           <h1 id="queue-title" className="section-title">Зар хянах</h1>
           <p className={"caption " + s.muted}>{data.total} зар · Зорилт: 4 цаг</p>
         </div>
-        <Queue items={data.items} selected={selected} now={query.dataUpdatedAt} openedRef={openedRef} />
+        <Queue items={data.items} page={page} selected={selected} now={query.dataUpdatedAt} openedRef={openedRef} />
         <Pager data={data} go={(next) => void setFilter({ page: next, id: null })} />
       </section>
       {selected ? (
@@ -63,13 +63,13 @@ export function AdminJobs() {
   );
 }
 
-function Queue({ items, selected, now, openedRef }: { items: AdminQueueItem[]; selected?: string; now: number; openedRef: RefObject<boolean> }) {
+function Queue({ items, page, selected, now, openedRef }: { items: AdminQueueItem[]; page: number; selected?: string; now: number; openedRef: RefObject<boolean> }) {
   if (!items.length) return null;
   return (
     <ul className={a.queue}>
       {items.map((item) => (
         <li key={item.id}>
-          <Link href={queueHref(item)} scroll={false} aria-current={item.targetId === selected || undefined} onClick={() => (openedRef.current = true)}>
+          <Link href={queueHref(item, page)} scroll={false} aria-current={item.targetId === selected || undefined} onClick={() => (openedRef.current = true)}>
             <span className="body-strong">{item.title}</span>
             <span className={"caption " + s.muted}>
               {item.orgName} · {formatElapsed(item.waitingSince, now)}
@@ -91,7 +91,7 @@ const list = (items: { label: string }[]) => items.map((item) => item.label).joi
 
 /** Artboard-ын 3 мөр, дараа нь бөглөсөн бусад талбар: хянах ажилтан зарын бүх текстийг харна. */
 function details(job: EmployerJobDetail): [string, ReactNode][] {
-  const rows: [string, ReactNode][] = [
+  return [
     ["Шаардлага", job.requirements.join(", ")],
     ["Үүрэг", job.duties.join(", ")],
     ["Цалин", formatSalaryText(job.salary)],
@@ -102,7 +102,6 @@ function details(job: EmployerJobDetail): [string, ReactNode][] {
     ["Үйлчлэх бүс", job.serviceArea],
     ["Орон тоо", job.headcount],
   ];
-  return rows.filter(([, value]) => value);
 }
 
 function JobReview({ review, now, openedRef, onDecided }: { review: AdminJob; now: number; openedRef: RefObject<boolean>; onDecided: () => void }) {
@@ -191,11 +190,7 @@ function JobReview({ review, now, openedRef, onDecided }: { review: AdminJob; no
         </div>
         <div>
           <h3 className="subhead">Зарын дэлгэрэнгүй</h3>
-          <dl className={["body", s.kv, a.kvNarrow].join(" ")}>
-            {details(job).map(([label, value]) => (
-              <Row key={label} label={label} value={value} />
-            ))}
-          </dl>
+          <Facts className={a.kvNarrow} rows={details(job)} />
         </div>
       </div>
       {pending && (
@@ -258,14 +253,5 @@ function JobReview({ review, now, openedRef, onDecided }: { review: AdminJob; no
         />
       )}
     </section>
-  );
-}
-
-function Row({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </>
   );
 }

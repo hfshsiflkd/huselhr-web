@@ -3031,7 +3031,7 @@ components:
           type: string
           description: "org_verification: pending|verified|rejected; job_review: pending|open|rejected; report: new|resolved; message: unanswered|answered|resolved; special_request: active|closed"
         waitingSince: { type: string, format: date-time }
-        dueAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time, description: "Хариу өгөх хугацаа. special_request бол хүсэлтийн validUntil" }
         overdue: { type: boolean }
         assigneeId: { type: [string, "null"] }
         count: { type: [integer, "null"], description: "Мэдээллийн тоо («2 удаа»)" }

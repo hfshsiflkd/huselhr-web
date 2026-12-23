@@ -1,9 +1,7 @@
 "use client";
 import { Building2, Clock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useRef, useState, type RefObject } from "react";
-import { Pager } from "@/components/dashboard/List";
+import { useRef, useState } from "react";
 import { PanelError, PanelLoading } from "@/components/dashboard/PanelState";
 import { useNote } from "@/components/dashboard/useNote";
 import { VERIFICATION } from "@/components/employer/Dashboard";
@@ -11,19 +9,16 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox, CheckboxGroup } from "@/components/ui/Checkbox";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
-import { PAGE_SIZE } from "@/components/ui/Pagination";
-import { Segmented } from "@/components/ui/Segmented";
 import { Tag } from "@/components/ui/Tag";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
-import { queueHref } from "@/lib/admin/queue";
 import { errorText } from "@/lib/api/errors";
-import { useAdminOrg, useAdminQueue, useUpdateAdminOrg } from "@/lib/api/queries/admin";
-import type { AdminOrg, AdminQueueItem } from "@/lib/api/schema";
+import { useAdminOrg, useUpdateAdminOrg } from "@/lib/api/queries/admin";
+import type { AdminOrg } from "@/lib/api/schema";
 import { formatDate, formatDateTime, formatTime } from "@/lib/format/date";
-import { CallLink, decidedText, ReasonDialog, useDecision, useFocusOnOpen, Wait } from "./parts";
+import { CallLink, decidedText, Facts, ReasonDialog, useDecision, useFocusOnOpen, WaitOrDecided } from "./parts";
+import { QueuePanel, type DetailProps, type RowProps } from "./QueuePanel";
 import s from "@/components/dashboard/Panel.module.css";
 import t from "@/components/dashboard/Table.module.css";
 import a from "./admin.module.css";
@@ -33,109 +28,59 @@ const TABS = [
   { value: "verified", label: "Баталгаажсан" },
   { value: "rejected", label: "Татгалзсан" },
 ] as const;
-const parsers = {
-  status: parseAsStringLiteral(TABS.map((tab) => tab.value)).withDefault("pending"),
-  id: parseAsString,
-  page: parseAsInteger.withDefault(1),
-};
 const CHECKS = [
   ["registryMatch", "Улсын бүртгэлд регистр, нэр таарч байна"],
   ["phoneConfirmed", "Холбогдох хүнтэй утсаар ярьсан"],
   ["hiringNeedConfirmed", "Ажилтан авах бодит хэрэгцээ байгааг тодруулсан"],
 ] as const;
-const NOTE_MAX = 1000;
+const NOTE_MAX = 2000;
 
-/** Admin-Orgs: байгууллага баталгаажуулах. Сонгосон байгууллагын id URL-д, нэр ба утас орохгүй. */
+/** Admin-Orgs: байгууллага баталгаажуулах. */
 export function AdminOrgs() {
-  const [{ status, id, page }, setFilter] = useQueryStates(parsers);
-  const query = useAdminQueue({ type: "org_verification", status, page: Math.max(1, page), pageSize: PAGE_SIZE });
-  const openedRef = useRef(false);
-  const { data } = query;
-  if (!data) return query.isError ? <PanelError retry={() => query.refetch()} /> : <PanelLoading title="Байгууллага баталгаажуулах" />;
-  const count = (value: string) => data.statusCounts.find((item) => item.id === value)?.count ?? 0;
-  const selected = id ?? data.items[0]?.targetId;
+  return (
+    <QueuePanel
+      type="org_verification"
+      title="Байгууллага баталгаажуулах"
+      text="Шинэ бүртгэлийг утсаар холбогдож, улсын бүртгэлээр шалгаад баталгаажуулна."
+      tabs={TABS}
+      icon={Building2}
+      empty="Хүлээгдэж буй байгууллага алга"
+      head={(open) => ["Байгууллага", "Холбогдох хүн", "Зар", open ? "Хүлээсэн" : "Шийдсэн"]}
+      Row={OrgRow}
+      autoSelect
+      Detail={OrgDetail}
+    />
+  );
+}
+
+function OrgRow({ item, open, now, link }: RowProps) {
   return (
     <>
-      <section className={"hr-card " + s.clip} aria-busy={query.isPlaceholderData}>
-        <div className={[s.pad, s.between, s.line].join(" ")}>
-          <div>
-            <h1 className="section-title">Байгууллага баталгаажуулах</h1>
-            <p className={"small " + s.muted + " " + s.mt4}>Шинэ бүртгэлийг утсаар холбогдож, улсын бүртгэлээр шалгаад баталгаажуулна.</p>
-          </div>
-          <Segmented
-            label="Төлөв"
-            value={status}
-            onValueChange={(value) => void setFilter({ status: value, id: null, page: null })}
-            options={TABS.map(({ value, label }) => ({ value, label: value === "pending" ? `${label} (${count(value)})` : label }))}
-          />
-        </div>
-        {data.items.length ? (
-          <OrgTable items={data.items} pending={status === "pending"} selected={selected} now={query.dataUpdatedAt} openedRef={openedRef} />
-        ) : (
-          <EmptyState headingLevel={2} icon={Building2} title={status === "pending" ? "Хүлээгдэж буй байгууллага алга" : "Энэ төлөвтэй байгууллага алга"} />
-        )}
-        <Pager data={data} go={(next) => void setFilter({ page: next, id: null })} />
-      </section>
-      {selected && <OrgDetail key={selected} id={selected} openedRef={openedRef} onDecided={() => void setFilter({ id: selected })} />}
+      <th scope="row">
+        <Link {...link} className={"body-strong " + t.title}>
+          {item.title}
+        </Link>
+        <div className={"caption " + s.muted}>{[item.subtitle, item.org?.industry.label].filter(Boolean).join(" · ")}</div>
+      </th>
+      <td>
+        {item.org?.contactName}
+        <div className={"caption " + s.muted}>{item.org?.phone}</div>
+      </td>
+      <td>{item.org?.pendingJobsCount ? `${item.org.pendingJobsCount} зар хүлээгдэж буй` : "—"}</td>
+      <td>
+        <WaitOrDecided item={item} open={open} now={now} />
+      </td>
     </>
   );
 }
 
-function OrgTable({ items, pending, selected, now, openedRef }: { items: AdminQueueItem[]; pending: boolean; selected?: string; now: number; openedRef: RefObject<boolean> }) {
-  return (
-    <div className={t.box}>
-      <table className={t.table + " " + a.table}>
-        <caption className="hr-sr">Байгууллагууд</caption>
-        <thead>
-          <tr>
-            <th scope="col">Байгууллага</th>
-            <th scope="col">Холбогдох хүн</th>
-            <th scope="col">Зар</th>
-            <th scope="col">{pending ? "Хүлээсэн" : "Шийдсэн"}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id} data-current={item.targetId === selected || undefined}>
-              <th scope="row">
-                <Link
-                  className={"body-strong " + t.title}
-                  href={queueHref(item)}
-                  scroll={false}
-                  aria-current={item.targetId === selected || undefined}
-                  onClick={() => (openedRef.current = true)}
-                >
-                  {item.title}
-                </Link>
-                <div className={"caption " + s.muted}>{[item.subtitle, item.org?.industry.label].filter(Boolean).join(" · ")}</div>
-              </th>
-              <td>
-                {item.org?.contactName}
-                <div className={"caption " + s.muted}>{item.org?.phone}</div>
-              </td>
-              <td>{item.org?.pendingJobsCount ? `${item.org.pendingJobsCount} зар хүлээгдэж буй` : "—"}</td>
-              <td>
-                {pending || !item.decided ? (
-                  <Wait since={item.waitingSince} overdue={item.overdue} now={now} />
-                ) : (
-                  <span className="small">{decidedText(item.decided)}</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function OrgDetail({ id, ...rest }: { id: string; openedRef: RefObject<boolean>; onDecided: () => void }) {
+function OrgDetail({ id, ...rest }: DetailProps) {
   const query = useAdminOrg(id);
   if (!query.data) return query.isError ? <PanelError retry={() => query.refetch()} /> : <PanelLoading title="Байгууллагын мэдээлэл" />;
   return <OrgCard org={query.data} {...rest} />;
 }
 
-function OrgCard({ org, openedRef, onDecided }: { org: AdminOrg; openedRef: RefObject<boolean>; onDecided: () => void }) {
+function OrgCard({ org, openedRef, onDecided }: { org: AdminOrg } & Omit<DetailProps, "id">) {
   const heading = useRef<HTMLHeadingElement>(null);
   const checks = useRef<HTMLDivElement>(null);
   useFocusOnOpen(heading, openedRef);
@@ -197,24 +142,21 @@ function OrgCard({ org, openedRef, onDecided }: { org: AdminOrg; openedRef: RefO
         </div>
       )}
       <div className={a.half}>
-        <dl className={"body " + s.kv}>
-          <dt>Регистр</dt>
-          <dd>{org.registerNumber}</dd>
-          <dt>Чиглэл</dt>
-          <dd>{org.industry.label}</dd>
-          <dt>Холбогдох хүн</dt>
-          <dd>{[org.contactName, org.contactPosition].filter(Boolean).join(" · ")}</dd>
-          <dt>Утас</dt>
-          <dd>
-            {org.phone} · <CallLink phone={org.phone} />
-          </dd>
-          <dt>Имэйл</dt>
-          <dd>{org.email}</dd>
-          <dt>Гэрээ</dt>
-          <dd>
-            {org.contract.contractCode} · {formatDateTime(org.contract.acceptedAt)}
-          </dd>
-        </dl>
+        <Facts
+          rows={[
+            ["Регистр", org.registerNumber],
+            ["Чиглэл", org.industry.label],
+            ["Холбогдох хүн", [org.contactName, org.contactPosition].filter(Boolean).join(" · ")],
+            [
+              "Утас",
+              <>
+                {org.phone} · <CallLink phone={org.phone} />
+              </>,
+            ],
+            ["Имэйл", org.email],
+            ["Гэрээ", `${org.contract.contractCode} · ${formatDateTime(org.contract.acceptedAt)}`],
+          ]}
+        />
         <div ref={checks} className={a.checks}>
           <CheckboxGroup legend={<span className="subhead">Шалгах жагсаалт</span>} error={checkError}>
             {CHECKS.map(([key, label]) => (
