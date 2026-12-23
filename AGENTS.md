@@ -68,9 +68,11 @@ JSON mock-оор ажиллаж, дараа нь `API_LIVE_ENDPOINTS`-оор б�
 - `npm run typecheck`: route төрөл үүсгээд `tsc --noEmit`
 - `npm test`: Vitest + Testing Library (компонент бүрт render, role/label тест)
 - `/dev/ui`, `/dev/preview?name=<Component>`: компонентын галерей ба design preview (зөвхөн dev)
+- `npm run e2e:build`, дараа нь `npm run e2e`: Playwright урсгал, axe, дэлгэцийн зураг (`-- --project=chromium-desktop`-оор хэсэгчлэн).
+  Хуудас, цонх нэмбэл `tests/e2e/pages.a11y.ts`-д нэмнэ. Кодыг өөрчилбөл дахин `e2e:build` хийнэ.
 - `npm run api:lint`, `npm run api:types`, `npm run api:check`: API гэрээ (`contracts/README.md`)
 - `/dev/api`: API бүлэг бүр live эсвэл mock эсэхийг харуулна (зөвхөн dev)
-- CI (`.github/workflows/ci.yml`): PR бүрт api:lint → api:check → lint → typecheck → test → build. e2e, a11y-г 8-р үе шатанд нэмнэ.
+- CI (`.github/workflows/ci.yml`): PR бүрт api:lint → api:check → lint → typecheck → test → build. Зэрэг нь `e2e:build` → E2E 3 хөтөч, axe, дэлгэцийн зураг.
 
 ## Хавтасны бүтэц
 
