@@ -1,0 +1,45 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.message {
+  align-self: flex-start;
+  max-width: 72%;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--surface-3);
+  font-size: 14px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.mine {
+  align-self: flex-end;
+  background: var(--brand-tint-2);
+}
+.message small {
+  display: block;
+  margin-top: var(--space-4);
+  color: var(--muted);
+  font-size: 12px;
+}
+.older {
+  align-self: center;
+}
+.compose {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-8);
+  background: var(--surface-2);
+  border-top: 1px solid var(--line);
+}
+.compose > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .message {
+    max-width: 88%;
+  }
+}
