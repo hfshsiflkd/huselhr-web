@@ -1255,6 +1255,7 @@ paths:
     get:
       operationId: getAdminQueue
       tags: [admin]
+      x-status: proposed
       summary: "Өнөөдрийн ажил ба хэсэг бүрийн жагсаалт (`type`-аар шүүнэ)"
       description: |
         API-ENDPOINTS.md-д тусдаа жагсаалт байхгүй тул байгууллага, зар, мэдээлэл, тусгай хүсэлтийн
@@ -1263,7 +1264,6 @@ paths:
         - { name: type, in: query, schema: { $ref: "#/components/schemas/AdminQueueType" } }
         - { name: status, in: query, schema: { type: string }, description: "Төрлийн төлөв (`AdminQueueItem.status`)" }
         - { name: scope, in: query, schema: { type: string, enum: [all, mine], default: all } }
-        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: "Байгууллага, зар, утас, код" }
         - { $ref: "#/components/parameters/Page" }
         - { $ref: "#/components/parameters/PageSize" }
       responses:
@@ -1276,12 +1276,47 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
+  /admin/search:
+    post:
+      operationId: searchAdmin
+      tags: [admin]
+      x-status: proposed
+      summary: "Админы толгойн хайлт: байгууллага, зар, утас, код (бүх төлөв)"
+      description: |
+        design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+        Хайлтын үг утас, регистр байж болох тул URL-д биш, хүсэлтийн биед явна.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [q]
+              properties:
+                q: { type: string, minLength: 2, maxLength: 100 }
+      responses:
+        "200":
+          description: Олдсон ажлууд (хамгийн ихдээ 50)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/AdminQueueItem" } }
+                  total: { type: integer, minimum: 0 }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
   /admin/orgs/{id}:
     parameters:
       - { $ref: "#/components/parameters/Id" }
     get:
       operationId: getAdminOrg
       tags: [admin]
+      x-status: proposed
       summary: Байгууллага баталгаажуулах
       responses:
         "200":
@@ -1295,6 +1330,7 @@ paths:
     patch:
       operationId: updateAdminOrg
       tags: [admin]
+      x-status: proposed
       summary: Баталгаажуулах, татгалзах, тэмдэглэл
       requestBody:
         required: true
@@ -1318,6 +1354,7 @@ paths:
     get:
       operationId: getAdminJob
       tags: [admin]
+      x-status: proposed
       summary: Зар хянах
       responses:
         "200":
@@ -1331,6 +1368,7 @@ paths:
     patch:
       operationId: updateAdminJob
       tags: [admin]
+      x-status: proposed
       summary: Нийтлэх, засуулахаар буцаах, татгалзах
       requestBody:
         required: true
@@ -1355,6 +1393,7 @@ paths:
     get:
       operationId: getAdminReport
       tags: [admin]
+      x-status: proposed
       summary: Сэжигтэй зарын мэдээлэл (зар тус бүрийн хэрэг)
       responses:
         "200":
@@ -1368,6 +1407,7 @@ paths:
     patch:
       operationId: resolveAdminReport
       tags: [admin]
+      x-status: proposed
       summary: Шийдвэр хадгалах
       requestBody:
         required: true
@@ -1384,11 +1424,13 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
 
   /admin/messages:
     get:
       operationId: listAdminMessages
       tags: [admin]
+      x-status: proposed
       summary: Мессежийн хайрцаг (ажил олгогч, горилогч)
       parameters:
         - { name: filter, in: query, schema: { type: string, enum: [unanswered, all], default: unanswered } }
@@ -1402,6 +1444,51 @@ paths:
               schema: { $ref: "#/components/schemas/AdminThreadPage" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+
+  /admin/messages/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getAdminThread
+      tags: [admin]
+      x-status: proposed
+      summary: Нэг харилцаа (дарааллаас шууд нээх, хариулсны дараа харуулах)
+      description: design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+      responses:
+        "200":
+          description: Харилцаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminThread" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateAdminThread
+      tags: [admin]
+      x-status: proposed
+      summary: "«Шийдсэн гэж тэмдэглэх» (хариу бичихгүйгээр дарааллаас гаргах)"
+      description: design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { type: string, enum: [resolved] }
+      responses:
+        "200":
+          description: Хадгаллаа
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminThread" }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /admin/messages/{id}/replies:
     parameters:
@@ -1434,6 +1521,7 @@ paths:
     get:
       operationId: getAdminSpecialRequest
       tags: [admin]
+      x-status: proposed
       summary: Тусгай үйлчилгээний хүсэлт
       responses:
         "200":
@@ -1447,6 +1535,7 @@ paths:
     patch:
       operationId: updateAdminSpecialRequest
       tags: [admin]
+      x-status: proposed
       summary: Шат, төлөв, тэмдэглэл, сунгах
       requestBody:
         required: true
@@ -2922,9 +3011,16 @@ components:
         org_verification «Байгууллага баталгаажуулах», job_review «Зар хянах», report «Сэжигтэй зарын мэдээлэл»,
         message «Мессеж», special_request «Тусгай үйлчилгээ»
       enum: [org_verification, job_review, report, message, special_request]
+    AdminDecided:
+      type: object
+      description: "Хэн, хэзээ шийдсэн (мөр, дэлгэрэнгүй бүрт)"
+      required: [by, at]
+      properties:
+        by: { type: [string, "null"], description: "Зуучлалын ажилтны нэр. Автоматаар бол null" }
+        at: { type: string, format: date-time }
     AdminQueueItem:
       type: object
-      required: [id, type, targetId, title, subtitle, status, waitingSince, dueAt, overdue, assigneeId, count]
+      required: [id, type, targetId, title, subtitle, status, waitingSince, dueAt, overdue, assigneeId, count, code, orgName, requesterType, org, report, specialRequest, decided]
       properties:
         id: { type: string }
         type: { $ref: "#/components/schemas/AdminQueueType" }
@@ -2939,6 +3035,40 @@ components:
         overdue: { type: boolean }
         assigneeId: { type: [string, "null"] }
         count: { type: [integer, "null"], description: "Мэдээллийн тоо («2 удаа»)" }
+        code: { type: [string, "null"], description: "Захиалгын код («ЗХ-[КОД]»), тусгай хүсэлтийн код («ТҮ-[КОД]»)" }
+        orgName: { type: [string, "null"], description: "«Байгууллага» багана. org_verification-д null (гарчиг нь өөрөө)" }
+        requesterType: { oneOf: [{ $ref: "#/components/schemas/AdminRequesterType" }, { type: "null" }], description: "message, special_request-д" }
+        org:
+          description: Зөвхөн org_verification-д
+          oneOf:
+            - type: object
+              required: [contactName, phone, industry, pendingJobsCount]
+              properties:
+                contactName: { type: string }
+                phone: { type: string }
+                industry: { $ref: "#/components/schemas/TaxonomyItem" }
+                pendingJobsCount: { type: integer, minimum: 0 }
+            - type: "null"
+        report:
+          description: Зөвхөн report-д
+          oneOf:
+            - type: object
+              required: [reason, lastReportedAt]
+              properties:
+                reason: { $ref: "#/components/schemas/ReportReason" }
+                lastReportedAt: { type: string, format: date-time }
+            - type: "null"
+        specialRequest:
+          description: Зөвхөн special_request-д
+          oneOf:
+            - type: object
+              required: [stage, professionLabel]
+              properties:
+                stage: { $ref: "#/components/schemas/SpecialRequestStage" }
+                professionLabel: { type: string }
+            - type: "null"
+        decided: { oneOf: [{ $ref: "#/components/schemas/AdminDecided" }, { type: "null" }] }
+    AdminRequesterType: { type: string, enum: [seeker, employer] }
     AdminSummary:
       type: object
       required: [orgs, jobs, reports, messages, specialRequests, stats]
@@ -3001,13 +3131,14 @@ components:
       allOf:
         - { $ref: "#/components/schemas/EmployerOrg" }
         - type: object
-          required: [checklist, note, rejectReason, pendingJobsCount, waitingSince]
+          required: [checklist, note, rejectReason, pendingJobsCount, waitingSince, decided]
           properties:
             checklist: { $ref: "#/components/schemas/OrgChecklist" }
             note: { type: [string, "null"] }
             rejectReason: { type: [string, "null"] }
             pendingJobsCount: { type: integer, minimum: 0 }
             waitingSince: { type: [string, "null"], format: date-time }
+            decided: { oneOf: [{ $ref: "#/components/schemas/AdminDecided" }, { type: "null" }] }
     AdminOrgInput:
       type: object
       additionalProperties: false
@@ -3026,8 +3157,9 @@ components:
         noDirectContact: { type: boolean }
     AdminJob:
       type: object
-      required: [job, submittedAt, org, flags, checklist, resubmittable]
+      required: [job, submittedAt, org, flags, checklist, resubmittable, decided]
       properties:
+        decided: { oneOf: [{ $ref: "#/components/schemas/AdminDecided" }, { type: "null" }] }
         job: { $ref: "#/components/schemas/EmployerJobDetail" }
         submittedAt: { type: string, format: date-time }
         org:
@@ -3070,17 +3202,20 @@ components:
       enum: [close_job_suspend_org, warn_employer, dismiss]
     AdminReportCase:
       type: object
-      required: [id, job, primaryReason, reportCount, status, lastReportedAt, waitingSince, reports, decision, replyToReporters]
+      required: [id, job, primaryReason, reportCount, status, lastReportedAt, waitingSince, reports, decision, replyToReporters, decided]
       properties:
+        decided: { oneOf: [{ $ref: "#/components/schemas/AdminDecided" }, { type: "null" }] }
         id: { type: string }
         job:
           type: object
-          required: [id, title, orgId, orgName]
+          required: [id, title, status, orgId, orgName, orgPhone]
           properties:
             id: { type: string }
             title: { type: string }
+            status: { $ref: "#/components/schemas/JobStatus" }
             orgId: { type: string }
             orgName: { type: string }
+            orgPhone: { type: string, description: "«Ажил олгогч руу залгах»" }
         primaryReason: { $ref: "#/components/schemas/ReportReason" }
         reportCount: { type: integer, minimum: 1 }
         status: { type: string, enum: [new, resolved] }
@@ -3108,8 +3243,9 @@ components:
         replyToReporters: { type: [string, "null"], maxLength: 500 }
     AdminThread:
       type: object
-      required: [id, counterpart, subject, status, lastMessageAt, lastMessagePreview, messages]
+      required: [id, counterpart, subject, status, lastMessageAt, lastMessagePreview, messages, decided]
       properties:
+        decided: { oneOf: [{ $ref: "#/components/schemas/AdminDecided" }, { type: "null" }] }
         id: { type: string }
         counterpart:
           type: object
@@ -3156,10 +3292,12 @@ components:
         - note
         - assigneeId
         - createdAt
+        - decided
       properties:
+        decided: { oneOf: [{ $ref: "#/components/schemas/AdminDecided" }, { type: "null" }] }
         id: { type: string }
         code: { type: string }
-        requesterType: { type: string, enum: [seeker, employer] }
+        requesterType: { $ref: "#/components/schemas/AdminRequesterType" }
         requester:
           type: object
           description: Зөвхөн зуучлалын ажилтанд харагдана

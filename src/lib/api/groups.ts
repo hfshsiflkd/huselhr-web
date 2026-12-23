@@ -121,6 +121,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   op("POST", "/feedback", "misc"),
 
   op("GET", "/admin/queue", "admin"),
+  op("POST", "/admin/search", "admin"),
   op("GET", "/admin/orgs/{id}", "admin"),
   op("PATCH", "/admin/orgs/{id}", "admin"),
   op("GET", "/admin/jobs/{id}", "admin"),
@@ -128,6 +129,8 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   op("GET", "/admin/reports/{id}", "admin"),
   op("PATCH", "/admin/reports/{id}", "admin"),
   op("GET", "/admin/messages", "admin"),
+  op("GET", "/admin/messages/{id}", "admin"),
+  op("PATCH", "/admin/messages/{id}", "admin"),
   op("POST", "/admin/messages/{id}/replies", "admin"),
   op("GET", "/admin/special-requests/{id}", "admin"),
   op("PATCH", "/admin/special-requests/{id}", "admin"),

@@ -1,10 +1,10 @@
 # API гэрээ (v0)
 
-`openapi.yaml`: OpenAPI 3.1, 74 үйлдэл:
+`openapi.yaml`: OpenAPI 3.1, 77 үйлдэл:
 
-- 59 нь `design/API-ENDPOINTS.md`-ээс;
+- 59 нь `design/API-ENDPOINTS.md`-ээс (үүнээс админы 10 нь тэнд өөрөө санал тул мөн `x-status: proposed`);
 - 1 нь нэмэлт: `GET /employer/jobs/{id}` (зар засах маягтыг бөглөхөд хэрэгтэй);
-- 14 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
+- 17 нь artboard-аас санал болгосон, `x-status: proposed` гэж тэмдэглэсэн (доор «Санал болгосон endpoint»).
 
 Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрчлөгдөж болно.
 
@@ -79,8 +79,8 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
    апп-д «7 асуулт» гэж бичнэ (`src/config/registration.ts`, D-005).
 9. **Тохирох горилогч (`matchScore`)**, `CandidateCard.highlights`, `contactVisible` (өргөдөл гаргасан эсвэл санал
    хүлээн авсан үед л холбоо барих мэдээлэл харагдана).
-10. **Админы дараалал**: `AdminQueueItem.dueAt`, `overdue` (SLA). Mock-ийн SLA: байгууллага 24 ц, зар 4 ц, гомдол 24 ц,
-    мессеж 4 ц, тусгай хүсэлт `validUntil` хүртэл (таамаг). `AdminJob.flags` (жишээ `age_limit`), `resubmittable`.
+10. **Админы дараалал**: `AdminQueueItem.dueAt`, `overdue` (SLA). Зорилт (Admin-Home): байгууллага 1 ажлын өдөр (mock 24 ц),
+    зар 4 ц, мэдээлэл 2 ц. Мессеж 24 ц, тусгай хүсэлт `validUntil` хүртэл (таамаг). Мөр бүрт `decided` (хэн, хэзээ шийдсэн). `AdminJob.flags` (жишээ `age_limit`), `resubmittable`.
 11. **Гомдол (`JobReportInput`)**: нэвтрээгүй хүн ч илгээж болно (нэргүй, `security: [{}, cookieAuth]`)
     гэж үзсэн.
 12. **Лого**: 2MB, PNG/JPG/SVG (дизайн системийн CompanyLogo README; Emp-Org artboard-ын «1MB»-ээс давуу).
@@ -107,11 +107,14 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
 | `GET /employer/applications/export` | Emp-Apps | «CSV татах» (`text/csv`, UTF-8 BOM). Жагсаалттай ижил шүүлт |
 | `GET /employer/candidates/{id}/cv` | Dlg-Cand | CV татах. Зөвхөн `contactVisible` үед, үгүй бол 403 |
 | `POST /employer/messages/read` | Emp-Msgs | Мессежийг уншсан болгоно (`/me`-ийн `messagesUnread` арилна) |
+| `POST /admin/search` | Admin-Home (толгойн хайлт) | Байгууллага, зар, утас, код. Утас URL-д орохгүйн тулд POST |
+| `GET /admin/messages/{id}` | Admin-Msgs | Нэг харилцаа (дарааллаас нээх, хариулсны дараа харуулах) |
+| `PATCH /admin/messages/{id}` | Admin-Msgs | «Шийдсэн гэж тэмдэглэх» (`status: resolved`) |
 | `POST /admin/messages/{id}/replies` | Adm-Messages | Хариулт → харилцаа `answered`, нөгөө талд мэдэгдэл |
 
 ## Backend-ээс асуух
 
-- Дээрх 14 санал болгосон endpoint-ыг батлах эсвэл өөр хэлбэр санал болгох.
+- Дээрх 17 санал болгосон endpoint-ыг батлах эсвэл өөр хэлбэр санал болгох.
 - **Өдрийн цалин**: `salaryMin/salaryMax` шүүлт, `sort=salary` эрэмбэд өдрийн цалинг (`period: day`) сард хэрхэн
   шилжүүлэх вэ? Mock одоогоор ×22 (сард 22 ажлын өдөр) гэж таамагласан. Artboard-д энэ дүрэм бичигдээгүй.
 - **Түр зогссон зар** (D-006): `GET /jobs/{id}` нь `paused` зарыг бүх хүнд «Энэ зар түр зогссон» мэдэгдэлтэй буцаана
@@ -146,3 +149,18 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
   тохирсон гэж үзсэн; горилогч өөр цаг санал болгох боломж хэрэгтэй юу? Анкет нээхэд `new` өргөдөл `seen` болно (frontend илгээнэ).
 - `matchScore`-ийг хэрхэн бодох вэ (жин, шинэчлэх мөч)? Товч бүртгэлд `null`.
 - **Мессеж realtime**: frontend 30 секунд тутам дахин асууна (polling). WebSocket эсвэл SSE өгөх боломжтой юу?
+
+### 7-р үе шатны гэрээний санал
+
+- `GET /admin/queue`: `q` параметрийг хассан (утас, регистр URL, логт үлдэхээс сэргийлж `POST /admin/search` болгов). `type` + `status`
+  нь хэсгийн табуудыг өгнө: `org_verification` (`pending | verified | rejected`), `report` (`new | resolved`),
+  `special_request` (`active | closed`). `status` өгөөгүй бол зөвхөн хийх ажлууд.
+- `AdminQueueItem.org`, `report`, `specialRequest`, `orgName`, `code`, `requesterType`: хүснэгтийн багануудад мөр бүрээр дахин хүсэлт
+  явуулахгүйн тулд нэмэв. Өөр нэртэй байж болно.
+- Баталгаажаагүй байгууллагын `pending` зар хянах дараалалд орохгүй, байгууллага баталгаажмагц орно (Admin-Orgs). Ийм зарыг нийтлэхийг оролдвол 409.
+- **Хуваарилалт**: «Надад оноосон» шүүлтийн `assigneeId`-г хэн, хэзээ оноох вэ? Artboard-д оноох үйлдэл байхгүй. Mock дээр ажлыг шийдсэн,
+  хариулсан ажилтанд оногдоно. Хоёр ажилтан нэг ажлыг зэрэг шийдвэл 409 буцаахыг санал болгож байна.
+- «Байгууллагыг түр хаах» (`close_job_suspend_org`): mock `verificationStatus: rejected` болгодог. Тусдаа `suspended` төлөв хэрэгтэй юу?
+  Тухайн байгууллагын бусад нээлттэй зар яах вэ?
+- «Хэрэглэгчид» хэсгийн artboard, endpoint байхгүй. Цэсэнд идэвхгүй харуулна.
+- Татгалзсан байгууллага дахин хүсэлт гаргах, админ татгалзсан шийдвэрээ буцаах дүрэм тодорхойгүй. Mock `status: pending` болгохыг зөвшөөрнө.
