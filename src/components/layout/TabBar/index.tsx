@@ -49,10 +49,12 @@ export function TabBar({ role, badges, menu }: TabBarProps) {
             }
             className={styles.item}
             aria-current={isCurrentPath(pathname, href, hrefs) ? "page" : undefined}
-            aria-label={badge ? `${label}, ${formatBadgeCount(badge)} уншаагүй` : undefined}
           >
             <Icon icon={icon} size={20} />
-            <span>{label}</span>
+            <span>
+              {label}
+              {badge ? <span className="hr-sr">, {formatBadgeCount(badge)} уншаагүй</span> : null}
+            </span>
             {badge ? <Badge count={badge} tone="unread" decorative /> : null}
           </Link>
         );

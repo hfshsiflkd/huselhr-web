@@ -118,7 +118,9 @@ export function AccountActions({ variant, account }: { variant: Exclude<HeaderVa
       </Dropdown.Root>
       <Dropdown.Root>
         <Dropdown.Trigger asChild>
-          <button type="button" className={styles.user} aria-label="Хэрэглэгчийн цэс">
+          <button type="button" className={styles.user}>
+            {/* aria-label биш: харагдаж буй нэр, үүрэг товчны нэрэнд орно (WCAG 2.5.3). */}
+            <span className="hr-sr">Хэрэглэгчийн цэс: </span>
             <span className={cx(styles.ava, variant === "employer" && styles.avaSq)} aria-hidden="true">
               {initials}
             </span>
