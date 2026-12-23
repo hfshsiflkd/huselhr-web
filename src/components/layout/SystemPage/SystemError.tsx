@@ -1,4 +1,5 @@
 import { ErrorState } from "@/components/ui/ErrorState";
+import { contactInfo } from "@/config/legal";
 
 export interface SystemErrorProps {
   /** Next.js error boundary-ийн `retry`. */
@@ -16,7 +17,7 @@ export function SystemError({ retry }: SystemErrorProps) {
       headingLevel={1}
       alert
       title="Систем түр саатлаа"
-      text="Бид засаж байна. Хэдэн минутын дараа дахин оролдоно уу. Яаралтай бол [УТАС] дугаарт залгана уу."
+      text={`Бид засаж байна. Хэдэн минутын дараа дахин оролдоно уу. Яаралтай бол ${contactInfo.phone} дугаарт залгана уу.`}
       onRetry={retry}
     />
   );

@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/Select";
 import { Checkbox, CheckboxGroup } from "@/components/ui/Checkbox";
 import { useToast } from "@/components/ui/Toast";
 import { contractById } from "@/config/legal";
+import { inputExamples } from "@/config/site";
 import { useTaxonomies } from "@/lib/api/queries/public";
 import { useSaveProfile } from "@/lib/api/queries/seeker";
 import { useAuth } from "@/components/auth/context";
@@ -144,7 +145,7 @@ export function Quick({ applying = false }: { applying?: boolean }) {
         <div className={s.grid}>
           <Input
             label="Овог, нэр"
-            placeholder="[ОВОГ НЭР]"
+            placeholder={inputExamples.fullName}
             autoComplete="name"
             {...register("fullName")}
             error={errors.fullName?.message}

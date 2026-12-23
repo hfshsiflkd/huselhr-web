@@ -14,6 +14,7 @@ import {
   Plus,
   User,
 } from "lucide-react";
+import { contactInfo } from "@/config/legal";
 import { association } from "@/config/site";
 
 /**
@@ -46,7 +47,7 @@ export interface FooterColumn {
   links: Array<(NavLink & { external?: true }) | { label: string; text: true }>;
 }
 
-/** Хөлийн 4 багана (Sys-404-D). `[..]` орлуулагчийг бодит утгаар солихгүй. */
+/** Хөлийн 4 багана (Sys-404-D). */
 export const footerColumns: FooterColumn[] = [
   {
     title: "Ажил горилогчид",
@@ -78,9 +79,9 @@ export const footerColumns: FooterColumn[] = [
   {
     title: "Холбоо барих",
     links: [
-      { label: "[ИМЭЙЛ]", href: "mailto:[ИМЭЙЛ]" },
-      { label: "[УТАС]", text: true },
-      { label: "[FACEBOOK ХАЯГ]", href: "#" },
+      { label: contactInfo.email, href: `mailto:${contactInfo.email}` },
+      { label: contactInfo.phone, text: true },
+      { label: contactInfo.facebook, href: contactInfo.facebook.startsWith("https://") ? contactInfo.facebook : "#" },
       { label: "Холбооны сайт", href: association.url, external: true },
     ],
   },

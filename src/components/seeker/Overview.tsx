@@ -27,11 +27,13 @@ export function Overview() {
     );
   const counts = user?.counts;
   const visible = p.poolConsent && p.status === "active";
-  const name = user?.name?.split(/\s+/).at(-1);
+  const last = user?.name?.split(/\s+/).at(-1);
+  // Mock нэр «[ОВОГ НЭР]»: сүүлийн үгийн нээх хаалтыг буцаана.
+  const name = last?.endsWith("]") && !last.startsWith("[") ? `[${last}` : last;
   return (
     <>
       <section className={"hr-card " + s.pad}>
-        <h1 className="page-title-sm">Сайн байна уу, {name?.endsWith("]") ? "[НЭР]" : name || "Ажил горилогч"}</h1>
+        <h1 className="page-title-sm">Сайн байна уу, {name || "Ажил горилогч"}</h1>
         <p className={"body " + s.ink + " " + s.mt4}>
           Хайж буй ажил:{" "}
           <b>{p.desiredJob.label}</b> · {p.location.label}

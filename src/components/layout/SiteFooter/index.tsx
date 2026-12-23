@@ -3,9 +3,10 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { footerColumns } from "@/config/nav";
+import { association } from "@/config/site";
 import styles from "./SiteFooter.module.css";
 
-/** Сайтын хөл. Server Component. Холбоо барих мэдээлэл `[..]` орлуулагчаар үлдэнэ. */
+/** Сайтын хөл. Server Component. Холбоо барих мэдээлэл `src/config`-оос. */
 export function SiteFooter() {
   return (
     <footer className={styles.ftr}>
@@ -49,9 +50,9 @@ export function SiteFooter() {
 
         <div className={styles.bot}>
           <span>
-            © [ҮҮСГЭСЭН ОН]–2026 Монголын Борлуулагчдын Холбоо НҮТББ. ХҮСЭЛ HR нь Холбооны дэргэдэх хөдөлмөр зуучлал.
+            © {association.foundedYear}–2026 {association.name} НҮТББ. ХҮСЭЛ HR нь Холбооны дэргэдэх хөдөлмөр зуучлал.
           </span>
-          <span>Улаанбаатар хот</span>
+          <span>{association.city}</span>
         </div>
       </div>
     </footer>

@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run --silent check:placeholders && next build",
+    "check:placeholders": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-placeholders.ts",
     "start": "next start",
     "lint": "eslint && stylelint \"src/**/*.css\"",
     "typecheck": "next typegen && tsc --noEmit",
@@ -21,6 +22,7 @@
     "api:usage": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contract-usage.ts",
     "api:examples": "vitest run src/mocks/__tests__/examples.test.ts --update",
     "api:docs": "redocly build-docs contracts/openapi.yaml --output docs/api.html",
+    "api:smoke": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/api-smoke.ts",
     "api:prism": "npm exec --yes --ignore-scripts --package=@stoplight/prism-cli@5.16.0 -- prism mock contracts/openapi.yaml --port 4010 --dynamic=false"
   },
   "dependencies": {

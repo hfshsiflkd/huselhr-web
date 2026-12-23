@@ -5,7 +5,7 @@ import { CheckList } from "@/components/pages/CheckList";
 import styles from "@/components/pages/pages.module.css";
 import { Notice } from "@/components/ui/Notice";
 import { Tag } from "@/components/ui/Tag";
-import { contracts } from "@/config/legal";
+import { contracts, legalDraftNotice } from "@/config/legal";
 import { cx } from "@/lib/cx";
 import { pageMetadata } from "@/lib/seo/site";
 
@@ -25,9 +25,11 @@ export default function ContractsPage() {
         lead="Бүртгүүлэх, хүсэлт илгээх үед зөвшөөрч буй гэрээнүүдийн гол нөхцөл. Зөвшөөрсөн огноо, цаг, хувилбарыг бүртгэж, гэрээний хуулбарыг таны имэйлд илгээнэ."
       />
       <div className={cx(styles.page, styles.narrow, styles.stack, styles.g16)}>
-        <Notice title="Хуульчийн хяналт хүлээгдэж байна" icon={CircleAlert} iconSize={20}>
-          Доорх нөхцөлүүд нь ноорог. [АЛБАН ЁСНЫ НЭР], [РЕГИСТР], [ХАЯГ]-ийг нөхөж, хуульчаар батлуулсны дараа нийтэлнэ.
-        </Notice>
+        {legalDraftNotice && (
+          <Notice title={legalDraftNotice.title} icon={CircleAlert} iconSize={20}>
+            {legalDraftNotice.text}
+          </Notice>
+        )}
         {contracts.map((contract) => (
           <section key={contract.id} id={contract.id} className={cx("hr-card", styles.pad, styles.contractCard)} aria-labelledby={`${contract.id}-title`}>
             <div className={cx(styles.row, styles.between, styles.wrapx, styles.gap8)}>

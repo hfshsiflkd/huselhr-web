@@ -12,6 +12,7 @@ import { Notice } from "@/components/ui/Notice";
 import { Select } from "@/components/ui/Select";
 import { LoginLink } from "@/components/auth/context";
 import { contractById } from "@/config/legal";
+import { inputExamples } from "@/config/site";
 import { useRegisterEmployer } from "@/lib/api/queries/employer";
 import { cx } from "@/lib/cx";
 import {
@@ -74,7 +75,7 @@ export function EmployerRegistrationForm({ industries }: { industries: readonly 
   return (
     <form noValidate onSubmit={onSubmit} aria-labelledby="employer-register-title">
       <div className={cx(styles.fgrid, styles.mt24)}>
-        <Input label="Байгууллагын нэр" placeholder="[БАЙГУУЛЛАГЫН НЭР]" autoComplete="organization" required maxLength={120} error={errors.name?.message} {...field("name")} />
+        <Input label="Байгууллагын нэр" placeholder={inputExamples.organization} autoComplete="organization" required maxLength={120} error={errors.name?.message} {...field("name")} />
         <Input
           label="Регистрийн дугаар"
           placeholder="7 оронтой"
@@ -95,7 +96,7 @@ export function EmployerRegistrationForm({ industries }: { industries: readonly 
             ))}
           </Select>
         </div>
-        <Input label="Холбогдох хүний нэр" placeholder="[ОВОГ НЭР]" autoComplete="name" required maxLength={100} error={errors.contactName?.message} {...field("contactName")} />
+        <Input label="Холбогдох хүний нэр" placeholder={inputExamples.fullName} autoComplete="name" required maxLength={100} error={errors.contactName?.message} {...field("contactName")} />
         <Input
           label="Албан тушаал"
           placeholder="Хүний нөөцийн менежер"
@@ -117,7 +118,7 @@ export function EmployerRegistrationForm({ industries }: { industries: readonly 
           error={errors.phone?.message}
           {...field("phone")}
         />
-        <Input label="Имэйл" placeholder="[ИМЭЙЛ]" type="email" autoComplete="email" required maxLength={120} error={errors.email?.message} {...field("email")} />
+        <Input label="Имэйл" placeholder={inputExamples.email} type="email" autoComplete="email" required maxLength={120} error={errors.email?.message} {...field("email")} />
       </div>
 
       <div className={styles.mt24}>
