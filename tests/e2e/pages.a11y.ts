@@ -43,7 +43,7 @@ const guest: Screen[] = [
   { name: "цэс (sheet)", url: "/", only: "phone", show: (page) => page.getByRole("button", { name: /Цэс/ }).first().click() },
   { name: "зар", url: "/jobs/1005" },
   { name: "хаагдсан зар", url: "/jobs/1013" },
-  { name: "байгууллага", url: "/companies/company-1" },
+  { name: "байгууллага", url: "/companies/baiguullaga-1" },
   { name: "ажил олгогчид", url: "/employers" },
   { name: "үйлчилгээ", url: "/services" },
   { name: "тусгай үйлчилгээ", url: "/special-services" },

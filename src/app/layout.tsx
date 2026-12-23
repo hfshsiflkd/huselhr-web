@@ -1,13 +1,14 @@
+// CSS-ийн дараалал импортын дарааллаар тогтоно: дизайн систем компонентын CSS Module-ээс өмнө байх ёстой (production build).
+import "@/styles/ds/tokens.css";
+import "@/styles/ds/bundle.css";
+import "@/styles/ds-extensions.css";
+import "./globals.css";
 import { Suspense } from "react";
 import { DialogHost } from "@/components/dialogs/DialogHost";
 import { OfflineBanner } from "@/components/layout/Offline";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import type { Metadata } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import "@/styles/ds/tokens.css";
-import "@/styles/ds/bundle.css";
-import "@/styles/ds-extensions.css";
-import "./globals.css";
 import { ToastProvider, ToastRegion } from "@/components/ui/Toast";
 import { QueryProvider } from "@/lib/api/queries/provider";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/seo/site";

@@ -25,6 +25,8 @@ test("404", async ({ page }) => {
     const response = await page.goto(url);
     expect(response?.status(), url).toBe(404);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    // Хуудасны хүрээ (толгой, хөл) давхар зурагдахгүй.
+    await expect(page.getByRole("contentinfo"), url).toHaveCount(1);
   }
   await expect(page.getByText("Алдааны код: 404")).toBeVisible();
 });

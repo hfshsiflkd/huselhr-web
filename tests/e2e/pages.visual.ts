@@ -11,7 +11,7 @@ test.skip(process.platform !== "linux", "Эх зураг Linux-ийнх");
 const pages = [
   { name: "Pub-Home", url: "/" },
   { name: "Pub-Job", url: "/jobs/1001" },
-  { name: "Pub-Company", url: "/companies/company-1" },
+  { name: "Pub-Company", url: "/companies/baiguullaga-1" },
   { name: "Pub-Employers", url: "/employers" },
   { name: "Sys-Auth", url: "/login?next=/me" },
   { name: "Seeker-Overview", url: "/me", role: "seeker" },
