@@ -35,6 +35,7 @@ export const qk = {
     org: () => ["employer", "org"] as const,
     jobs: (query: QueryOf<"/employer/jobs"> = {}) => ["employer", "jobs", query] as const,
     job: (id: string) => ["employer", "job", id] as const,
+    applicationLists: ["employer", "applications"] as const,
     applications: (query: QueryOf<"/employer/applications"> = {}) => ["employer", "applications", query] as const,
     candidates: (query: QueryOf<"/employer/candidates"> = {}) => ["employer", "candidates", query] as const,
     candidate: (id: string) => ["employer", "candidate", id] as const,
