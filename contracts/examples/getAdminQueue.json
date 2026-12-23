@@ -1,0 +1,145 @@
+{
+  "path": "/admin/queue?pageSize=3",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "subtitle": "[БАЙГУУЛЛАГЫН НЭР]",
+          "assigneeId": null,
+          "count": null,
+          "code": "ЗХ-[КОД]",
+          "orgName": "[БАЙГУУЛЛАГЫН НЭР]",
+          "requesterType": null,
+          "org": null,
+          "report": null,
+          "specialRequest": null,
+          "decided": null,
+          "id": "q-job-1010",
+          "type": "job_review",
+          "targetId": "1010",
+          "title": "Агуулахын нярав",
+          "status": "pending",
+          "waitingSince": "2026-12-15T08:14:00+08:00",
+          "dueAt": "2026-12-15T12:14:00+08:00",
+          "overdue": true
+        },
+        {
+          "subtitle": "Хуурамч зар, байгууллага",
+          "assigneeId": null,
+          "count": 1,
+          "code": null,
+          "orgName": "[БАЙГУУЛЛАГЫН НЭР]",
+          "requesterType": null,
+          "org": null,
+          "report": {
+            "reason": "fake",
+            "lastReportedAt": "2026-12-16T16:00:00+08:00"
+          },
+          "specialRequest": null,
+          "decided": null,
+          "id": "q-report-report-2",
+          "type": "report",
+          "targetId": "report-2",
+          "title": "Түгээлтийн ажилтан",
+          "status": "new",
+          "waitingSince": "2026-12-16T16:00:00+08:00",
+          "dueAt": "2026-12-16T18:00:00+08:00",
+          "overdue": true
+        },
+        {
+          "subtitle": "Төлбөр, мөнгө шаардсан",
+          "assigneeId": null,
+          "count": 2,
+          "code": null,
+          "orgName": "[БАЙГУУЛЛАГЫН НЭР]",
+          "requesterType": null,
+          "org": null,
+          "report": {
+            "reason": "payment_demand",
+            "lastReportedAt": "2026-12-17T09:20:00+08:00"
+          },
+          "specialRequest": null,
+          "decided": null,
+          "id": "q-report-report-1",
+          "type": "report",
+          "targetId": "report-1",
+          "title": "Промоутер /амралтын өдрүүдэд/",
+          "status": "new",
+          "waitingSince": "2026-12-16T18:02:00+08:00",
+          "dueAt": "2026-12-16T20:02:00+08:00",
+          "overdue": true
+        }
+      ],
+      "total": 16,
+      "page": 1,
+      "pageSize": 3,
+      "summary": {
+        "orgs": {
+          "pending": 3,
+          "overdue": 2
+        },
+        "jobs": {
+          "pending": 5,
+          "avgWaitMinutes": 772
+        },
+        "reports": {
+          "new": 2
+        },
+        "messages": {
+          "unanswered": 4,
+          "oldestWaitMinutes": 1050
+        },
+        "specialRequests": {
+          "active": 2
+        },
+        "stats": {
+          "jobsPublishedThisWeek": 8,
+          "verifiedOrgs": 7,
+          "applicationsReceived": 15
+        }
+      },
+      "statusCounts": [
+        {
+          "id": "verified",
+          "count": 7
+        },
+        {
+          "id": "pending",
+          "count": 8
+        },
+        {
+          "id": "open",
+          "count": 18
+        },
+        {
+          "id": "closed",
+          "count": 3
+        },
+        {
+          "id": "paused",
+          "count": 1
+        },
+        {
+          "id": "rejected",
+          "count": 1
+        },
+        {
+          "id": "new",
+          "count": 2
+        },
+        {
+          "id": "unanswered",
+          "count": 4
+        },
+        {
+          "id": "answered",
+          "count": 1
+        },
+        {
+          "id": "active",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

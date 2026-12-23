@@ -1,0 +1,19 @@
+{
+  "path": "/special-requests",
+  "request": {
+    "value": {
+      "requesterType": "seeker",
+      "professionId": "sales-rep",
+      "industryGroupId": "food"
+    }
+  },
+  "response": {
+    "value": {
+      "id": "sr-mxqww8w02",
+      "code": "ТҮ-[КОД]",
+      "status": "active",
+      "stage": "registered",
+      "validUntil": "2027-01-16T10:00:00+08:00"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "path": "/me/follows?pageSize=2",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "company": {
+            "id": "company-5",
+            "slug": "baiguullaga-5",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "logoUrl": null,
+            "supporterSince": null,
+            "openJobsCount": 1,
+            "verified": true,
+            "industry": {
+              "id": "distribution",
+              "label": "Дистрибьютер, түгээлт"
+            }
+          },
+          "followedAt": "2026-12-11T10:00:00+08:00"
+        },
+        {
+          "company": {
+            "id": "company-1",
+            "slug": "baiguullaga-1",
+            "name": "[БАЙГУУЛЛАГЫН НЭР]",
+            "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+            "supporterSince": 2025,
+            "openJobsCount": 3,
+            "verified": true,
+            "industry": {
+              "id": "beverages",
+              "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+            }
+          },
+          "followedAt": "2026-12-10T15:00:00+08:00"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "pageSize": 2
+    }
+  }
+}

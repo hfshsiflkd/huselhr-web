@@ -1,0 +1,19 @@
+{
+  "path": "/auth/otp/request",
+  "request": {
+    "value": {
+      "audience": "seeker",
+      "phone": "99112233"
+    }
+  },
+  "response": {
+    "value": {
+      "maskedPhone": "99•• ••33",
+      "codeLength": 6,
+      "expiresIn": 300,
+      "resendIn": 60,
+      "attemptsLeft": 5,
+      "lockedUntil": null
+    }
+  }
+}

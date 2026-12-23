@@ -1,0 +1,13 @@
+{
+  "path": "/me/profile/cv",
+  "response": {
+    "value": {
+      "id": "cv-mxqww8w02",
+      "fileName": "cv.pdf",
+      "format": "pdf",
+      "sizeBytes": 1024,
+      "uploadedAt": "2026-12-17T10:00:00+08:00",
+      "url": null
+    }
+  }
+}

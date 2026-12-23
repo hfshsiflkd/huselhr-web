@@ -1,0 +1,15 @@
+{
+  "path": "/feedback",
+  "request": {
+    "value": {
+      "topicId": "profile",
+      "phone": "99112233",
+      "message": "Анкетын тухай санал байна."
+    }
+  },
+  "response": {
+    "value": {
+      "id": "feedback-mxqww8w02"
+    }
+  }
+}

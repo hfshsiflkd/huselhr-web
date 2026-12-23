@@ -1,0 +1,136 @@
+{
+  "path": "/admin/jobs/1010",
+  "request": {
+    "value": {
+      "status": "open"
+    }
+  },
+  "response": {
+    "value": {
+      "job": {
+        "id": "1010",
+        "slug": "aguulahyn-nyarav",
+        "title": "Агуулахын нярав",
+        "company": {
+          "id": "company-1",
+          "slug": "baiguullaga-1",
+          "name": "[БАЙГУУЛЛАГЫН НЭР]",
+          "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+          "supporterSince": 2025,
+          "openJobsCount": 4,
+          "verified": true,
+          "industry": {
+            "id": "beverages",
+            "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+          }
+        },
+        "salary": {
+          "min": 1800000,
+          "max": 2200000,
+          "negotiable": false,
+          "period": "month"
+        },
+        "location": {
+          "id": "bayanzurkh",
+          "label": "Баянзүрх дүүрэг"
+        },
+        "profession": {
+          "id": "warehouse",
+          "label": "Агуулахын нярав"
+        },
+        "level": {
+          "id": "executor",
+          "label": "Гүйцэтгэх ажилтан"
+        },
+        "schedule": {
+          "id": "full-time",
+          "label": "Бүтэн цагийн"
+        },
+        "workDays": {
+          "id": "d5",
+          "label": "5 өдөр"
+        },
+        "workMode": {
+          "id": "store",
+          "label": "Дэлгүүрт"
+        },
+        "tags": [],
+        "urgent": false,
+        "isNew": true,
+        "status": "open",
+        "closeReason": null,
+        "postedAt": "2026-12-17T10:00:00+08:00",
+        "expiresAt": "2027-01-16T10:00:00+08:00",
+        "headcount": 2,
+        "experience": {
+          "id": "lt1",
+          "label": "1 жил хүртэл"
+        },
+        "startTiming": {
+          "id": "within-14d",
+          "label": "14 хоногийн дотор"
+        },
+        "salesChannel": null,
+        "products": [
+          {
+            "id": "beverages",
+            "label": "Ус, ундаа, жүүс"
+          }
+        ],
+        "serviceArea": null,
+        "workHours": "Даваа–Баасан · 09:00–18:00",
+        "bonus": null,
+        "duties": [
+          "Бараа хүлээн авах, олгох",
+          "Агуулахын тооллого хийх"
+        ],
+        "requirements": [
+          "Харилцааны соёлтой",
+          "Ажилдаа хариуцлагатай"
+        ],
+        "allowances": [],
+        "benefits": [
+          {
+            "id": "uniform",
+            "label": "Дүрэмт хувцас"
+          },
+          {
+            "id": "training",
+            "label": "Сургалт"
+          },
+          {
+            "id": "social-insurance",
+            "label": "Нийгмийн даатгал"
+          }
+        ],
+        "requiresCar": false,
+        "orderCode": "ЗХ-[КОД]",
+        "viewCount": 0,
+        "applicationCount": 0,
+        "rejectReason": null,
+        "resubmittable": null,
+        "createdAt": "2026-12-15T08:14:00+08:00"
+      },
+      "submittedAt": "2026-12-15T08:14:00+08:00",
+      "org": {
+        "id": "company-1",
+        "name": "[БАЙГУУЛЛАГЫН НЭР]",
+        "verificationStatus": "verified",
+        "supporterSince": 2025,
+        "openJobsCount": 4
+      },
+      "flags": [],
+      "checklist": {
+        "salaryRealistic": true,
+        "noPaymentDemand": true,
+        "noDiscrimination": true,
+        "noDirectContact": true
+      },
+      "resubmittable": null,
+      "decided": {
+        "by": "[ОВОГ НЭР]",
+        "at": "2026-12-17T10:00:00+08:00"
+      }
+    }
+  }
+}

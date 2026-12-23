@@ -1,0 +1,42 @@
+{
+  "path": "/employer/org",
+  "response": {
+    "value": {
+      "id": "company-1",
+      "slug": "baiguullaga-1",
+      "name": "[БАЙГУУЛЛАГЫН НЭР]",
+      "registerNumber": "[РЕГИСТР]",
+      "industry": {
+        "id": "beverages",
+        "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+      },
+      "employeeCount": {
+        "id": "50-249",
+        "label": "50–249"
+      },
+      "description": "[БАЙГУУЛЛАГЫН ТАНИЛЦУУЛГА]",
+      "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+      "contactName": "[ОВОГ НЭР]",
+      "contactPosition": "Хүний нөөцийн менежер",
+      "phone": "[УТАС]",
+      "email": "[ИМЭЙЛ]",
+      "verificationStatus": "verified",
+      "supporterSince": 2025,
+      "marketingConsent": true,
+      "contract": {
+        "contractCode": "АОХЗГ-1.0",
+        "acceptedAt": "2026-12-01T15:20:00+08:00",
+        "acceptedBy": "[ОВОГ НЭР]"
+      },
+      "poolAccess": {
+        "active": true,
+        "until": "2027-03-01T23:59:00+08:00"
+      },
+      "billing": {
+        "invoiceEmail": "[ИМЭЙЛ]",
+        "freePeriod": true
+      },
+      "createdAt": "2026-12-01T15:20:00+08:00"
+    }
+  }
+}

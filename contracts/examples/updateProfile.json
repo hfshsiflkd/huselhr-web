@@ -1,0 +1,129 @@
+{
+  "path": "/me/profile",
+  "request": {
+    "value": {
+      "major": "Маркетинг"
+    }
+  },
+  "response": {
+    "value": {
+      "kind": "full",
+      "status": "active",
+      "activeUntil": "2027-01-15T23:59:00+08:00",
+      "completeness": 85,
+      "completenessItems": [
+        {
+          "key": "basic",
+          "label": "Үндсэн мэдээлэл",
+          "done": true,
+          "weight": 25
+        },
+        {
+          "key": "personal",
+          "label": "Хувийн мэдээлэл",
+          "done": true,
+          "weight": 15
+        },
+        {
+          "key": "education",
+          "label": "Боловсрол",
+          "done": true,
+          "weight": 15
+        },
+        {
+          "key": "experience",
+          "label": "Ажлын туршлага",
+          "done": true,
+          "weight": 20
+        },
+        {
+          "key": "skills",
+          "label": "Ур чадвар, сургалт",
+          "done": false,
+          "weight": 15
+        },
+        {
+          "key": "cv",
+          "label": "CV файл",
+          "done": true,
+          "weight": 10
+        }
+      ],
+      "fullName": "[ОВОГ НЭР]",
+      "phone": "[УТАС]",
+      "location": {
+        "id": "bayanzurkh",
+        "label": "Баянзүрх дүүрэг"
+      },
+      "desiredJob": {
+        "id": "sales-rep",
+        "label": "Худалдааны төлөөлөгч"
+      },
+      "experience": {
+        "id": "1-3",
+        "label": "1–3 жил"
+      },
+      "driverLicense": {
+        "id": "b",
+        "label": "B ангилал"
+      },
+      "schedule": {
+        "id": "full-time",
+        "label": "Бүтэн цагийн"
+      },
+      "salesChannels": [
+        {
+          "id": "retail",
+          "label": "Жижиглэн буюу дүүрэг"
+        }
+      ],
+      "birthYear": 1995,
+      "gender": "male",
+      "email": "[ИМЭЙЛ]",
+      "registerNumber": "[РЕГИСТР]",
+      "educationLevel": {
+        "id": "higher",
+        "label": "Дээд"
+      },
+      "major": "Маркетинг",
+      "lastPosition": "Худалдааны төлөөлөгч",
+      "salaryExpectation": {
+        "id": "2.5-3m",
+        "label": "2,500,000 – 3,000,000₮"
+      },
+      "startTiming": {
+        "id": "within-1m",
+        "label": "1 сарын дотор"
+      },
+      "products": [
+        {
+          "id": "food",
+          "label": "Хүнс, ундаа"
+        }
+      ],
+      "about": null,
+      "poolConsent": true,
+      "hideFromCurrentEmployer": false,
+      "cv": {
+        "id": "cv-1",
+        "fileName": "[ФАЙЛЫН НЭР].pdf",
+        "format": "pdf",
+        "sizeBytes": 253952,
+        "uploadedAt": "2026-12-10T14:30:00+08:00",
+        "url": null
+      },
+      "consent": {
+        "contractCode": "АГХЗГ-1.0",
+        "acceptedAt": "2026-12-10T14:32:00+08:00",
+        "acceptedBy": null
+      },
+      "notificationPrefs": {
+        "sms": true,
+        "email": true,
+        "associationNews": false
+      },
+      "profileViews30d": 5,
+      "updatedAt": "2026-12-17T10:00:00+08:00"
+    }
+  }
+}

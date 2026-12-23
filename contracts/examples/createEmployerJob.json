@@ -1,0 +1,112 @@
+{
+  "path": "/employer/jobs",
+  "request": {
+    "value": {
+      "title": "Худалдааны төлөөлөгч",
+      "professionId": "sales-rep",
+      "levelId": "executor",
+      "headcount": 2,
+      "locationId": "bayanzurkh",
+      "startTimingId": "urgent",
+      "urgent": true,
+      "requiresCar": false,
+      "salary": {
+        "min": 2000000,
+        "max": 2500000,
+        "negotiable": false,
+        "period": "month"
+      },
+      "scheduleId": "full-time",
+      "workDaysId": "d5",
+      "workModeId": "field",
+      "duties": [
+        "Харилцагчдаар үйлчлэх",
+        "Захиалга авах"
+      ],
+      "termsAccepted": true,
+      "draft": false
+    }
+  },
+  "response": {
+    "value": {
+      "id": "1032",
+      "slug": "zar-1032",
+      "title": "Худалдааны төлөөлөгч",
+      "company": {
+        "id": "company-1",
+        "slug": "baiguullaga-1",
+        "name": "[БАЙГУУЛЛАГЫН НЭР]",
+        "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+        "supporterSince": 2025,
+        "openJobsCount": 3,
+        "verified": true,
+        "industry": {
+          "id": "beverages",
+          "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+        }
+      },
+      "salary": {
+        "min": 2000000,
+        "max": 2500000,
+        "negotiable": false,
+        "period": "month"
+      },
+      "location": {
+        "id": "bayanzurkh",
+        "label": "Баянзүрх дүүрэг"
+      },
+      "profession": {
+        "id": "sales-rep",
+        "label": "Худалдааны төлөөлөгч"
+      },
+      "level": {
+        "id": "executor",
+        "label": "Гүйцэтгэх ажилтан"
+      },
+      "schedule": {
+        "id": "full-time",
+        "label": "Бүтэн цагийн"
+      },
+      "workDays": {
+        "id": "d5",
+        "label": "5 өдөр"
+      },
+      "workMode": {
+        "id": "field",
+        "label": "Гадуур"
+      },
+      "tags": [],
+      "urgent": true,
+      "isNew": false,
+      "status": "pending",
+      "closeReason": null,
+      "postedAt": null,
+      "expiresAt": null,
+      "headcount": 2,
+      "experience": null,
+      "startTiming": {
+        "id": "urgent",
+        "label": "Яаралтай"
+      },
+      "salesChannel": null,
+      "products": [],
+      "serviceArea": null,
+      "workHours": null,
+      "bonus": null,
+      "duties": [
+        "Харилцагчдаар үйлчлэх",
+        "Захиалга авах"
+      ],
+      "requirements": [],
+      "allowances": [],
+      "benefits": [],
+      "requiresCar": false,
+      "orderCode": "ЗХ-[КОД]",
+      "viewCount": 0,
+      "applicationCount": 0,
+      "rejectReason": null,
+      "resubmittable": null,
+      "createdAt": "2026-12-17T10:00:00+08:00"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "path": "/admin/messages/thread-1",
+  "response": {
+    "value": {
+      "id": "thread-1",
+      "counterpart": {
+        "type": "employer",
+        "name": "[БАЙГУУЛЛАГЫН НЭР]",
+        "orgId": "company-1",
+        "registerNumber": "[РЕГИСТР]",
+        "activeJobsCount": 3
+      },
+      "subject": "«Агуулахын нярав» зарыг хэзээ нийтлэх вэ?",
+      "status": "unanswered",
+      "lastMessageAt": "2026-12-17T09:05:00+08:00",
+      "lastMessagePreview": "Баярлалаа. Мөн горилогчийн сангийн эрхийн хугацааг тодруулах уу?",
+      "messages": [
+        {
+          "id": "msg-1",
+          "text": "«Агуулахын нярав» зарыг хэзээ нийтлэх вэ?",
+          "sender": "employer",
+          "authorName": "[ОВОГ НЭР]",
+          "createdAt": "2026-12-15T10:12:00+08:00"
+        },
+        {
+          "id": "msg-2",
+          "text": "Сайн байна уу. Байгууллагын баталгаажуулалт дууссан тул өнөөдөр 14:00 цагаас өмнө нийтэлнэ.",
+          "sender": "staff",
+          "authorName": "Зуучлалын ажилтан",
+          "createdAt": "2026-12-15T11:40:00+08:00"
+        },
+        {
+          "id": "msg-3",
+          "text": "Баярлалаа. Мөн горилогчийн сангийн эрхийн хугацааг тодруулах уу?",
+          "sender": "employer",
+          "authorName": "[ОВОГ НЭР]",
+          "createdAt": "2026-12-17T09:05:00+08:00"
+        }
+      ],
+      "decided": null
+    }
+  }
+}

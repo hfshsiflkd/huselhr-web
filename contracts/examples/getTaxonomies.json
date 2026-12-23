@@ -1,0 +1,527 @@
+{
+  "path": "/taxonomies",
+  "response": {
+    "value": {
+      "locations": [
+        {
+          "id": "bayanzurkh",
+          "label": "Баянзүрх дүүрэг"
+        },
+        {
+          "id": "khan-uul",
+          "label": "Хан-Уул дүүрэг"
+        },
+        {
+          "id": "songinokhairkhan",
+          "label": "Сонгинохайрхан дүүрэг"
+        },
+        {
+          "id": "bayangol",
+          "label": "Баянгол дүүрэг"
+        },
+        {
+          "id": "sukhbaatar",
+          "label": "Сүхбаатар дүүрэг"
+        },
+        {
+          "id": "chingeltei",
+          "label": "Чингэлтэй дүүрэг"
+        },
+        {
+          "id": "nalaikh",
+          "label": "Налайх дүүрэг"
+        },
+        {
+          "id": "baganuur",
+          "label": "Багануур дүүрэг"
+        },
+        {
+          "id": "bagakhangai",
+          "label": "Багахангай дүүрэг"
+        },
+        {
+          "id": "darkhan-uul",
+          "label": "Дархан-Уул аймаг"
+        },
+        {
+          "id": "orkhon",
+          "label": "Орхон аймаг"
+        },
+        {
+          "id": "selenge",
+          "label": "Сэлэнгэ аймаг"
+        },
+        {
+          "id": "tuv",
+          "label": "Төв аймаг"
+        },
+        {
+          "id": "dornogovi",
+          "label": "Дорноговь аймаг"
+        },
+        {
+          "id": "umnugovi",
+          "label": "Өмнөговь аймаг"
+        }
+      ],
+      "professions": [
+        {
+          "id": "sales-rep",
+          "label": "Худалдааны төлөөлөгч"
+        },
+        {
+          "id": "sales-staff",
+          "label": "Борлуулалтын ажилтан"
+        },
+        {
+          "id": "distribution-staff",
+          "label": "Түгээлтийн ажилтан"
+        },
+        {
+          "id": "assistant",
+          "label": "Туслах ажилтан"
+        },
+        {
+          "id": "merchandiser",
+          "label": "Мерчиндайзер"
+        },
+        {
+          "id": "supervisor",
+          "label": "Борлуулалтын супервайзер"
+        },
+        {
+          "id": "sales-manager",
+          "label": "Борлуулалтын менежер"
+        },
+        {
+          "id": "promoter",
+          "label": "Промоутер"
+        },
+        {
+          "id": "driver",
+          "label": "Түгээлтийн жолооч"
+        },
+        {
+          "id": "warehouse",
+          "label": "Агуулахын нярав"
+        },
+        {
+          "id": "distribution-assistant",
+          "label": "Түгээлтийн туслах"
+        },
+        {
+          "id": "cashier",
+          "label": "Кассчин"
+        },
+        {
+          "id": "key-account",
+          "label": "Харилцагч хариуцсан менежер"
+        },
+        {
+          "id": "telesales",
+          "label": "Утасны борлуулагч"
+        }
+      ],
+      "levels": [
+        {
+          "id": "executor",
+          "label": "Гүйцэтгэх ажилтан"
+        },
+        {
+          "id": "assistant",
+          "label": "Туслах ажилтан"
+        },
+        {
+          "id": "junior-management",
+          "label": "Анхан шатны удирдлага"
+        },
+        {
+          "id": "unit-management",
+          "label": "Нэгж хариуцсан удирдлага"
+        }
+      ],
+      "schedules": [
+        {
+          "id": "full-time",
+          "label": "Бүтэн цагийн"
+        },
+        {
+          "id": "part-time",
+          "label": "Бүтэн бус цагийн"
+        },
+        {
+          "id": "daily",
+          "label": "Өдрийн ажил"
+        },
+        {
+          "id": "seasonal",
+          "label": "Улирлын ажил"
+        }
+      ],
+      "workDays": [
+        {
+          "id": "d5",
+          "label": "5 өдөр"
+        },
+        {
+          "id": "d6",
+          "label": "6 өдөр"
+        },
+        {
+          "id": "shift",
+          "label": "Ээлжийн хуваариар"
+        }
+      ],
+      "workModes": [
+        {
+          "id": "field",
+          "label": "Гадуур"
+        },
+        {
+          "id": "store",
+          "label": "Дэлгүүрт"
+        },
+        {
+          "id": "hybrid",
+          "label": "Хослуулж"
+        }
+      ],
+      "salesChannels": [
+        {
+          "id": "retail",
+          "label": "Жижиглэн буюу дүүрэг"
+        },
+        {
+          "id": "chain",
+          "label": "Сүлжээ дэлгүүр"
+        },
+        {
+          "id": "horeca",
+          "label": "Зоогийн газар, зочид буудал"
+        },
+        {
+          "id": "wholesale",
+          "label": "Бөөний худалдаа"
+        }
+      ],
+      "experience": [
+        {
+          "id": "none",
+          "label": "Туршлага шаардахгүй"
+        },
+        {
+          "id": "lt1",
+          "label": "1 жил хүртэл"
+        },
+        {
+          "id": "1-3",
+          "label": "1–3 жил"
+        },
+        {
+          "id": "3-5",
+          "label": "3–5 жил"
+        },
+        {
+          "id": "gt5",
+          "label": "5-аас дээш жил"
+        }
+      ],
+      "startTimings": [
+        {
+          "id": "urgent",
+          "label": "Яаралтай"
+        },
+        {
+          "id": "within-14d",
+          "label": "14 хоногийн дотор"
+        },
+        {
+          "id": "within-1m",
+          "label": "1 сарын дотор"
+        }
+      ],
+      "industries": [
+        {
+          "id": "beverages",
+          "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+        },
+        {
+          "id": "distribution",
+          "label": "Дистрибьютер, түгээлт"
+        },
+        {
+          "id": "import",
+          "label": "Импорт, түгээлт"
+        },
+        {
+          "id": "food",
+          "label": "Хүнсний үйлдвэрлэл"
+        },
+        {
+          "id": "building",
+          "label": "Барилгын материал"
+        },
+        {
+          "id": "retail",
+          "label": "Жижиглэн худалдаа"
+        }
+      ],
+      "productCategories": [
+        {
+          "id": "beverages",
+          "label": "Ус, ундаа, жүүс"
+        },
+        {
+          "id": "food",
+          "label": "Хүнс, ундаа"
+        },
+        {
+          "id": "confectionery",
+          "label": "Чихэр, амттан"
+        },
+        {
+          "id": "cleaning",
+          "label": "Цэвэрлэгээний бараа"
+        },
+        {
+          "id": "cosmetics",
+          "label": "Гоо сайхны бараа"
+        }
+      ],
+      "benefits": [
+        {
+          "id": "uniform",
+          "label": "Дүрэмт хувцас"
+        },
+        {
+          "id": "training",
+          "label": "Сургалт"
+        },
+        {
+          "id": "social-insurance",
+          "label": "Нийгмийн даатгал"
+        }
+      ],
+      "allowances": [
+        {
+          "id": "phone",
+          "label": "Утасны төлбөр"
+        },
+        {
+          "id": "meal",
+          "label": "Хоолны мөнгө"
+        },
+        {
+          "id": "transport",
+          "label": "Унааны мөнгө"
+        }
+      ],
+      "employeeCounts": [
+        {
+          "id": "1-9",
+          "label": "1–9"
+        },
+        {
+          "id": "10-49",
+          "label": "10–49"
+        },
+        {
+          "id": "50-249",
+          "label": "50–249"
+        },
+        {
+          "id": "250+",
+          "label": "250-аас дээш"
+        }
+      ],
+      "driverLicenses": [
+        {
+          "id": "any",
+          "label": "Хамаагүй"
+        },
+        {
+          "id": "none",
+          "label": "Байхгүй"
+        },
+        {
+          "id": "b",
+          "label": "B ангилал"
+        },
+        {
+          "id": "c",
+          "label": "C ангилал"
+        },
+        {
+          "id": "bc",
+          "label": "B, C ангилал"
+        }
+      ],
+      "educationLevels": [
+        {
+          "id": "secondary",
+          "label": "Бүрэн дунд"
+        },
+        {
+          "id": "vocational",
+          "label": "Мэргэжлийн"
+        },
+        {
+          "id": "higher",
+          "label": "Дээд"
+        },
+        {
+          "id": "master",
+          "label": "Магистр"
+        }
+      ],
+      "salaryExpectations": [
+        {
+          "id": "negotiable",
+          "label": "Тохиролцоно"
+        },
+        {
+          "id": "1.5-2m",
+          "label": "1,500,000 – 2,000,000₮"
+        },
+        {
+          "id": "2-2.5m",
+          "label": "2,000,000 – 2,500,000₮"
+        },
+        {
+          "id": "2.5-3m",
+          "label": "2,500,000 – 3,000,000₮"
+        },
+        {
+          "id": "3m+",
+          "label": "3,000,000₮-аас дээш"
+        }
+      ],
+      "quickFilters": [
+        {
+          "id": "high-pay",
+          "label": "Өндөр цалинтай"
+        },
+        {
+          "id": "urgent",
+          "label": "Яаралтай"
+        },
+        {
+          "id": "no-experience",
+          "label": "Туршлага шаардахгүй"
+        },
+        {
+          "id": "no-car",
+          "label": "Автомашин шаардахгүй"
+        },
+        {
+          "id": "management",
+          "label": "Удирдах албан тушаал"
+        },
+        {
+          "id": "disability-friendly",
+          "label": "Хөгжлийн бэрхшээлтэй иргэнд"
+        },
+        {
+          "id": "age-45-plus",
+          "label": "45-аас дээш насныханд"
+        }
+      ],
+      "jobTabs": [
+        {
+          "id": "all",
+          "label": "Бүх зар"
+        },
+        {
+          "id": "new",
+          "label": "Шинээр нэмэгдсэн"
+        },
+        {
+          "id": "daily",
+          "label": "Өдрийн ажил"
+        },
+        {
+          "id": "internship",
+          "label": "Дадлага"
+        }
+      ],
+      "jobSorts": [
+        {
+          "id": "newest",
+          "label": "Шинэ нь эхэндээ"
+        },
+        {
+          "id": "salary",
+          "label": "Цалин өндөр нь эхэндээ"
+        }
+      ],
+      "reportReasons": [
+        {
+          "id": "payment_demand",
+          "label": "Төлбөр, мөнгө шаардсан"
+        },
+        {
+          "id": "fake",
+          "label": "Хуурамч зар, байгууллага"
+        },
+        {
+          "id": "discrimination",
+          "label": "Ялгаварлан гадуурхсан шаардлага"
+        },
+        {
+          "id": "other",
+          "label": "Бусад"
+        }
+      ],
+      "offerDeclineReasons": [
+        {
+          "id": "other_job",
+          "label": "Өөр ажилд орсон"
+        },
+        {
+          "id": "salary_conditions",
+          "label": "Цалин, нөхцөл тохирохгүй"
+        },
+        {
+          "id": "location",
+          "label": "Байршил тохирохгүй"
+        },
+        {
+          "id": "other",
+          "label": "Бусад"
+        }
+      ],
+      "helpTopics": [
+        {
+          "id": "profile",
+          "label": "Анкет, бүртгэл"
+        },
+        {
+          "id": "login",
+          "label": "Нэвтрэх, код"
+        },
+        {
+          "id": "applications",
+          "label": "Өргөдөл, санал"
+        },
+        {
+          "id": "other",
+          "label": "Бусад"
+        }
+      ],
+      "contactTimes": [
+        {
+          "id": "morning",
+          "label": "09:00–12:00"
+        },
+        {
+          "id": "afternoon",
+          "label": "12:00–18:00"
+        },
+        {
+          "id": "evening",
+          "label": "18:00–21:00"
+        }
+      ]
+    }
+  }
+}

@@ -10,12 +10,9 @@ export const qk = {
     all: ["jobs"] as const,
     list: (query: QueryOf<"/jobs"> = {}) => ["jobs", "list", query] as const,
     detail: (id: string) => ["jobs", "detail", id] as const,
-    similar: (id: string) => ["jobs", "similar", id] as const,
   },
   companies: {
     all: ["companies"] as const,
-    featured: () => ["companies", "featured"] as const,
-    detail: (slug: string) => ["companies", "detail", slug] as const,
   },
   me: {
     all: ["me"] as const,

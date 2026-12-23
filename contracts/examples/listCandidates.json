@@ -1,0 +1,69 @@
+{
+  "path": "/employer/candidates?pageSize=2",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "id": "cand-2",
+          "profileType": "full",
+          "desiredOccupations": [
+            "Худалдааны төлөөлөгч",
+            "Супервайзер"
+          ],
+          "experience": {
+            "id": "3-5",
+            "label": "3–5 жил"
+          },
+          "location": {
+            "id": "khan-uul",
+            "label": "Хан-Уул дүүрэг"
+          },
+          "startTiming": {
+            "id": "urgent",
+            "label": "Яаралтай"
+          },
+          "highlights": [
+            "Яаралтай орно",
+            "Удирдах туршлага"
+          ],
+          "matchScore": 91
+        },
+        {
+          "id": "cand-8",
+          "profileType": "full",
+          "desiredOccupations": [
+            "Худалдааны төлөөлөгч"
+          ],
+          "experience": {
+            "id": "1-3",
+            "label": "1–3 жил"
+          },
+          "location": {
+            "id": "bayanzurkh",
+            "label": "Баянзүрх дүүрэг"
+          },
+          "startTiming": {
+            "id": "urgent",
+            "label": "Яаралтай"
+          },
+          "highlights": [
+            "Жолооны үнэмлэх B",
+            "Хүнс, ундаа"
+          ],
+          "matchScore": 88
+        }
+      ],
+      "total": 10,
+      "page": 1,
+      "pageSize": 2,
+      "counts": {
+        "full": 7,
+        "quick": 3
+      },
+      "poolAccess": {
+        "active": true,
+        "until": "2027-03-01T23:59:00+08:00"
+      }
+    }
+  }
+}

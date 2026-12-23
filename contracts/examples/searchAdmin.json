@@ -1,0 +1,104 @@
+{
+  "path": "/admin/search",
+  "request": {
+    "value": {
+      "q": "промоутер"
+    }
+  },
+  "response": {
+    "value": {
+      "items": [
+        {
+          "subtitle": "Төлбөр, мөнгө шаардсан",
+          "assigneeId": null,
+          "count": 2,
+          "code": null,
+          "orgName": "[БАЙГУУЛЛАГЫН НЭР]",
+          "requesterType": null,
+          "org": null,
+          "report": {
+            "reason": "payment_demand",
+            "lastReportedAt": "2026-12-17T09:20:00+08:00"
+          },
+          "specialRequest": null,
+          "decided": null,
+          "id": "q-report-report-1",
+          "type": "report",
+          "targetId": "report-1",
+          "title": "Промоутер /амралтын өдрүүдэд/",
+          "status": "new",
+          "waitingSince": "2026-12-16T18:02:00+08:00",
+          "dueAt": "2026-12-16T20:02:00+08:00",
+          "overdue": true
+        },
+        {
+          "subtitle": "[БАЙГУУЛЛАГЫН НЭР]",
+          "assigneeId": null,
+          "count": null,
+          "code": "ЗХ-[КОД]",
+          "orgName": "[БАЙГУУЛЛАГЫН НЭР]",
+          "requesterType": null,
+          "org": null,
+          "report": null,
+          "specialRequest": null,
+          "decided": null,
+          "id": "q-job-1027",
+          "type": "job_review",
+          "targetId": "1027",
+          "title": "Промоутер /шинэ бүтээгдэхүүн/",
+          "status": "pending",
+          "waitingSince": "2026-12-17T06:40:00+08:00",
+          "dueAt": "2026-12-17T10:40:00+08:00",
+          "overdue": false
+        },
+        {
+          "subtitle": "[БАЙГУУЛЛАГЫН НЭР]",
+          "assigneeId": null,
+          "count": null,
+          "code": "ЗХ-[КОД]",
+          "orgName": "[БАЙГУУЛЛАГЫН НЭР]",
+          "requesterType": null,
+          "org": null,
+          "report": null,
+          "specialRequest": null,
+          "decided": {
+            "by": "[ОВОГ НЭР]",
+            "at": "2026-12-14T09:00:00+08:00"
+          },
+          "id": "q-job-1015",
+          "type": "job_review",
+          "targetId": "1015",
+          "title": "Промоутер",
+          "status": "rejected",
+          "waitingSince": "2026-12-14T08:14:00+08:00",
+          "dueAt": "2026-12-14T12:14:00+08:00",
+          "overdue": false
+        },
+        {
+          "subtitle": "[БАЙГУУЛЛАГЫН НЭР]",
+          "assigneeId": null,
+          "count": null,
+          "code": "ЗХ-[КОД]",
+          "orgName": "[БАЙГУУЛЛАГЫН НЭР]",
+          "requesterType": null,
+          "org": null,
+          "report": null,
+          "specialRequest": null,
+          "decided": {
+            "by": "[ОВОГ НЭР]",
+            "at": "2026-12-08T09:00:00+08:00"
+          },
+          "id": "q-job-1006",
+          "type": "job_review",
+          "targetId": "1006",
+          "title": "Промоутер /амралтын өдрүүдэд/",
+          "status": "open",
+          "waitingSince": "2026-12-08T08:14:00+08:00",
+          "dueAt": "2026-12-08T12:14:00+08:00",
+          "overdue": false
+        }
+      ],
+      "total": 4
+    }
+  }
+}

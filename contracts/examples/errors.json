@@ -1,0 +1,62 @@
+{
+  "ClientError": {
+    "summary": "GET /jobs?pageSize=0 → 400",
+    "value": {
+      "code": "VALIDATION_FAILED",
+      "message": "Маягтад алдаа байна. Тэмдэглэсэн талбаруудыг засна уу.",
+      "fields": {
+        "pageSize": "1–50 хооронд бүхэл тоо оруулна уу."
+      }
+    }
+  },
+  "ValidationFailed": {
+    "summary": "POST /jobs/1001/reports → 400",
+    "value": {
+      "code": "VALIDATION_FAILED",
+      "message": "Маягтад алдаа байна. Тэмдэглэсэн талбаруудыг засна уу.",
+      "fields": {
+        "reason": "Шалтгаанаа сонгоно уу."
+      }
+    }
+  },
+  "Unauthorized": {
+    "summary": "GET /me/profile → 401",
+    "value": {
+      "code": "UNAUTHORIZED",
+      "message": "Нэвтэрнэ үү."
+    }
+  },
+  "Forbidden": {
+    "summary": "GET /employer/org → 403",
+    "value": {
+      "code": "FORBIDDEN",
+      "message": "Энэ үйлдлийг хийх эрх байхгүй."
+    }
+  },
+  "NotFound": {
+    "summary": "GET /jobs/9999 → 404",
+    "value": {
+      "code": "NOT_FOUND",
+      "message": "Зар олдсонгүй."
+    }
+  },
+  "Conflict": {
+    "summary": "POST /jobs/1001/applications → 409",
+    "value": {
+      "code": "CONFLICT",
+      "message": "Та энэ зарт өргөдөл илгээсэн байна."
+    }
+  },
+  "OtpError": {
+    "summary": "POST /auth/otp/verify → 400",
+    "value": {
+      "code": "OTP_INVALID",
+      "message": "Код буруу байна. 4 оролдлого үлдлээ.",
+      "attemptsLeft": 4,
+      "expiresIn": 300,
+      "fields": {
+        "code": "Код буруу байна. 4 оролдлого үлдлээ."
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "path": "/me/saved?pageSize=2",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "job": {
+            "id": "1001",
+            "slug": "hudaldaany-tuluulugch-jijiglen",
+            "title": "Худалдааны төлөөлөгч /жижиглэн/",
+            "company": {
+              "id": "company-1",
+              "slug": "baiguullaga-1",
+              "name": "[БАЙГУУЛЛАГЫН НЭР]",
+              "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+              "supporterSince": 2025,
+              "openJobsCount": 3,
+              "verified": true,
+              "industry": {
+                "id": "beverages",
+                "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+              }
+            },
+            "salary": {
+              "min": 2500000,
+              "max": 3500000,
+              "negotiable": false,
+              "period": "month"
+            },
+            "location": {
+              "id": "bayanzurkh",
+              "label": "Баянзүрх дүүрэг"
+            },
+            "profession": {
+              "id": "sales-rep",
+              "label": "Худалдааны төлөөлөгч"
+            },
+            "level": {
+              "id": "executor",
+              "label": "Гүйцэтгэх ажилтан"
+            },
+            "schedule": {
+              "id": "full-time",
+              "label": "Бүтэн цагийн"
+            },
+            "workDays": {
+              "id": "d5",
+              "label": "5 өдөр"
+            },
+            "workMode": {
+              "id": "field",
+              "label": "Гадуур"
+            },
+            "tags": [
+              {
+                "id": "hudaldaany-tuluulugch-jijiglen-tag-1",
+                "label": "Жижиглэн буюу дүүрэг"
+              }
+            ],
+            "urgent": true,
+            "isNew": true,
+            "status": "open",
+            "closeReason": null,
+            "postedAt": "2026-12-17T09:00:00+08:00",
+            "expiresAt": "2027-01-16T23:59:00+08:00",
+            "viewer": {
+              "saved": true,
+              "applied": true
+            }
+          },
+          "savedAt": "2026-12-17T09:10:00+08:00"
+        },
+        {
+          "job": {
+            "id": "1005",
+            "slug": "borluulaltyn-supervaizer",
+            "title": "Борлуулалтын супервайзер",
+            "company": {
+              "id": "company-5",
+              "slug": "baiguullaga-5",
+              "name": "[БАЙГУУЛЛАГЫН НЭР]",
+              "logoUrl": null,
+              "supporterSince": null,
+              "openJobsCount": 1,
+              "verified": true,
+              "industry": {
+                "id": "distribution",
+                "label": "Дистрибьютер, түгээлт"
+              }
+            },
+            "salary": {
+              "min": null,
+              "max": null,
+              "negotiable": true,
+              "period": "month"
+            },
+            "location": {
+              "id": "khan-uul",
+              "label": "Хан-Уул дүүрэг"
+            },
+            "profession": {
+              "id": "supervisor",
+              "label": "Борлуулалтын супервайзер"
+            },
+            "level": {
+              "id": "junior-management",
+              "label": "Анхан шатны удирдлага"
+            },
+            "schedule": {
+              "id": "full-time",
+              "label": "Бүтэн цагийн"
+            },
+            "workDays": {
+              "id": "d5",
+              "label": "5 өдөр"
+            },
+            "workMode": {
+              "id": "hybrid",
+              "label": "Хослуулж"
+            },
+            "tags": [
+              {
+                "id": "borluulaltyn-supervaizer-tag-1",
+                "label": "Автомашинтай"
+              }
+            ],
+            "urgent": false,
+            "isNew": false,
+            "status": "open",
+            "closeReason": null,
+            "postedAt": "2026-12-13T09:00:00+08:00",
+            "expiresAt": "2027-01-12T23:59:00+08:00",
+            "viewer": {
+              "saved": true,
+              "applied": false
+            }
+          },
+          "savedAt": "2026-12-15T18:00:00+08:00"
+        }
+      ],
+      "total": 3,
+      "page": 1,
+      "pageSize": 2
+    }
+  }
+}

@@ -70,11 +70,12 @@ JSON mock-оор ажиллаж, дараа нь `API_LIVE_ENDPOINTS`-оор б�
 - `/dev/ui`, `/dev/preview?name=<Component>`: компонентын галерей ба design preview (зөвхөн dev)
 - `npm run e2e:build`, дараа нь `npm run e2e`: Playwright урсгал, axe, дэлгэцийн зураг (`-- --project=chromium-desktop`-оор хэсэгчлэн).
   Хуудас, цонх нэмбэл `tests/e2e/pages.a11y.ts`-д нэмнэ. Кодыг өөрчилбөл дахин `e2e:build` хийнэ.
-- `npm run api:lint`, `npm run api:types`, `npm run api:check`: API гэрээ (`contracts/README.md`)
+- `npm run api:lint`, `npm run api:types`, `npm run api:check`, `npm run api:usage`: API гэрээ (`contracts/README.md`)
+- Гэрээ эсвэл mock өөрчлөгдвөл `npm run api:examples` (`contracts/examples`), `npm run api:docs` (`docs/api.html`).
 - `/dev/api`: API бүлэг бүр live эсвэл mock эсэхийг харуулна (зөвхөн dev)
 - `npm run lighthouse` (`e2e:build`-ийн дараа): 6 хуудас утасны горимд. Доод хязгаар Performance 90, Accessibility 95, Best Practices 95.
 - `npm run analyze`: хуудас бүрийн JS-ийн бүрдэл (`.next/diagnostics/analyze`).
-- CI (`.github/workflows/ci.yml`): PR бүрт api:lint → api:check → lint → typecheck → test → npm audit → build, gitleaks. Зэрэг нь `e2e:build` → E2E 3 хөтөч, axe, дэлгэцийн зураг, Lighthouse.
+- CI (`.github/workflows/ci.yml`): PR бүрт api:lint → api:check → api:usage → lint → typecheck → test → npm audit → build, gitleaks. Зэрэг нь `e2e:build` → E2E 3 хөтөч, axe, дэлгэцийн зураг, Lighthouse.
 - `console.*` `src/`-д хориотой. Самбарын шинэ хуудасны эхний өгөгдлийг `queries/prefetch.tsx`-ээр серверээс өгч болно (D-018).
 
 ## Хавтасны бүтэц

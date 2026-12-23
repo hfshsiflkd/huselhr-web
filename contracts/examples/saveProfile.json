@@ -1,0 +1,111 @@
+{
+  "path": "/me/profile",
+  "request": {
+    "value": {
+      "kind": "quick",
+      "fullName": "[ОВОГ НЭР]",
+      "phone": "99112233",
+      "locationId": "bayanzurkh",
+      "desiredJobId": "sales-rep",
+      "experienceId": "none",
+      "driverLicenseId": "none",
+      "scheduleId": "full-time",
+      "consentAccepted": true
+    }
+  },
+  "response": {
+    "value": {
+      "kind": "quick",
+      "status": "active",
+      "activeUntil": "2027-01-15T23:59:00+08:00",
+      "completeness": 45,
+      "completenessItems": [
+        {
+          "key": "basic",
+          "label": "Үндсэн мэдээлэл",
+          "done": true,
+          "weight": 25
+        },
+        {
+          "key": "personal",
+          "label": "Хувийн мэдээлэл",
+          "done": false,
+          "weight": 15
+        },
+        {
+          "key": "education",
+          "label": "Боловсрол",
+          "done": false,
+          "weight": 15
+        },
+        {
+          "key": "experience",
+          "label": "Ажлын туршлага",
+          "done": true,
+          "weight": 20
+        },
+        {
+          "key": "skills",
+          "label": "Ур чадвар, сургалт",
+          "done": false,
+          "weight": 15
+        },
+        {
+          "key": "cv",
+          "label": "CV файл",
+          "done": false,
+          "weight": 10
+        }
+      ],
+      "fullName": "[ОВОГ НЭР]",
+      "phone": "99112233",
+      "location": {
+        "id": "bayanzurkh",
+        "label": "Баянзүрх дүүрэг"
+      },
+      "desiredJob": {
+        "id": "sales-rep",
+        "label": "Худалдааны төлөөлөгч"
+      },
+      "experience": {
+        "id": "none",
+        "label": "Туршлага шаардахгүй"
+      },
+      "driverLicense": {
+        "id": "none",
+        "label": "Байхгүй"
+      },
+      "schedule": {
+        "id": "full-time",
+        "label": "Бүтэн цагийн"
+      },
+      "salesChannels": [],
+      "birthYear": null,
+      "gender": null,
+      "email": null,
+      "registerNumber": null,
+      "educationLevel": null,
+      "major": null,
+      "lastPosition": null,
+      "salaryExpectation": null,
+      "startTiming": null,
+      "products": [],
+      "about": null,
+      "poolConsent": true,
+      "hideFromCurrentEmployer": false,
+      "cv": null,
+      "consent": {
+        "contractCode": "АГХЗГ-1.0",
+        "acceptedAt": "2026-12-17T10:00:00+08:00",
+        "acceptedBy": null
+      },
+      "notificationPrefs": {
+        "sms": true,
+        "email": true,
+        "associationNews": false
+      },
+      "profileViews30d": 5,
+      "updatedAt": "2026-12-17T10:00:00+08:00"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "path": "/me/alerts",
+  "request": {
+    "value": {
+      "criteria": {
+        "profession": [
+          "sales-rep"
+        ],
+        "location": [
+          "bayanzurkh"
+        ]
+      },
+      "frequency": "daily",
+      "channels": [
+        "sms"
+      ]
+    }
+  },
+  "response": {
+    "value": {
+      "id": "alert-mxqww8w02",
+      "label": "Худалдааны төлөөлөгч · Баянзүрх дүүрэг",
+      "criteria": {
+        "location": [
+          "bayanzurkh"
+        ],
+        "profession": [
+          "sales-rep"
+        ]
+      },
+      "frequency": "daily",
+      "channels": [
+        "sms"
+      ],
+      "enabled": true,
+      "lastMatchCount": 2,
+      "createdAt": "2026-12-17T10:00:00+08:00"
+    }
+  }
+}

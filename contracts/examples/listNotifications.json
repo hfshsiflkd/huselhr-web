@@ -1,0 +1,45 @@
+{
+  "path": "/me/notifications",
+  "response": {
+    "value": {
+      "items": [
+        {
+          "id": "ntf-1",
+          "type": "offer_received",
+          "text": "[БАЙГУУЛЛАГЫН НЭР] ярилцлагад урьлаа.",
+          "link": "/me/offers",
+          "read": false,
+          "createdAt": "2026-12-17T09:40:00+08:00"
+        },
+        {
+          "id": "ntf-2",
+          "type": "application_seen",
+          "text": "[БАЙГУУЛЛАГЫН НЭР] таны өргөдлийг үзлээ.",
+          "link": "/me/applications",
+          "read": false,
+          "createdAt": "2026-12-17T08:15:00+08:00"
+        },
+        {
+          "id": "ntf-3",
+          "type": "alert_new_jobs",
+          "text": "«Худалдааны төлөөлөгч · Баянзүрх дүүрэг» хайлтад 2 шинэ зар гарлаа.",
+          "link": "/me/alerts",
+          "read": true,
+          "createdAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "ntf-4",
+          "type": "application_rejected",
+          "text": "[БАЙГУУЛЛАГЫН НЭР] өөр горилогч сонгосон.",
+          "link": "/me/applications",
+          "read": true,
+          "createdAt": "2026-12-12T16:20:00+08:00"
+        }
+      ],
+      "total": 4,
+      "page": 1,
+      "pageSize": 8,
+      "unreadCount": 2
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "path": "/admin/jobs/1015",
+  "response": {
+    "value": {
+      "job": {
+        "id": "1015",
+        "slug": "promouter",
+        "title": "Промоутер",
+        "company": {
+          "id": "company-1",
+          "slug": "baiguullaga-1",
+          "name": "[БАЙГУУЛЛАГЫН НЭР]",
+          "logoUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23eef1f4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%233a5a8c%22%2F%3E%3C%2Fsvg%3E",
+          "supporterSince": 2025,
+          "openJobsCount": 3,
+          "verified": true,
+          "industry": {
+            "id": "beverages",
+            "label": "Ус, ундааны үйлдвэрлэл, түгээлт"
+          }
+        },
+        "salary": {
+          "min": 60000,
+          "max": 70000,
+          "negotiable": false,
+          "period": "day"
+        },
+        "location": {
+          "id": "bayanzurkh",
+          "label": "Баянзүрх дүүрэг"
+        },
+        "profession": {
+          "id": "promoter",
+          "label": "Промоутер"
+        },
+        "level": {
+          "id": "assistant",
+          "label": "Туслах ажилтан"
+        },
+        "schedule": {
+          "id": "daily",
+          "label": "Өдрийн ажил"
+        },
+        "workDays": {
+          "id": "shift",
+          "label": "Ээлжийн хуваариар"
+        },
+        "workMode": {
+          "id": "field",
+          "label": "Гадуур"
+        },
+        "tags": [],
+        "urgent": false,
+        "isNew": false,
+        "status": "rejected",
+        "closeReason": null,
+        "postedAt": "2026-12-14T09:00:00+08:00",
+        "expiresAt": "2027-01-13T23:59:00+08:00",
+        "headcount": 2,
+        "experience": {
+          "id": "none",
+          "label": "Туршлага шаардахгүй"
+        },
+        "startTiming": {
+          "id": "within-14d",
+          "label": "14 хоногийн дотор"
+        },
+        "salesChannel": null,
+        "products": [
+          {
+            "id": "beverages",
+            "label": "Ус, ундаа, жүүс"
+          }
+        ],
+        "serviceArea": null,
+        "workHours": "Даваа–Баасан · 09:00–18:00",
+        "bonus": null,
+        "duties": [
+          "Маршрутын дагуу харилцагчдаар үйлчлэх",
+          "Гар утасны апп-аар захиалга авах",
+          "Шинэ харилцагч бүртгэх",
+          "Борлуулалтын тайлан гаргах"
+        ],
+        "requirements": [
+          "21–40 нас"
+        ],
+        "allowances": [],
+        "benefits": [
+          {
+            "id": "uniform",
+            "label": "Дүрэмт хувцас"
+          },
+          {
+            "id": "training",
+            "label": "Сургалт"
+          },
+          {
+            "id": "social-insurance",
+            "label": "Нийгмийн даатгал"
+          }
+        ],
+        "requiresCar": false,
+        "orderCode": "ЗХ-[КОД]",
+        "viewCount": 0,
+        "applicationCount": 0,
+        "rejectReason": "насны хязгаар",
+        "resubmittable": true,
+        "createdAt": "2026-12-14T08:14:00+08:00"
+      },
+      "submittedAt": "2026-12-14T08:14:00+08:00",
+      "org": {
+        "id": "company-1",
+        "name": "[БАЙГУУЛЛАГЫН НЭР]",
+        "verificationStatus": "verified",
+        "supporterSince": 2025,
+        "openJobsCount": 3
+      },
+      "flags": [
+        {
+          "code": "age_limit",
+          "title": "Анхаарах: насны хязгаар",
+          "message": "Насны шаардлага байна. Ажлын шинж чанараас үндэслээгүй бол ялгаварлан гадуурхалт болно."
+        }
+      ],
+      "checklist": {
+        "salaryRealistic": true,
+        "noPaymentDemand": true,
+        "noDiscrimination": true,
+        "noDirectContact": true
+      },
+      "resubmittable": true,
+      "decided": {
+        "by": "[ОВОГ НЭР]",
+        "at": "2026-12-14T09:00:00+08:00"
+      }
+    }
+  }
+}
