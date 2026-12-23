@@ -41,7 +41,7 @@ export function Jobs({ items, now, headingLevel = 2 }: { items: Job[]; now: numb
           headingLevel={headingLevel}
           {...toJobCardProps(job, now)}
           applyHref={jobPath(job) + "?apply=1"}
-          save={<Save id={job.id} />}
+          save={<Save id={job.id} saved={job.viewer?.saved} />}
         />
       ))}
     </div>

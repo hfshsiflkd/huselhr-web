@@ -20,8 +20,10 @@ async function ids(kind: Kind) {
 /**
  * Карт ба наалттай товч нэг төлөвтэй. Хүлээгдэж буй өөрчлөлтийг зөвхөн хариу иртэл харуулна.
  * Жагсаалт ачаалж дуусаагүй байхад дарсан бол хүсэлт жагсаалтыг хүлээгээд явна (`waiting`), даралт алдагдахгүй.
+ * `known`: хуудасны өгөгдөлтэй хамт ирсэн төлөв (`viewer.saved`). Жагсаалт иртэл хүчинтэй, үгүй бол хадгалсан зарыг
+ * хасах гэсэн даралт дахин хадгалах байсан.
  */
-export function useMembership(kind: Kind, id: string, enabled: boolean) {
+export function useMembership(kind: Kind, id: string, enabled: boolean, known = false) {
   const client = useQueryClient();
   const queryKey = [...qk.me.all, kind, "ids"];
   const mutationKey = [...queryKey, id];
@@ -61,7 +63,7 @@ export function useMembership(kind: Kind, id: string, enabled: boolean) {
   });
   const waiting = pending.length > 0 && query.isLoading;
   return {
-    active: (waiting ? undefined : pending.at(-1)) ?? query.data?.has(id) ?? false,
+    active: (waiting ? undefined : pending.at(-1)) ?? query.data?.has(id) ?? known,
     busy: pending.length > 0,
     waiting,
     toggle: toggle.mutate,

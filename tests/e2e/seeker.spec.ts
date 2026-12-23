@@ -49,6 +49,23 @@ test("зар хадгалах, хасах, буцаах", async ({ page }) => {
   await expect(row).toHaveCount(0);
 });
 
+test("жагсаалт ирэхээс өмнө дарсан ч хадгалсан зар хасагдана", async ({ page }) => {
+  const list = Promise.withResolvers<void>();
+  await page.route(/\/api\/v1\/me\/saved\?.*pageSize=50/, async (route) => list.promise.then(() => route.continue()));
+  const asked = page.waitForRequest(/\/api\/v1\/me\/saved\?.*pageSize=50/);
+  await open(page, "/me/saved");
+  await asked;
+  const rows = page.locator("main .hr-job");
+  const before = await rows.count();
+  const save = rows.first().getByRole("button", { name: "Зар хадгалах" });
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await save.click();
+  await expect(rows).toHaveCount(before - 1);
+  await expect(toast(page, "Зарыг хадгаласнаас хаслаа")).toBeVisible();
+  list.resolve();
+  await expect(rows).toHaveCount(before - 1);
+});
+
 test("удаан сүлжээнд дарсан «Зар хадгалах» алдагдахгүй", async ({ page }) => {
   const session = Promise.withResolvers<void>();
   const list = Promise.withResolvers<void>();
