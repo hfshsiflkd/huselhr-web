@@ -133,6 +133,8 @@ export interface MockThread {
   subject: string;
   status: "unanswered" | "answered" | "resolved";
   messages: Message[];
+  /** Ажил олгогч сүүлд нээж уншсан цаг. Байхгүй бол сүүлийн өөрийн мессежээс хойших нь уншаагүй. */
+  employerReadAt?: string;
 }
 
 export interface MockReportCase {

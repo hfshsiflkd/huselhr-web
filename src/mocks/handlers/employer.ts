@@ -2,7 +2,7 @@
 import type { EmployerApplicationPage, EmployerJob, EmployerJobPage, EmployerJobStatus, EmployerStats, Salary } from "@/lib/api/schema";
 import { uploadLimits } from "@/config/uploads";
 import { nextId, nextJobId, toUbIso, type MockCompany, type MockDb, type MockJob, type MockJobDraft, type MockOffer, type MockThread, type MockUser } from "../db";
-import { download, mockPdf, readUpload } from "../files";
+import { download, mockPdf, readUpload, toCsv } from "../files";
 import { assertNoFieldErrors, conflict, forbidden, json, noContent, notFound, pageParams, paginate, queryEnum, requireUser, type MockContext } from "../http";
 import { asObject, FormCheck, MSG } from "../validate";
 import {
@@ -17,6 +17,7 @@ import {
   toEmployerJobDraft,
   toEmployerOrg,
   toOffer,
+  unreadMessages,
 } from "../views";
 import { notify } from "./seeker";
 import type { MockRoutes } from "./types";
@@ -28,6 +29,7 @@ const HIGH_PAY_MONTHLY = 3_000_000;
 const EXPERIENCE_ORDER = ["none", "lt1", "1-3", "3-5", "gt5"];
 const JOB_STATUSES = ["open", "closed", "paused", "pending", "rejected", "draft"] as const;
 const APPLICATION_STATUSES = ["new", "seen", "interview", "selected", "rejected", "withdrawn"] as const;
+const STATUS_LABELS = { new: "Шинэ", seen: "Үзсэн", interview: "Ярилцлага", selected: "Сонгосон", rejected: "Татгалзсан", withdrawn: "Горилогч буцаасан" };
 
 const iso = (ms: number) => toUbIso(ms);
 
@@ -495,6 +497,27 @@ export const employerRoutes: MockRoutes = {
     return json(body);
   },
 
+  "GET /employer/applications/export": (ctx) => {
+    const { company } = employer(ctx);
+    const { db } = ctx;
+    const fields: Record<string, string> = {};
+    const jobId = ctx.query.get("jobId") || null;
+    const companyJobs = db.jobs.filter((job) => job.companyId === company.id);
+    if (jobId && !companyJobs.some((job) => job.id === jobId)) fields.jobId = "Танай байгууллагын зараас сонгоно уу.";
+    const status = queryEnum(ctx.query, "status", APPLICATION_STATUSES, fields);
+    assertNoFieldErrors(fields);
+    const rows = db.applications
+      .filter((a) => companyJobs.some((job) => job.id === a.jobId) && (!jobId || a.jobId === jobId) && (!status || a.status === status))
+      .sort((a, b) => (b.matchScore ?? -1) - (a.matchScore ?? -1) || b.appliedAt.localeCompare(a.appliedAt))
+      .map((a) => {
+        const { candidate, job } = toEmployerApplication(db, a, company.id);
+        const { name, phone, desiredOccupations, experience, location } = candidate;
+        return [job.title, name, phone, desiredOccupations.join(", "), experience.label, location.label, a.matchScore, STATUS_LABELS[a.status], a.appliedAt.slice(0, 10)];
+      });
+    const header = ["Зар", "Нэр", "Утас", "Мэргэжил", "Туршлага", "Байршил", "Тохирлын оноо", "Шат", "Илгээсэн огноо"];
+    return download(toCsv([header, ...rows]), "text/csv; charset=utf-8", "urgudul.csv");
+  },
+
   "PATCH /employer/applications/{id}": async (ctx) => {
     const { company } = employer(ctx);
     const { db, now } = ctx;
@@ -574,6 +597,16 @@ export const employerRoutes: MockRoutes = {
     return json(toCandidateDetail(ctx.db, candidate, company.id));
   },
 
+  "GET /employer/candidates/{id}/cv": (ctx) => {
+    const { company } = employer(ctx);
+    const candidate = ctx.db.candidates.find((c) => c.id === ctx.params.id);
+    if (!candidate) throw notFound("Горилогч олдсонгүй.");
+    const detail = toCandidateDetail(ctx.db, candidate, company.id);
+    if (!detail.contactVisible) throw forbidden("Горилогч саналыг зөвшөөрсний дараа CV харагдана.");
+    if (!detail.cv) throw notFound("CV файл байхгүй байна.");
+    return download(mockPdf("HUSEL HR mock CV"), "application/octet-stream", `cv.${detail.cv.format}`);
+  },
+
   "POST /employer/candidates/{id}/offers": async (ctx) => {
     const { company } = employer(ctx);
     requirePool(company);
@@ -645,5 +678,12 @@ export const employerRoutes: MockRoutes = {
     thread.messages.push(message);
     thread.status = "unanswered";
     return json(message, 201);
+  },
+
+  "POST /employer/messages/read": (ctx) => {
+    const { company } = employer(ctx);
+    const thread = ctx.db.threads.find((t) => t.companyId === company.id);
+    if (thread) thread.employerReadAt = iso(ctx.now);
+    return json({ unreadCount: unreadMessages(thread) });
   },
 };

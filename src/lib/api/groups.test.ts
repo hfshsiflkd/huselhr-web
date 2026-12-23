@@ -15,9 +15,9 @@ const contractOps = Object.entries(openapi.paths).flatMap(([p, item]) =>
 );
 
 describe("API бүлгүүд", () => {
-  it("гэрээний үйлдлүүд ба groups.ts тэнцүү (71)", () => {
+  it("гэрээний үйлдлүүд ба groups.ts тэнцүү (74)", () => {
     expect(API_OPERATIONS.map((op) => `${op.method} ${op.path}`).sort()).toEqual(contractOps.map((op) => op.key).sort());
-    expect(API_OPERATIONS).toHaveLength(71);
+    expect(API_OPERATIONS).toHaveLength(74);
   });
 
   it("бүлэг нь гэрээний tag-тай ижил, 15 бүлэг бүгд ашиглагдана", () => {

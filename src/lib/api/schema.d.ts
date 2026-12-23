@@ -758,6 +758,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employer/applications/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ирсэн өргөдөл CSV (Emp-Apps «CSV татах»)
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         *     UTF-8 (BOM-той). Файлын нэрэнд хувийн мэдээлэл, зарын нэр орохгүй. Шүүлт нь жагсаалттай ижил, хуудаслалтгүй.
+         */
+        get: operations["exportEmployerApplications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/applications/{id}": {
         parameters: {
             query?: never;
@@ -805,6 +826,29 @@ export interface paths {
         };
         /** Горилогчийн анкет (санал зөвшөөрөгдсөний дараа нэр, утас, CV) */
         get: operations["getCandidate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/candidates/{id}/cv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Горилогчийн CV файл (Dlg-Cand «Татах»)
+         * @description design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         *     Зөвхөн `contactVisible` үед: өргөдөл илгээсэн эсвэл санал зөвшөөрсөн. Үгүй бол 403. Файлын нэрэнд хувийн мэдээлэл орохгүй.
+         */
+        get: operations["downloadCandidateCv"];
         put?: never;
         post?: never;
         delete?: never;
@@ -861,6 +905,26 @@ export interface paths {
         put?: never;
         /** Мессеж илгээх */
         post: operations["sendEmployerMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/messages/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Зуучлалын ажилтны мессежийг уншсан болгох
+         * @description design/API-ENDPOINTS.md-д байхгүй, «Мэдээлэл солилцох» табын тооноос санал болгосон. Backend-тэй тохирно (contracts/README.md).
+         */
+        post: operations["markEmployerMessagesRead"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3858,6 +3922,32 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    exportEmployerApplications: {
+        parameters: {
+            query?: {
+                jobId?: string;
+                status?: components["schemas"]["ApplicationStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV файл (`Content-Disposition` attachment) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     updateEmployerApplication: {
         parameters: {
             query?: never;
@@ -3939,6 +4029,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CandidateDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    downloadCandidateCv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CV файл (`Content-Disposition` attachment) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -4050,6 +4165,30 @@ export interface operations {
                 };
             };
             400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    markEmployerMessagesRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Үлдсэн уншаагүй тоо */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        unreadCount: number;
+                    };
+                };
+            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
         };

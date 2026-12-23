@@ -344,12 +344,22 @@ describe("ажил олгогч", () => {
     expect((await call("PATCH", "/employer/applications/app-13", { body: { status: "seen" }, cookie: employer })).status).toBe(403);
     expect((await call("PATCH", "/employer/applications/app-2", { body: { status: "interview" }, cookie: employer })).status).toBe(400);
     expect((await call("PATCH", "/employer/applications/app-99", { body: { status: "seen" }, cookie: employer })).status).toBe(404);
+    const csv = await call<string>("GET", "/employer/applications/export?jobId=1001", { cookie: employer });
+    expect(csv.headers.get("content-disposition")).toBe('attachment; filename="urgudul.csv"');
+    expect(csv.data.split("\r\n")[0]).toContain("Зар,Нэр,Утас,Мэргэжил");
+    expect(csv.data.trim().split("\r\n")).toHaveLength(6);
+    expect((await call("GET", "/employer/applications/export?jobId=9999", { cookie: employer })).status).toBe(400);
+    expect((await call("GET", "/employer/applications/export", { cookie: seeker })).status).toBe(403);
   });
 
   it("горилогчийн сан, санал", async () => {
     expect((await call("GET", "/employer/candidates", { cookie: employer })).status).toBe(200);
     expect((await call("GET", "/employer/candidates/cand-2", { cookie: employer })).status).toBe(200);
     expect((await call("GET", "/employer/candidates/cand-99", { cookie: employer })).status).toBe(404);
+    const cv = await call<string>("GET", "/employer/candidates/cand-1/cv", { cookie: employer });
+    expect(cv.status).toBe(200);
+    expect(cv.headers.get("content-disposition")).toBe('attachment; filename="cv.pdf"');
+    expect((await call("GET", "/employer/candidates/cand-99/cv", { cookie: employer })).status).toBe(404);
     const offer = { message: "Ярилцлагад урьж байна.", interviewFormat: "online", proposedSlots: [future(3)], respondBy: future(2) };
     expect((await call("POST", "/employer/candidates/cand-2/offers", { body: offer, cookie: employer })).status).toBe(201);
     expect((await call("POST", "/employer/candidates/cand-2/offers", { body: offer, cookie: employer })).status).toBe(409);
@@ -364,6 +374,8 @@ describe("ажил олгогч", () => {
     expect((await call("GET", "/employer/messages", { cookie: employer })).status).toBe(200);
     expect((await call("POST", "/employer/messages", { body: { text: "Сайн байна уу" }, cookie: employer })).status).toBe(201);
     expect((await call("POST", "/employer/messages", { body: { text: " " }, cookie: employer })).status).toBe(400);
+    expect((await call("POST", "/employer/messages/read", { cookie: employer })).data).toEqual({ unreadCount: 0 });
+    expect((await call("POST", "/employer/messages/read", { cookie: seeker })).status).toBe(403);
     const special = { requesterType: "seeker", professionId: "sales-rep", industryGroupId: "food" };
     expect((await call("POST", "/special-requests", { body: special })).status).toBe(401);
     expect((await call("POST", "/special-requests", { body: special, cookie: seeker })).status).toBe(201);

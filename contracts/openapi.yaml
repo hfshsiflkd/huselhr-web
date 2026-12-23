@@ -1010,6 +1010,28 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
+  /employer/applications/export:
+    get:
+      operationId: exportEmployerApplications
+      tags: [employerApplications]
+      x-status: proposed
+      summary: "Ирсэн өргөдөл CSV (Emp-Apps «CSV татах»)"
+      description: |
+        design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+        UTF-8 (BOM-той). Файлын нэрэнд хувийн мэдээлэл, зарын нэр орохгүй. Шүүлт нь жагсаалттай ижил, хуудаслалтгүй.
+      parameters:
+        - { name: jobId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/ApplicationStatus" } }
+      responses:
+        "200":
+          description: CSV файл (`Content-Disposition` attachment)
+          content:
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
   /employer/applications/{id}:
     parameters:
       - { $ref: "#/components/parameters/Id" }
@@ -1070,6 +1092,27 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CandidateDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /employer/candidates/{id}/cv:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: downloadCandidateCv
+      tags: [candidates]
+      x-status: proposed
+      summary: "Горилогчийн CV файл (Dlg-Cand «Татах»)"
+      description: |
+        design/API-ENDPOINTS.md-д байхгүй, artboard-аас санал болгосон. Backend-тэй тохирно (contracts/README.md).
+        Зөвхөн `contactVisible` үед: өргөдөл илгээсэн эсвэл санал зөвшөөрсөн. Үгүй бол 403. Файлын нэрэнд хувийн мэдээлэл орохгүй.
+      responses:
+        "200":
+          description: CV файл (`Content-Disposition` attachment)
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1147,6 +1190,26 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Message" }
         "400": { $ref: "#/components/responses/ValidationFailed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /employer/messages/read:
+    post:
+      operationId: markEmployerMessagesRead
+      tags: [misc]
+      x-status: proposed
+      summary: Зуучлалын ажилтны мессежийг уншсан болгох
+      description: "design/API-ENDPOINTS.md-д байхгүй, «Мэдээлэл солилцох» табын тооноос санал болгосон. Backend-тэй тохирно (contracts/README.md)."
+      responses:
+        "200":
+          description: Үлдсэн уншаагүй тоо
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [unreadCount]
+                properties:
+                  unreadCount: { type: integer, minimum: 0 }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
