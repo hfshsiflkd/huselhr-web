@@ -1,7 +1,6 @@
 import { execSync, spawn } from "node:child_process";
 import { createServer, request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
-import path from "node:path";
 
 /** `package.json`-ийн `api:prism`-тэй ижил хувилбар. Хэдэн зуун дамжих сантай тул төслийн dependency болгоогүй. */
 const PRISM = "@stoplight/prism-cli@5.16.0";
@@ -21,9 +20,10 @@ export interface ContractProxy {
 
 /** Prism-ийг npm-ийн кэшид суулгаж, эхлэх файлын замыг өгнө (global-setup). `node`-оор шууд асаавал PID нь тодорхой. */
 export function installPrism(): string {
-  const print = "node -p process.env.PATH.split(require('path').delimiter)[0]";
-  const bin = execSync(`npm exec --yes --ignore-scripts --package=${PRISM} -c "${print}"`, { encoding: "utf8" }).trim();
-  return path.join(bin, "../@stoplight/prism-cli/dist/index.js");
+  // `-c`-д хашилт, хаалт бичихгүй: cmd.exe, sh хоёр өөрөөр уншина.
+  const entry = execSync(`npm exec --yes --ignore-scripts --package=${PRISM} -c "node tests/e2e/support/find-prism.mjs"`, { encoding: "utf8" }).trim();
+  if (!entry) throw new Error(`${PRISM} олдсонгүй`);
+  return entry;
 }
 
 /**
