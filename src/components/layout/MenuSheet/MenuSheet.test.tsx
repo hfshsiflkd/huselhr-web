@@ -1,7 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { AuthContext } from "@/components/auth/context";
 import { TabBarMenuButton } from "@/components/layout/TabBar/TabBarMenuButton";
+import type { Me } from "@/lib/api/schema";
 import { MenuSheet } from "./index";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -34,5 +36,33 @@ describe("MenuSheet", () => {
     await user.click(screen.getByRole("button", { name: "Цэс" }));
     await user.click(screen.getByRole("link", { name: "Бидний тухай" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("ажил олгогч: самбарын арван хэсэг тоотойгоо, «Гарах», нэвтрэх холбоосгүй (D-011)", async () => {
+    const user = userEvent.setup();
+    const me = { id: "e", role: "employer", displayName: "[БАЙГУУЛЛАГЫН НЭР]", counts: { jobs: 6, applicationsNew: 5, messagesUnread: 0 } } as unknown as Me;
+    render(
+      <AuthContext value={{ user: me, active: true, ready: true, login: async () => me, logout: () => {} }}>
+        <MenuSheet trigger={<TabBarMenuButton />} />
+      </AuthContext>,
+    );
+    await user.click(screen.getByRole("button", { name: "Цэс" }));
+    const nav = screen.getByRole("navigation", { name: "Ажил олгогчийн самбар" });
+    expect(within(nav).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/employer",
+      "/employer/post",
+      "/employer/jobs",
+      "/employer/applications",
+      "/employer/pool",
+      "/employer/stats",
+      "/employer/messages",
+      "/employer/org",
+      "/employer/contract",
+      "/employer/extra",
+    ]);
+    expect(within(nav).getByRole("link", { name: /Ирсэн өргөдөл/ })).toHaveTextContent("5");
+    expect(within(nav).getByRole("link", { name: "Мэдээлэл солилцох" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Гарах" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Нэвтрэх" })).toBeNull();
   });
 });
