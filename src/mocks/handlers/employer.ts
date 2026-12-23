@@ -441,6 +441,8 @@ export const employerRoutes: MockRoutes = {
       job.expiresAt = iso(from + JOB_ACTIVE_DAYS * DAY_MS);
       job.status = "open";
       job.closeReason = null;
+      // «Ажилтнаа авсан уу?»-д «Аваагүй» гэж хариулсан: дараагийн 30 хоног хүртэл дахин асуухгүй.
+      for (const stats of ctx.db.employerStats) if (stats.hireCheckJobId === job.id) stats.hireCheckJobId = null;
     }
     return json(toEmployerJob(ctx.db, job));
   },
