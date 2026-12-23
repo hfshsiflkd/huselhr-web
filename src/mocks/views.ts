@@ -153,6 +153,7 @@ export function toEmployerJobDetail(db: MockDb, job: MockJob): EmployerJobDetail
     viewCount: job.viewCount,
     applicationCount: applicationCount(db, job.id),
     rejectReason: job.rejectReason,
+    resubmittable: job.status === "rejected" ? job.resubmittable !== false : null,
     createdAt: job.createdAt,
   };
 }
@@ -160,12 +161,14 @@ export function toEmployerJobDetail(db: MockDb, job: MockJob): EmployerJobDetail
 export function toEmployerJob(db: MockDb, job: MockJob): EmployerJob {
   return {
     id: job.id,
+    slug: job.slug,
     orderCode: job.orderCode,
     title: job.title,
     location: job.location,
     status: job.status,
     closeReason: job.closeReason,
     rejectReason: job.rejectReason,
+    resubmittable: job.status === "rejected" ? job.resubmittable !== false : null,
     viewCount: job.viewCount,
     applicationCount: applicationCount(db, job.id),
     publishedAt: job.postedAt,
@@ -328,12 +331,14 @@ export function toEmployerDraftRow(db: MockDb, draft: MockJobDraft): EmployerJob
   const locationId = typeof draft.form.locationId === "string" ? draft.form.locationId : null;
   return {
     id: draft.id,
+    slug: null,
     orderCode: "ЗХ-[КОД]",
     title: draft.title,
     location: db.taxonomies.locations.find((item) => item.id === locationId) ?? null,
     status: "draft",
     closeReason: null,
     rejectReason: null,
+    resubmittable: null,
     viewCount: 0,
     applicationCount: 0,
     publishedAt: null,

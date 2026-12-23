@@ -715,7 +715,8 @@ export interface paths {
          */
         put: operations["updateEmployerJob"];
         post?: never;
-        delete?: never;
+        /** Ноорог устгах. Илгээсэн зарыг устгахгүй (409), хаана. */
+        delete: operations["deleteEmployerJobDraft"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1794,6 +1795,8 @@ export interface components {
         /** @description «Ажлын зарууд» хүснэгтийн мөр */
         EmployerJob: {
             id: string;
+            /** @description Нийтийн хаягт (`/jobs/{id}-{slug}`). Ноорогт null. */
+            slug: string | null;
             /** @example ЗХ-[КОД] */
             orderCode: string;
             title: string;
@@ -1803,6 +1806,8 @@ export interface components {
             closeReason: components["schemas"]["JobCloseReason"] | null;
             /** @description «Шалтгаан: насны хязгаар» */
             rejectReason: string | null;
+            /** @description Буцаагдсан зарыг «Засаад дахин илгээх» боломжтой эсэх. Бусад төлөвт null. */
+            resubmittable: boolean | null;
             viewCount: number;
             applicationCount: number;
             /** Format: date-time */
@@ -1829,6 +1834,7 @@ export interface components {
             viewCount: number;
             applicationCount: number;
             rejectReason: string | null;
+            resubmittable: boolean | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -3762,6 +3768,30 @@ export interface operations {
                 };
             };
             400: components["responses"]["ValidationFailed"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteEmployerJobDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Устгалаа */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

@@ -953,6 +953,17 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteEmployerJobDraft
+      x-status: proposed
+      tags: [employerJobs]
+      summary: Ноорог устгах. Илгээсэн зарыг устгахгүй (409), хаана.
+      responses:
+        "204": { description: Устгалаа }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
 
   /employer/jobs/{id}/status:
     parameters:
@@ -2446,12 +2457,14 @@ components:
       description: "«Ажлын зарууд» хүснэгтийн мөр"
       required:
         - id
+        - slug
         - orderCode
         - title
         - location
         - status
         - closeReason
         - rejectReason
+        - resubmittable
         - viewCount
         - applicationCount
         - publishedAt
@@ -2459,12 +2472,14 @@ components:
         - createdAt
       properties:
         id: { type: string }
+        slug: { type: [string, "null"], description: "Нийтийн хаягт (`/jobs/{id}-{slug}`). Ноорогт null." }
         orderCode: { type: string, examples: ["ЗХ-[КОД]"] }
         title: { type: string }
         location: { oneOf: [{ $ref: "#/components/schemas/TaxonomyItem" }, { type: "null" }], description: "Ноорогт null байж болно" }
         status: { $ref: "#/components/schemas/EmployerJobStatus" }
         closeReason: { oneOf: [{ $ref: "#/components/schemas/JobCloseReason" }, { type: "null" }] }
         rejectReason: { type: [string, "null"], description: "«Шалтгаан: насны хязгаар»" }
+        resubmittable: { type: [boolean, "null"], description: "Буцаагдсан зарыг «Засаад дахин илгээх» боломжтой эсэх. Бусад төлөвт null." }
         viewCount: { type: integer, minimum: 0 }
         applicationCount: { type: integer, minimum: 0 }
         publishedAt: { type: [string, "null"], format: date-time }
@@ -2492,12 +2507,13 @@ components:
       allOf:
         - { $ref: "#/components/schemas/JobDetail" }
         - type: object
-          required: [orderCode, viewCount, applicationCount, rejectReason, createdAt]
+          required: [orderCode, viewCount, applicationCount, rejectReason, resubmittable, createdAt]
           properties:
             orderCode: { type: string }
             viewCount: { type: integer, minimum: 0 }
             applicationCount: { type: integer, minimum: 0 }
             rejectReason: { type: [string, "null"] }
+            resubmittable: { type: [boolean, "null"] }
             createdAt: { type: string, format: date-time }
     JobInput:
       type: object
