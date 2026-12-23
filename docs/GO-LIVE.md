@@ -13,6 +13,9 @@ Vercel-ийн тохиргоог (орчны хувьсагч, домэйн, Dep
 | 1 | `taxonomies`, `jobs`, `companies` | Нэвтрэлт шаардахгүй |
 | 2 | `auth` ба бусад бүх бүлэг (`*`) | Session нэг. `auth` live үед mock үлдсэн бүлэг 401 буцаана |
 
+1-р алхам зөвхөн нийтийн хуудсыг шалгана: хайлт, шүүлтүүр, зар, байгууллага. Энэ үед зар хадгалах, анкет илгээх, самбарууд mock хэвээр
+бөгөөд mock нь backend-ийн зарыг мэдэхгүй тул 404 өгнө. Алдаа биш, 2-р алхмаар арилна.
+
 Алхам бүрт:
 
 1. **Smoke.** Backend-ийн staging хаяг дээр:
@@ -29,8 +32,8 @@ Vercel-ийн тохиргоог (орчны хувьсагч, домэйн, Dep
    үйлдлийг `--write` ч дуудахгүй, гараар шалгана.
 2. **Staging.** Vercel → Settings → Environment Variables (Preview): `API_BASE_URL=https://<staging-backend>/v1`,
    `API_LIVE_ENDPOINTS=taxonomies,jobs,companies` (2-р алхамд `*`). Дахин deploy хийнэ.
-3. **Шалгалт.** Хөтчийн Network-д `/api/v1/*` хариуны `x-hr-source: live`. Гол урсгалыг гараар: хайх → зар → нэвтрэх →
-   анкет илгээх; зар оруулах → админ батлах → нийтэд гарах. Vercel log-д 502, 504 байхгүй.
+3. **Шалгалт.** Хөтчийн Network-д `/api/v1/*` хариуны `x-hr-source: live`. Гараар: 1-р алхамд хайх → шүүх → зар → байгууллага.
+   2-р алхамд нэвтрэх → анкет илгээх; зар оруулах → админ батлах → нийтэд гарах. Vercel log-д 502, 504 байхгүй.
 4. **E2E.** `npm run e2e:build`, дараа нь `E2E_LIVE=1 npm run e2e`. Энэ нь бүх бүлгийг live болгож, хүсэлт, хариу бүрийг Prism-ээр
    гэрээтэй тулгана (доорх тайлбар). CI дээр PR бүрт ажиллана.
 5. **Production.** 2-р хэсгийн жагсаалт дууссаны дараа ижил хоёр хувьсагчийг Production-д. `NEXT_PUBLIC_ENV=production` үед бүх
@@ -78,6 +81,8 @@ Backend байхгүй ч live горимын бүх код зам (proxy, cooki
 ### Vercel, домэйн (төслийн эзэн)
 
 - [ ] **Vercel Pro.** Hobby багц арилжааны хэрэглээнд зөвшөөрөгдөхгүй.
+- [ ] **CV-ийн хэмжээ.** Vercel 4.5MB-аас том хүсэлтийг 413-аар буцаана, сайт 5MB зөвшөөрдөг. Аргыг сонгоно (BACKEND-HANDOFF, В1),
+      дараа нь 4.9MB файлаар staging дээр шалгана.
 - [ ] Домэйн холбосон, SSL ажиллаж байна. `NEXT_PUBLIC_SITE_URL=https://<домэйн>` (canonical, sitemap, OG).
 - [ ] `NEXT_PUBLIC_ENV=production` зөвхөн Production орчинд. Ингэснээр noindex арилж, `robots.txt`, sitemap нээгдэнэ.
       Preview, staging noindex хэвээр.
