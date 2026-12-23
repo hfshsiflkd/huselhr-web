@@ -1,0 +1,318 @@
+/* Админы хүрээ (Admin-*-D). Зөвхөн компьютер: 1024px-ээс нарийн дэлгэцэд .narrow мэдэгдэл. */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--surface-page);
+}
+.header {
+  border-bottom: 3px solid var(--cta);
+}
+.wide {
+  max-width: none;
+}
+.role {
+  display: contents;
+}
+.role :global(.hr-tag) {
+  height: calc(var(--space-24) + var(--space-4));
+  font-size: 13px;
+  font-weight: 700;
+}
+.main {
+  flex: 1 0 auto;
+}
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-32) var(--space-32);
+  overflow-wrap: anywhere;
+}
+.sidebar {
+  flex: 0 0 304px;
+  overflow: hidden;
+}
+.sidebar nav {
+  padding: var(--space-8);
+}
+.sidebar nav a[aria-current] {
+  background: var(--brand-tint-2);
+  color: var(--brand);
+  font-weight: 600;
+}
+.sidebar nav a[aria-current]::after {
+  display: none;
+}
+.navLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sidebar .soon {
+  color: var(--muted);
+  cursor: default;
+}
+.sidebar .soon:hover {
+  background: none;
+}
+.narrow {
+  display: none;
+  margin: var(--space-24);
+}
+
+/* Толгойн хайлт */
+.search {
+  position: relative;
+  width: 320px;
+}
+.search > svg {
+  position: absolute;
+  top: calc((var(--control-md) - 18px) / 2);
+  left: var(--space-12);
+  color: var(--muted);
+  pointer-events: none;
+}
+.search > input {
+  padding-left: calc(var(--space-32) + var(--space-8));
+}
+.searching {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+}
+.dim {
+  color: var(--muted);
+}
+.results {
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.results li + li {
+  border-top: 1px solid var(--line);
+}
+.results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-12) var(--space-8);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-decoration: none;
+}
+.results a:hover {
+  background: var(--surface-2);
+}
+.results a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.results a > span:first-child > span {
+  display: block;
+}
+
+/* Дараалал */
+.wait {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.late,
+.statBad {
+  color: var(--bad);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+.stat {
+  display: block;
+  padding: var(--space-16) var(--space-24);
+  color: inherit;
+  text-decoration: none;
+}
+a.stat:hover {
+  background: var(--surface-2);
+}
+.stat :global(.stat) {
+  display: block;
+  margin-top: var(--space-4);
+}
+.statHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  color: var(--brand);
+}
+.statHead > :first-child {
+  color: var(--muted);
+}
+.alarm {
+  border-color: var(--bad-border-soft);
+}
+.alarm .statHead {
+  color: var(--bad);
+}
+
+/* Дэлгэрэнгүй */
+.call {
+  color: var(--brand);
+}
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.checks legend {
+  margin-bottom: var(--space-12);
+  color: var(--ink);
+}
+.checks label + label {
+  margin-top: var(--space-12);
+}
+.dense label + label {
+  margin-top: var(--space-8);
+}
+.half {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-24);
+  margin-top: var(--space-16);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+.actions > p {
+  flex: 1 1 0;
+  min-width: 200px;
+}
+.right {
+  text-align: right;
+}
+.org {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.queueTable th:first-child {
+  width: 37%;
+  min-width: 200px;
+}
+@media (min-width: 1280px) {
+  .queueTable td:nth-child(2) {
+    min-width: 180px;
+  }
+}
+.table tbody tr[data-current] {
+  background: var(--brand-tint-1);
+}
+
+/* Зар хянах: зүүн талд жагсаалт, баруун талд сонгосон зар. */
+.split {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+.split > :first-child {
+  flex: 0 0 300px;
+  overflow: hidden;
+}
+.split > :last-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.listHead {
+  padding: var(--space-16);
+  border-bottom: 1px solid var(--line);
+}
+.queue {
+  padding: 0;
+  list-style: none;
+}
+.queue li + li {
+  border-top: 1px solid var(--line);
+}
+.queue a {
+  display: block;
+  padding: var(--space-12) var(--space-16);
+  color: var(--ink);
+  text-decoration: none;
+}
+.queue a:hover {
+  background: var(--surface-2);
+}
+.queue a[aria-current] {
+  background: var(--brand-tint-1);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+.queue a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.queue a > span {
+  display: block;
+}
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+.half .kvNarrow {
+  grid-template-columns: 120px minmax(0, 1fr);
+  margin-top: var(--space-12);
+}
+
+@media (max-width: 1279px) {
+  .sidebar {
+    flex-basis: 264px;
+  }
+  .sidebar nav > * {
+    white-space: normal;
+    line-height: 18px;
+  }
+  .search {
+    width: 240px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .split {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .split > :first-child,
+  .split > :last-child {
+    flex: none;
+  }
+}
+@media (max-width: 1023px) {
+  .layout,
+  .search,
+  .role :global(.hr-tag) {
+    display: none;
+  }
+  .narrow {
+    display: block;
+  }
+}

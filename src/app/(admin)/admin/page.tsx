@@ -1,9 +1,7 @@
-import { PublicShell } from "@/components/layout/PublicShell";
-import { SessionLanding } from "@/components/auth/SessionLanding";
+import { AdminHome } from "@/components/admin/Home";
+
+export const metadata = { title: "Өнөөдрийн ажил" };
+
 export default function Page() {
-  return (
-    <PublicShell>
-      <SessionLanding />
-    </PublicShell>
-  );
+  return <AdminHome />;
 }

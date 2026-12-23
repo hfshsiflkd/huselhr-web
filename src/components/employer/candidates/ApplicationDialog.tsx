@@ -1,6 +1,7 @@
 "use client";
 import { Calendar } from "lucide-react";
 import { useId, useRef, useState } from "react";
+import { useNote } from "@/components/dashboard/useNote";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dialog } from "@/components/ui/Dialog";
@@ -9,7 +10,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { APPLICATION_STATUSES } from "@/components/ui/StatusBadge";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError } from "@/lib/api/errors";
+import { errorText } from "@/lib/api/errors";
 import type { useUpdateEmployerApplication } from "@/lib/api/queries/employer";
 import type { EmployerApplication } from "@/lib/api/schema";
 import { STAGES, type Stage } from "@/lib/employer/candidate";
@@ -20,7 +21,6 @@ import s from "@/components/dashboard/Panel.module.css";
 import c from "./candidates.module.css";
 
 const NOTE_MAX = 1000;
-const failureText = (error: unknown) => (error instanceof ApiError ? error.message : "Алдаа гарлаа. Дахин оролдоно уу.");
 
 /**
  * Dlg-Cand: ирсэн өргөдлийн анкет, шат, дотоод тэмдэглэл. Шат шууд солигдож (optimistic), алдаа гарвал буцна.
@@ -60,7 +60,7 @@ export function ApplicationDialog({
       toast.show({ text: `Шат: ${APPLICATION_STATUSES[next].employer}` });
       return true;
     } catch (e) {
-      setError(failureText(e));
+      setError(errorText(e));
       return false;
     }
   }
@@ -169,45 +169,4 @@ export function ApplicationDialog({
       </Dialog.Content>
     </Dialog.Root>
   );
-}
-
-/** Дотоод тэмдэглэл: талбараас гарахад, цонх хаахад хадгална. Хадгалж чадаагүй бол цонх хаагдахгүй, текст хэвээр. */
-function useNote(employerNote: string | null, write: (note: string | null) => Promise<void>) {
-  const [value, setValue] = useState(employerNote ?? "");
-  const [status, setStatus] = useState<"saving" | "saved" | undefined>();
-  const [error, setError] = useState("");
-  const saved = useRef(value);
-  const running = useRef<{ text: string; done: Promise<boolean> } | null>(null);
-  async function send(text: string) {
-    setStatus("saving");
-    setError("");
-    try {
-      await write(text.trim() || null);
-      saved.current = text;
-      setStatus("saved");
-      return true;
-    } catch (e) {
-      setStatus(undefined);
-      setError(failureText(e));
-      return false;
-    } finally {
-      running.current = null;
-    }
-  }
-  return {
-    value,
-    status,
-    error,
-    change(next: string) {
-      setValue(next);
-      setStatus(undefined);
-    },
-    save(): Promise<boolean> {
-      if (running.current?.text === value) return running.current.done;
-      if (value === saved.current) return Promise.resolve(true);
-      const done = send(value);
-      running.current = { text: value, done };
-      return done;
-    },
-  };
 }

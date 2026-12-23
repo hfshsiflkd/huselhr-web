@@ -45,6 +45,14 @@ export function formatDate(value: DateInput): string {
   return `${p.year}.${pad(p.month)}.${pad(p.day)}`;
 }
 
+/** 1970.01.01 нь пүрэв гараг. */
+const WEEKDAYS = ["Пүрэв", "Баасан", "Бямба", "Ням", "Даваа", "Мягмар", "Лхагва"] as const;
+
+/** «Пүрэв» (Улаанбаатарын цагаар). */
+export function formatWeekday(value: DateInput): string {
+  return WEEKDAYS[((ubParts(value).dayIndex % 7) + 7) % 7];
+}
+
 /** 10:00 (24 цаг) */
 export function formatTime(value: DateInput): string {
   const p = ubParts(value);
@@ -101,7 +109,11 @@ export function formatDeadline(value: DateInput, now: DateInput = new Date()): s
 
 /** Хүлээсэн хугацаа (админ дараалал): «40 мин», «2 цаг», «3 хоног». */
 export function formatElapsed(value: DateInput, now: DateInput = new Date()): string {
-  const minutes = Math.max(0, Math.floor((toDate(now).getTime() - toDate(value).getTime()) / 60_000));
+  return formatMinutes(Math.max(0, Math.floor((toDate(now).getTime() - toDate(value).getTime()) / 60_000)));
+}
+
+/** «40 мин», «5 цаг», «3 хоног» (2 хоногоос цааш хоногоор). */
+export function formatMinutes(minutes: number): string {
   if (minutes < 60) return `${minutes} мин`;
   const hours = Math.floor(minutes / 60);
   if (hours < 48) return `${hours} цаг`;

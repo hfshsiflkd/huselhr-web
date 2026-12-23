@@ -145,3 +145,9 @@ export async function unwrap<D>(request: Promise<ApiResult<D>>): Promise<D> {
   if (result.error !== undefined || !result.response.ok) throw toApiError(result.response.status, result.error);
   return result.data as D;
 }
+
+/** Үйлдлийн дараах алдааны текст. `field` өгвөл тухайн талбарын алдаа түрүүлнэ. */
+export function errorText(error: unknown, field?: string): string {
+  if (!(error instanceof ApiError)) return "Алдаа гарлаа. Дахин оролдоно уу.";
+  return (field && error.fields[field]) || error.message;
+}
