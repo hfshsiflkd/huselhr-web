@@ -1,5 +1,6 @@
 import path from "node:path";
 import { test as base, expect, type Page } from "@playwright/test";
+import { LIVE, startContractProxy, type ContractProxy } from "./contract-proxy";
 import { OTP_CODE, startServer } from "./server";
 
 export { expect, OTP_CODE };
@@ -28,12 +29,31 @@ interface Fixtures {
   clean: void;
 }
 
-export const test = base.extend<Fixtures>({
+interface WorkerFixtures {
+  /** `E2E_LIVE=1` үед л: гэрээ шалгагч proxy. */
+  contract: ContractProxy | null;
+}
+
+export const test = base.extend<Fixtures, WorkerFixtures>({
+  contract: [
+    async ({}, use) => {
+      const proxy = LIVE ? await startContractProxy(process.env.E2E_PRISM!) : null;
+      await use(proxy);
+      await proxy?.stop();
+    },
+    { scope: "worker" },
+  ],
   serverEnv: [{}, { option: true }],
-  baseURL: async ({ serverEnv }, use, info) => {
-    const server = await startServer(serverEnv);
+  baseURL: async ({ serverEnv, contract }, use, info) => {
+    // Live горим: browser → frontend → Prism → mock backend. Backend-ээ өөрөө сонгосон тестийг хэвээр үлдээнэ.
+    const live = contract && !serverEnv.API_BASE_URL;
+    const backend = live ? await startServer() : null;
+    if (backend) contract!.target = backend.url;
+    const server = await startServer(live ? { ...serverEnv, API_LIVE_ENDPOINTS: "*", API_BASE_URL: contract.url } : serverEnv);
     await use(server.url);
     await server.stop();
+    await backend?.stop();
+    if (live) expect(contract.violations(), "contracts/openapi.yaml-ийн зөрчил").toEqual([]);
     if (info.status !== info.expectedStatus) await info.attach("server.log", { body: server.log(), contentType: "text/plain" });
   },
   context: async ({ context, baseURL }, use) => {

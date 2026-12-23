@@ -61,6 +61,8 @@ test("горилогчийн сангаас санал илгээх", async ({ p
   const offer = page.getByRole("dialog", { name: "Санал илгээх" });
   await offer.getByRole("button", { name: "Санал илгээх" }).click();
   await expect(offer.getByRole("textbox", { name: "Саналын текст" })).toBeFocused();
+  // Зөвхөн нээлттэй зарууд сонголтод орно.
+  await offer.getByRole("combobox", { name: /^Зар/ }).selectOption({ label: "Худалдааны төлөөлөгч /жижиглэн/" });
   await offer.getByRole("textbox", { name: "Саналын текст" }).fill(PERSONAL.text);
   await offer.getByRole("textbox", { name: /хаяг/i }).fill("[ХАЯГ]");
   await offer.getByLabel("Ярилцлагын цаг").fill("2026-12-21T10:00");

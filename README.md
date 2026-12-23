@@ -33,6 +33,8 @@ npm run dev      # http://localhost:3000
 | `npm run lighthouse` | Lighthouse, утасны горим, 6 хуудас (`e2e:build`-ийн дараа). Chrome эсвэл `CHROME_PATH` хэрэгтэй |
 | `npm run analyze` | Хуудас бүрийн JS-ийн бүрдэл (`next analyze`) |
 | `npm run api:usage` | Код дахь API дуудлага бүр гэрээнд байгаа эсэх, гэрээний хэрэглэгдээгүй үйлдэл |
+| `npm run api:smoke -- --base=<URL>` | Backend гэрээг биелүүлж байгааг шалгана (`docs/GO-LIVE.md`) |
+| `npm run check:placeholders` | `src/config`-д бодит утга хүлээж буй `[..]` орлуулагч. Production build-ийг зогсооно |
 | `npm run api:docs` | API-ийн баримтыг `docs/api.html`-д үүсгэнэ (Redocly) |
 
 Бусад `api:*` тушаал: [contracts/README.md](contracts/README.md).
@@ -40,7 +42,7 @@ npm run dev      # http://localhost:3000
 ## Засварын горим
 
 `MAINTENANCE_MODE=1` бол бүх хуудас Sys-Maintenance, `/api/v1` JSON алдаа буцаана (хоёулаа HTTP 503, `Retry-After`). Дуусах цагийг
-`MAINTENANCE_WINDOW="2026-12-20T02:00+08:00/2026-12-20T05:00+08:00"` хэлбэрээр өгвөл хуудсанд харагдана. Vercel дээр утгыг
+`MAINTENANCE_WINDOW="2026-12-20T02:00:00+08:00/2026-12-20T05:00:00+08:00"` хэлбэрээр өгвөл хуудсанд харагдана. Vercel дээр утгыг
 өөрчилсний дараа дахин deploy хийнэ (D-019).
 
 ## Орчны хувьсагчид

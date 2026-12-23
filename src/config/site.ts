@@ -23,6 +23,13 @@ export const association = {
   city: "Улаанбаатар хот",
 } as const;
 
+/** Маягтын хоосон талбарт харагдах жишээ (Dlg-Register, Emp-Register). Production-д ойлгомжтой жишээгээр солино. */
+export const inputExamples = {
+  fullName: "[ОВОГ НЭР]",
+  organization: "[БАЙГУУЛЛАГЫН НЭР]",
+  email: "[ИМЭЙЛ]",
+} as const;
+
 /** Күүкины мэдэгдлийг хаасныг санах cookie (хувийн мэдээлэлгүй, зөвхөн «1»). */
 export const cookieNotice = {
   name: "hr_cookie_notice",

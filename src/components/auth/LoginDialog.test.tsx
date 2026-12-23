@@ -13,10 +13,10 @@ vi.mock("@/lib/api/queries/auth", () => ({
   useVerifyOtp: () => ({ mutate: verify }),
 }));
 afterEach(() => vi.useRealTimers());
-function start() {
+function start(audience: "seeker" | "employer" = "seeker") {
   vi.useFakeTimers();
-  render(<LoginDialog audience="seeker" expired={false} origin={null} finish={vi.fn()} />);
-  fireEvent.change(screen.getByRole("textbox"), { target: { value: "0".repeat(8) } });
+  render(<LoginDialog audience={audience} expired={false} origin={null} finish={vi.fn()} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "0".repeat(audience === "seeker" ? 8 : 7) } });
   fireEvent.click(screen.getByRole("button", { name: "Код авах" }));
 }
 it("тоолуур, хугацаа дуусах, шинэ код", () => {
@@ -27,6 +27,10 @@ it("тоолуур, хугацаа дуусах, шинэ код", () => {
   expect(screen.getByText(/Кодын хугацаа дууссан/)).toBeVisible();
   fireEvent.click(resend());
   expect(resend()).toBeDisabled();
+});
+it("ажил олгогч: код очсон дугаарыг API-аас ирсэн далдалсан хэлбэрээр харуулна", () => {
+  start("employer");
+  expect(screen.getByText(/Код бүртгэлтэй 99•• ••33 руу илгээлээ\./)).toBeVisible();
 });
 it("буруу оролдлогын үлдэгдэл, түр хаалт", () => {
   start();

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Notice } from "@/components/ui/Notice";
 import { OtpInput, OtpResend } from "@/components/ui/OtpInput";
 import { authConfig } from "@/config/auth";
+import { contactInfo } from "@/config/legal";
 import { registerHref } from "@/config/nav";
 import { ApiError } from "@/lib/api/errors";
 import { useRequestOtp, useVerifyOtp } from "@/lib/api/queries/auth";
@@ -164,7 +165,7 @@ export function LoginDialog({ audience, expired, origin, finish }: Props) {
               <p className={`small ${styles.contact}`}>
                 Код ирэхгүй байна уу? Зуучлалын ажилтантай{" "}
                 <Link href="/about?help=1" onClick={close}>
-                  [УТАС]
+                  {contactInfo.phone}
                 </Link>{" "}
                 дугаараар холбогдоно уу.
               </p>
@@ -221,7 +222,7 @@ export function LoginDialog({ audience, expired, origin, finish }: Props) {
                     {!error && !elapsed && (
                       <Notice tone="ok" title="Код илгээлээ" role="status" iconSize={20}>
                         {employer
-                          ? "Код бүртгэлтэй [УТАСНЫ СҮҮЛИЙН 4 ОРОН] руу илгээлээ."
+                          ? `Код бүртгэлтэй ${challenge.maskedPhone} руу илгээлээ.`
                           : `${challenge.maskedPhone} дугаарт ${length} оронтой код илгээлээ.`}{" "}
                         Код {Math.ceil(challenge.expiresIn / 60)} минут хүчинтэй.
                       </Notice>

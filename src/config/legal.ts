@@ -68,7 +68,13 @@ export const privacyPolicy = {
   effectiveDate: LEGAL_EFFECTIVE_DATE,
 } as const;
 
-/** Холбоо барих (Pub-About). */
+/** Pub-Contracts-ын «ноорог» мэдэгдэл. Хуульчаар батлуулсны дараа `null` болгоно. */
+export const legalDraftNotice: { title: string; text: string } | null = {
+  title: "Хуульчийн хяналт хүлээгдэж байна",
+  text: "Доорх нөхцөлүүд нь ноорог. [АЛБАН ЁСНЫ НЭР], [РЕГИСТР], [ХАЯГ]-ийг нөхөж, хуульчаар батлуулсны дараа нийтэлнэ.",
+};
+
+/** ХҮСЭЛ HR-ийн холбоо барих мэдээлэл: Pub-About, хөл, нууцлал, Sys-500, Sys-Maintenance, Dlg-Login-ийн түр хаалт. */
 export const contactInfo = {
   email: "[ИМЭЙЛ]",
   phone: "[УТАС]",

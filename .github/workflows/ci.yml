@@ -1,7 +1,7 @@
 # CI: PR бүрт зэрэг ажиллана.
 # - check: API гэрээ, dependency-ийн эмзэг байдал, lint, typecheck, test, build
 # - secrets: gitleaks, бүх commit
-# - e2e-build → e2e (3 хөтөч, axe, дэлгэцийн зураг), lighthouse
+# - e2e-build → e2e (3 хөтөч, axe, дэлгэцийн зураг, live горим), lighthouse
 name: CI
 
 on:
@@ -83,7 +83,7 @@ jobs:
     name: E2E · ${{ matrix.name }}
     needs: e2e-build
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -93,6 +93,8 @@ jobs:
           - { name: webkit, browser: webkit, projects: "--project=webkit-*" }
           - { name: axe, browser: chromium, projects: "--project=a11y" }
           - { name: visual, browser: chromium, projects: "--project=visual" }
+          # Бүх бүлэг live: frontend → Prism (гэрээ шалгана) → mock backend (docs/GO-LIVE.md).
+          - { name: live, browser: chromium, projects: "--project=chromium-phone --project=chromium-desktop", live: "1" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -104,8 +106,13 @@ jobs:
         with:
           name: e2e-build
           path: .next
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Татаж авах нь заримдаа гацдаг (#22, Firefox): 4 минутаас удвал нэг удаа дахин оролдоно.
+      - run: timeout -k 10 240 npx playwright install --with-deps "$BROWSER" || timeout -k 10 240 npx playwright install --with-deps "$BROWSER"
+        env:
+          BROWSER: ${{ matrix.browser }}
       - run: npx playwright test ${{ matrix.projects }}
+        env:
+          E2E_LIVE: ${{ matrix.live }}
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -141,7 +148,7 @@ jobs:
         with:
           name: e2e-build
           path: .next
-      - run: npx playwright install --with-deps chromium
+      - run: timeout -k 10 240 npx playwright install --with-deps chromium || timeout -k 10 240 npx playwright install --with-deps chromium
       - run: npm run lighthouse
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

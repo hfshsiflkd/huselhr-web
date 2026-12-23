@@ -16,6 +16,7 @@ Backend-тэй тохирох хүртэл **v0**: нэр, талбар өөрч
 | `npm run api:usage` | Код дахь дуудлага бүр гэрээнд байгаа эсэх. Хэрэглэгдээгүй үйлдэл `x-unused: true` байх ёстой (CI-д ажиллана) |
 | `npm run api:examples` | `contracts/examples/*.json`-ийг mock-оос дахин үүсгэнэ. `npm test` зөрүүг алдаа гэж үзнэ |
 | `npm run api:docs` | `docs/api.html` (Redocly). Build-ийн хэсэг биш |
+| `npm run api:smoke -- --base=<URL> [--groups=jobs,taxonomies] [--write]` | Ажиллаж буй backend-ийн хариуг гэрээтэй тулгана (`docs/GO-LIVE.md`) |
 | `npm run api:prism` | Prism mock сервер, порт 4010 (суулгалгүй, `npm exec`-ээр, хувилбар 5.16.0 тогтмол) |
 
 Гэрээ өөрчлөгдвөл: `openapi.yaml` засна → `npm run api:types` → `npx vitest run src/mocks src/lib/api` (mock хариу бүр
@@ -121,6 +122,9 @@ OTP: `src/config/auth.ts` (6 орон, 5 мин, 5 оролдлого, 15 мин
 | `POST /admin/messages/{id}/replies` | Adm-Messages | Хариулт → харилцаа `answered`, нөгөө талд мэдэгдэл |
 
 ## Backend-ээс асуух
+
+Нэгтгэсэн, дугаарласан жагсаалт: [`docs/BACKEND-HANDOFF.md`](../docs/BACKEND-HANDOFF.md) «Нээлттэй асуулт». Доорх нь үе шат бүрийн
+дэлгэрэнгүй тэмдэглэл.
 
 - Дээрх 17 санал болгосон endpoint-ыг батлах эсвэл өөр хэлбэр санал болгох.
 - **Өдрийн цалин**: `salaryMin/salaryMax` шүүлт, `sort=salary` эрэмбэд өдрийн цалинг (`period: day`) сард хэрхэн

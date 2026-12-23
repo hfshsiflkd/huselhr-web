@@ -23,7 +23,9 @@ test("зар засуулахаар буцаахад ажил олгогчид �
 test("байгууллага баталгаажуулах", async ({ page, login }) => {
   await login("admin");
   await open(page, "/admin/orgs");
-  for (const box of await page.locator("main:visible").getByRole("checkbox").all()) await box.check();
+  const checks = page.locator("main:visible").getByRole("group", { name: "Шалгах жагсаалт" }).getByRole("checkbox");
+  await expect(checks).toHaveCount(3);
+  for (const box of await checks.all()) await box.check();
   await page.getByRole("button", { name: "Баталгаажуулах", exact: true }).click();
   await page.getByRole("alertdialog", { name: "Байгууллагыг баталгаажуулах уу?" }).getByRole("button", { name: "Баталгаажуулах" }).click();
   await expect(toast(page, "Байгууллагыг баталгаажууллаа.")).toBeVisible();

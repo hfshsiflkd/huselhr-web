@@ -25,7 +25,7 @@ const ALIASES = { interviewFormat: "format", proposedSlots: "slots.0.at" } as co
 
 /** «Санал илгээх» (OfferInput): нэр нь нуугдсан горилогчийг ярилцлагад урина. */
 export function OfferDialog({ candidateId, title, onClose }: { candidateId: string; title: string; onClose: () => void }) {
-  const jobs = useEmployerJobs({ status: "open", pageSize: 100 });
+  const jobs = useEmployerJobs({ status: "open", pageSize: 50 });
   const send = useSendOffer(candidateId);
   const toast = useToast();
   const [failure, setFailure] = useState<FormFailure | null>(null);
@@ -65,7 +65,14 @@ export function OfferDialog({ candidateId, title, onClose }: { candidateId: stri
                 {conflict}
               </Notice>
             )}
-            <Select label="Зар" optional busy={jobs.isPending} error={errors.jobId?.message} {...register("jobId")}>
+            <Select
+              label="Зар"
+              optional
+              busy={jobs.isPending}
+              hint={jobs.isError ? "Зарын жагсаалт ачаалагдсангүй. Зар сонгохгүйгээр илгээж болно." : undefined}
+              error={errors.jobId?.message}
+              {...register("jobId")}
+            >
               <option value="">Зар сонгохгүй</option>
               {jobs.data?.items.map((job) => (
                 <option key={job.id} value={job.id}>

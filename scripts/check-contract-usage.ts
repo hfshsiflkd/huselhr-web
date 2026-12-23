@@ -4,6 +4,7 @@
  *   ✗ Дуудсан боловч гэрээнд байхгүй (method + path).
  *   ✗ Гэрээнд байгаа боловч дуудагддаггүй, `x-unused: true` тэмдэггүй. Тэмдэгтэй атлаа дуудагддаг бол мөн алдаа.
  *   ✗ Хаанаас ч хэрэглэдэггүй функц доторх дуудлага: endpoint хэрэгтэй мэт харагдуулдаг үхсэн код.
+ *   ✗ docs/BACKEND-HANDOFF.md-ийн хүснэгтэд байхгүй, давхардсан эсвэл гэрээнээс хасагдсан үйлдэл.
  *
  * Mock, тест, `src/app/dev` тооцохгүй.
  */
@@ -68,6 +69,14 @@ for (const [operation, spec] of operations) {
   if (!used.has(operation) && !spec["x-unused"]) problems.push(`contracts/openapi.yaml: ${operation} дуудагддаггүй. Хэрэгтэй бол дууд, үгүй бол \`x-unused: true\` тэмдэглэ`);
   if (used.has(operation) && spec["x-unused"]) problems.push(`contracts/openapi.yaml: ${operation} дуудагддаг тул \`x-unused\`-ийг хас`);
 }
+
+const HANDOFF = "docs/BACKEND-HANDOFF.md";
+const listed = [...readFileSync(HANDOFF, "utf8").matchAll(/^\| `([A-Z]+ \/[^`]*)` \|/gm)].map((match) => match[1]!);
+for (const operation of new Set(listed)) {
+  if (!operations.has(operation)) problems.push(`${HANDOFF}: ${operation} гэрээнд алга`);
+  if (listed.filter((item) => item === operation).length > 1) problems.push(`${HANDOFF}: ${operation} давхардсан`);
+}
+for (const operation of operations.keys()) if (!listed.includes(operation)) problems.push(`${HANDOFF}: ${operation} хүснэгтэд алга`);
 
 if (problems.length > 0) {
   console.error(problems.map((problem) => `✗ ${problem}`).join("\n"));

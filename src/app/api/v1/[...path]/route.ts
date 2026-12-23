@@ -6,6 +6,7 @@ import { loadMockHandler } from "@/lib/api/mock-loader";
 import { proxyToUpstream } from "@/lib/api/proxy";
 import { staleTags } from "@/lib/data/tags";
 import { assertProductionSafe, getEnv, isLiveGroup } from "@/lib/env";
+import { isCrossSiteWrite } from "@/lib/security/origin";
 
 /**
  * BFF (design/API-ENDPOINTS.md): browser үргэлж ижил домэйны /api/v1/* руу хандана.
@@ -19,6 +20,9 @@ async function handle(request: Request): Promise<Response> {
   if (!match) {
     return pathExists(apiPath) ? errorResponse(405, "METHOD_NOT_ALLOWED") : errorResponse(404, "NOT_FOUND");
   }
+
+  // Өөр сайтаас хэрэглэгчийн cookie-г ашиглаж бичихийг хориглоно (CSRF, D-020).
+  if (isCrossSiteWrite(request)) return errorResponse(403, "FORBIDDEN");
 
   // Зочин: backend-ээс асуух зүйлгүй. 401 биш 204 өгснөөр хуудас бүрт browser-ийн console-д алдаа бичигдэхгүй (D-018).
   if (request.method === "GET" && apiPath === "/me" && !hasSession(request)) {
