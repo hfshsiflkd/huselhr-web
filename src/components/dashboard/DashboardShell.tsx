@@ -22,6 +22,9 @@ export function DashboardShell({ label, items, visibleCount, who, children }: Da
   const path = usePathname();
   // Дэд хуудас (/employer/jobs/12/edit) хэсгийнхээ цэсийг идэвхтэй харуулна. Самбарын нүүр зөвхөн яг таарвал.
   const current = items.find((item) => item.href === path)?.href ?? items.slice(1).find((item) => path.startsWith(item.href + "/"))?.href ?? "";
+  // Нуугдсан хэсэгт байхад «Бусад»-ын оронд урт нэр («Мэдээлэл солилцох») гардаг тул нарийн таблетад нэг таб багасгана.
+  const tight = visibleCount > 4;
+  const hidden = items.findIndex((item) => item.href === current) >= visibleCount;
   return (
     <div className={s.layout}>
       <aside className={"hr-card " + s.sidebar}>
@@ -44,8 +47,8 @@ export function DashboardShell({ label, items, visibleCount, who, children }: Da
           ))}
         </nav>
       </aside>
-      <div className={cx(s.compact, visibleCount > 4 && s.tight)}>
-        <TabsNav label={label} currentHref={current} items={items} visibleCount={visibleCount} />
+      <div className={cx(s.compact, tight && s.tight)}>
+        <TabsNav label={label} currentHref={current} items={items} visibleCount={tight && hidden ? visibleCount - 1 : visibleCount} />
       </div>
       <div className={s.content}>{children}</div>
     </div>

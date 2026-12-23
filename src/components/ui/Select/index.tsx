@@ -40,7 +40,9 @@ export function Select({
       {(control) => (
         <span className="hr-select-wrap">
           {busy && <Spinner />}
+          {/* `key`: сонголтууд ирэхэд шинээр үүсгэж, маягтын санга (register) хадгалсан утгаа дахин тавина. */}
           <select
+            key={busy ? "busy" : "ready"}
             {...selectProps}
             {...control}
             className="hr-select"

@@ -69,7 +69,6 @@ export function JobForm({ tx, title, initial, jobId, canDraft = true, notice, on
   const form = useForm<JobValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: initial?.values ?? JOB_DEFAULTS,
-    reValidateMode: "onBlur",
   });
   const { errors, isSubmitting } = form.formState;
   const [kind, schedule] = useWatch({ control: form.control, name: ["salaryKind", "scheduleId"] });

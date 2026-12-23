@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useLayoutEffect,
+  useRef,
   useState,
   type ComponentPropsWithRef,
   type ReactNode,
@@ -57,7 +58,9 @@ export interface DialogContentProps
   children: ReactNode;
 }
 
-function Content({ title, size = "md", closeLabel = "Хаах", role = "dialog", children, ...rest }: DialogContentProps) {
+function Content({ title, size = "md", closeLabel = "Хаах", role = "dialog", children, onOpenAutoFocus, onCloseAutoFocus, ...rest }: DialogContentProps) {
+  // `Dialog.Trigger`-гүй (state-ээр нээсэн) цонх ч нээсэн элемент рүүгээ фокусоо буцаана: Radix зөвхөн Trigger-ийг мэддэг.
+  const origin = useRef<Element | null>(null);
   const [hasDescription, setHasDescription] = useState(false);
   // Description байхгүй бол aria-describedby-г хасна (Radix-ийн анхааруулгаас сэргийлнэ).
   const describedBy = hasDescription ? {} : { "aria-describedby": undefined };
@@ -68,6 +71,17 @@ function Content({ title, size = "md", closeLabel = "Хаах", role = "dialog",
         <RadixDialog.Content
           {...rest}
           {...describedBy}
+          onOpenAutoFocus={(event) => {
+            origin.current = document.activeElement;
+            onOpenAutoFocus?.(event);
+          }}
+          onCloseAutoFocus={(event) => {
+            onCloseAutoFocus?.(event);
+            const element = origin.current;
+            if (event.defaultPrevented || !(element instanceof HTMLElement) || !element.isConnected || element === document.body) return;
+            event.preventDefault();
+            element.focus();
+          }}
           role={role}
           aria-modal="true"
           className={cx("hr-dialog", size === "lg" && "hr-dialog--lg")}
